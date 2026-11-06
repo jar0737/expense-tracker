@@ -73,3 +73,19 @@ describe("nextOccurrenceAfter", () => {
     expect(berlinDay(nextOccurrenceAfter(rule, atBerlinTime("2026-02-28")))).toBe("2026-03-31");
   });
 });
+
+describe("a start with seconds", () => {
+  it("keeps the first date", () => {
+    const startDate = new Date("2026-03-10T14:25:37.123Z");
+    const rule = { frequency: "MONTHLY" as const, startDate };
+    const dates = occurrences(rule, startDate, atBerlinTime("2026-04-30"));
+    expect(dates[0]).toEqual(startDate);
+    expect(days(dates)).toEqual(["2026-03-10", "2026-04-10"]);
+  });
+
+  it("does not repeat the start as the next date", () => {
+    const startDate = new Date("2026-03-10T14:25:37.123Z");
+    const next = nextOccurrenceAfter({ frequency: "MONTHLY", startDate }, startDate);
+    expect(berlinDay(next)).toBe("2026-04-10");
+  });
+});

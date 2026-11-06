@@ -50,3 +50,13 @@ export const bookingDateSchema = z
   .refine((value) => isAtMostOneYearAhead(parseBookingDate(value), new Date()), {
     message: "Das Datum darf höchstens 1 Jahr in der Zukunft liegen.",
   });
+
+/** Like parseBody, for endpoints where the body may be left out entirely. */
+export async function parseOptionalBody<S extends z.ZodType>(
+  request: Request,
+  schema: S,
+): Promise<z.output<S>> {
+  const text = await request.text();
+  if (text.trim() === "") return schema.parse({});
+  return parseBody(new Request(request.url, { method: "POST", body: text }), schema);
+}

@@ -16,6 +16,8 @@ const MONTHS_PER_STEP = { MONTHLY: 1, QUARTERLY: 3, YEARLY: 12 } as const;
  * 30. in April and returns to the 31. in May.
  */
 function occurrenceAt(rule: RecurrenceRule, index: number): Date {
+  // The first date is the start itself, seconds included, so it can never fall before the start.
+  if (index === 0) return rule.startDate;
   if (rule.frequency === "WEEKLY") return addBerlinDays(rule.startDate, index * 7);
   const month = addMonths(monthOf(rule.startDate), index * MONTHS_PER_STEP[rule.frequency]);
   return sameDayInMonth(rule.startDate, month, dayOfMonth(rule.startDate));

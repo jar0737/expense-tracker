@@ -109,3 +109,8 @@ export function elapsedDays(month: string, now: Date): number {
   if (month < current) return daysInMonth(month);
   return month === current ? dayOfMonth(now) : 0;
 }
+
+/** The end (exclusive) of the Berlin day a moment belongs to. */
+export function endOfBerlinDay(date: Date): Date {
+  return dayRange(berlinDay(date))[1];
+}

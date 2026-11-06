@@ -77,7 +77,7 @@ async function categoryProblem(
   return category.kind === type ? null : { status: 400, message: wrongKindMessage(type) };
 }
 
-async function assertUsableCategory(
+export async function assertUsableCategory(
   db: Db,
   userId: string,
   categoryId: string,

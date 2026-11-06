@@ -8,6 +8,7 @@ import {
   dayRange,
   daysInMonth,
   elapsedDays,
+  endOfBerlinDay,
   isAtMostOneYearAhead,
   isClosedMonth,
   monthOf,
@@ -171,5 +172,11 @@ describe("day helpers", () => {
     expect(elapsedDays("2026-09", now)).toBe(30);
     expect(elapsedDays("2026-10", now)).toBe(12);
     expect(elapsedDays("2026-11", now)).toBe(0);
+  });
+});
+
+describe("endOfBerlinDay", () => {
+  it("gives the next Berlin midnight", () => {
+    expect(endOfBerlinDay(atBerlinTime("2026-11-01", 3))).toEqual(atBerlinTime("2026-11-02", 0));
   });
 });

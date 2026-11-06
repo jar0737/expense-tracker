@@ -9,8 +9,8 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 | 03 | Konto und Login (Haltepunkt) | fertig |
 | 04 | Kategorien und Budgets | fertig |
 | 05 | Buchungen | fertig |
-| 06 | Wiederkehrende Buchungen und Vorlagen | in Arbeit |
-| 07 | Belege | offen |
+| 06 | Wiederkehrende Buchungen und Vorlagen | fertig |
+| 07 | Belege | in Arbeit |
 | 08 | Übersicht und Auswertung (Haltepunkt) | offen |
 | 09 | Monatsabschluss und Sparziele | offen |
 | 10 | Prognose und Empfehlungen | offen |
@@ -91,3 +91,15 @@ Für Schritt 07 vormerken: `/api/health` soll laut `API.md` auch den Speicher pr
 - [x] Durchschnitt pro Tag ohne Fixkosten bis zum 12.10.: 5.255 Cent (geändertes Kriterium, siehe `DECISIONS.md`)
 - [x] Bulk mit fehlerhaftem Eintrag speichert nichts und meldet den Index
 - [x] Ausgabe auf Einnahmenkategorie wird mit 400 abgelehnt
+
+## Schritt 06
+
+**Abnahme** (per Job- und Endpunkt-Tests)
+
+- [x] Regel am 31., monatlich: 31.01., 28.02. (29.02. im Schaltjahr), 31.03., 30.04.
+- [x] Zwei parallele Aufrufe von `/api/cron/recurring` erzeugen keine Dopplungen
+- [x] Ohne gültigen `CRON_SECRET` antwortet der Cron-Endpunkt mit 401
+- [x] Demo-Nutzer: Der Job am 01.11.2026 erzeugt genau die sechs Buchungen vom 1.
+- [x] Vorlage anwenden erzeugt eine Buchung von heute und erhöht `useCount`
+
+Für Schritt 08 vormerken: `materializeDueForUser` beim Laden des Dashboards aufrufen.
