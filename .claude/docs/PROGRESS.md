@@ -4,8 +4,8 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 
 | Nr. | Schritt | Status |
 |---|---|---|
-| 01 | Projekt-Setup | in Arbeit |
-| 02 | Datenbank und Seed | offen |
+| 01 | Projekt-Setup | fertig |
+| 02 | Datenbank und Seed | in Arbeit |
 | 03 | Konto und Login (Haltepunkt) | offen |
 | 04 | Kategorien und Budgets | offen |
 | 05 | Buchungen | offen |
@@ -39,3 +39,12 @@ Keine.
 - `vitest.config.ts`, `tests/` mit Setup und `resetDb()`
 - `src/app/api/health/route.ts`, `src/server/services/health.ts`
 - `README.md`
+
+**Abnahme Schritt 01**
+
+- [x] `docker compose up -d && pnpm install && pnpm dev` startet ohne Fehler, `/api/health` antwortet mit 200
+- [x] Mailpit (8025) und Speicher-Konsole (9001) sind erreichbar
+- [x] Fehlt eine Pflicht-Variable, bricht die App mit Exit-Code 1 ab und nennt die Variable
+- [x] `pnpm test` (89 Tests), `pnpm lint`, `pnpm typecheck` grün
+
+Für Schritt 07 vormerken: `/api/health` soll laut `API.md` auch den Speicher prüfen.

@@ -1,0 +1,4 @@
+.claude/
+.next/
+src/generated/
+pnpm-lock.yaml
