@@ -335,15 +335,27 @@ function dayOf(month: string, day: number): string {
 export async function seedDemoData(): Promise<string> {
   await prisma.user.deleteMany({ where: { email: DEMO_EMAIL } });
 
-  const { user } = await auth.api.signUpEmail({
-    body: { name: "Jaro", email: DEMO_EMAIL, password: DEMO_PASSWORD },
+  // Better Auth's own hasher, but no sign-up call: that would send a mail and add starter categories.
+  const { password } = await auth.$context;
+  const userId = randomUUID();
+  await prisma.user.create({
+    data: {
+      id: userId,
+      name: "Jaro",
+      email: DEMO_EMAIL,
+      emailVerified: true,
+      firstName: "Jaro",
+      accounts: {
+        create: {
+          id: randomUUID(),
+          accountId: userId,
+          providerId: "credential",
+          password: await password.hash(DEMO_PASSWORD),
+        },
+      },
+      settings: { create: {} },
+    },
   });
-  const userId = user.id;
-  await prisma.user.update({
-    where: { id: userId },
-    data: { emailVerified: true, firstName: "Jaro" },
-  });
-  await prisma.userSettings.create({ data: { userId } });
 
   const categoryIds = new Map<string, string>();
   for (const [index, category] of EXPENSE_CATEGORIES.entries()) {

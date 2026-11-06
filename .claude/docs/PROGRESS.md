@@ -6,7 +6,7 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 |---|---|---|
 | 01 | Projekt-Setup | fertig |
 | 02 | Datenbank und Seed | fertig, ein Kriterium offen (siehe unten) |
-| 03 | Konto und Login (Haltepunkt) | in Arbeit |
+| 03 | Konto und Login (Haltepunkt) | fertig, wartet auf OK |
 | 04 | Kategorien und Budgets | offen |
 | 05 | Buchungen | offen |
 | 06 | Wiederkehrende Buchungen und Vorlagen | offen |
@@ -30,6 +30,7 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 
 - `pnpm db:reset` wurde noch nie ausgeführt. Prisma verlangt dafür die Zustimmung des Nutzers, und der hat sich vorerst für „nur Seed“ entschieden. Selbst ausführen mit `! pnpm db:reset`.
 - Belege aus dem Seed haben noch keine Datei im Bucket. In Schritt 07 Platzhalter hochladen.
+- Die Erfolgsmeldung von `/request-password-reset` ist noch englisch. Das Frontend zeigt in Schritt 15 einen eigenen deutschen Text.
 
 ## Schritt 01: Plan
 
@@ -60,3 +61,13 @@ Für Schritt 07 vormerken: `/api/health` soll laut `API.md` auch den Speicher pr
 - [x] Sparziele: 314.000 und 48.000 Cent
 - [x] Zwei Seed-Läufe ergeben identische Summen
 - [x] `pnpm test` (125 Tests), `pnpm lint`, `pnpm typecheck` grün
+
+## Schritt 03
+
+**Abnahme** (per Integrationstest und live gegen Dev-Server und Mailpit)
+
+- [x] Registrieren schickt eine Bestätigungsmail, sichtbar in Mailpit; vor der Bestätigung kein Login, danach schon
+- [x] Passwort-Reset: altes Passwort ungültig, andere Sessions beendet (Integrationstest; live nur bis zur Mail in Mailpit)
+- [x] Abmelden beendet die Session, `/api/me` antwortet mit 401
+- [x] Nach 5 falschen Passwörtern antwortet der Login mit 429
+- [x] Der Demo-Nutzer kann sich anmelden

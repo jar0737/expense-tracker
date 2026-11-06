@@ -121,6 +121,15 @@ model Verification {
   @@map("verification")
 }
 
+// Failed attempts on login, registration and reset. The key is a hash of path, IP and e-mail.
+model AuthRateLimit {
+  key         String   @id
+  count       Int
+  windowStart DateTime
+
+  @@index([windowStart])
+}
+
 model UserSettings {
   userId             String  @id
   user               User    @relation(fields: [userId], references: [id], onDelete: Cascade)
