@@ -1,0 +1,22 @@
+import { toResponse } from "@/lib/errors";
+import { requireUser, type SessionUser } from "./require-user";
+
+type RouteContext<P> = { params: Promise<P> };
+
+type AuthedHandler<P> = (args: {
+  request: Request;
+  user: SessionUser;
+  params: P;
+}) => Promise<Response>;
+
+/** Wraps a route handler: authenticates, passes on the params and answers errors in the API format. */
+export function authed<P = Record<string, never>>(handler: AuthedHandler<P>) {
+  return async (request: Request, context: RouteContext<P>): Promise<Response> => {
+    try {
+      const user = await requireUser(request);
+      return await handler({ request, user, params: await context.params });
+    } catch (error) {
+      return toResponse(error);
+    }
+  };
+}

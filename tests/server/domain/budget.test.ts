@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { budgetForMonth, categoryStatus, utilizationPct } from "@/server/domain/budget";
+import {
+  budgetForMonth,
+  buildBudgetOverview,
+  categoryStatus,
+  utilizationPct,
+} from "@/server/domain/budget";
 
 describe("budgetForMonth", () => {
   const budgets = [
@@ -39,6 +44,45 @@ describe("utilizationPct", () => {
 
   it("is 0 without a budget", () => {
     expect(utilizationPct(500, 0)).toBe(0);
+  });
+});
+
+describe("buildBudgetOverview", () => {
+  const categories = [
+    { id: "a", name: "A", color: "#000", budgetCents: 7500, spentCents: 8000 },
+    { id: "b", name: "B", color: "#111", budgetCents: 2500, spentCents: 100 },
+  ];
+
+  it("adds up and derives status and share per category", () => {
+    const view = buildBudgetOverview(categories, { warnThresholdPct: 80, monthlyTotalCents: null });
+    expect(view).toMatchObject({
+      totalCents: 10000,
+      assignedCents: 10000,
+      freeCents: null,
+      spentCents: 8100,
+      warnThresholdPct: 80,
+    });
+    expect(view.categories[0]).toMatchObject({
+      utilizationPct: 107,
+      status: "OVER",
+      budgetSharePct: 75,
+    });
+  });
+
+  it("derives what is free from a set total, also when it is negative", () => {
+    const settings = { warnThresholdPct: 80, monthlyTotalCents: 8000 };
+    expect(buildBudgetOverview(categories, settings)).toMatchObject({
+      totalCents: 8000,
+      freeCents: -2000,
+    });
+  });
+
+  it("copes with no budgets at all", () => {
+    const view = buildBudgetOverview(
+      [{ id: "a", name: "A", color: "#000", budgetCents: 0, spentCents: 0 }],
+      { warnThresholdPct: 80, monthlyTotalCents: null },
+    );
+    expect(view.categories[0]).toMatchObject({ budgetSharePct: 0, status: "OK" });
   });
 });
 

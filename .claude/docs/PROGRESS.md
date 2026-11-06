@@ -6,9 +6,9 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 |---|---|---|
 | 01 | Projekt-Setup | fertig |
 | 02 | Datenbank und Seed | fertig, ein Kriterium offen (siehe unten) |
-| 03 | Konto und Login (Haltepunkt) | fertig, wartet auf OK |
-| 04 | Kategorien und Budgets | offen |
-| 05 | Buchungen | offen |
+| 03 | Konto und Login (Haltepunkt) | fertig |
+| 04 | Kategorien und Budgets | fertig |
+| 05 | Buchungen | in Arbeit |
 | 06 | Wiederkehrende Buchungen und Vorlagen | offen |
 | 07 | Belege | offen |
 | 08 | Übersicht und Auswertung (Haltepunkt) | offen |
@@ -71,3 +71,13 @@ Für Schritt 07 vormerken: `/api/health` soll laut `API.md` auch den Speicher pr
 - [x] Abmelden beendet die Session, `/api/me` antwortet mit 401
 - [x] Nach 5 falschen Passwörtern antwortet der Login mit 429
 - [x] Der Demo-Nutzer kann sich anmelden
+
+## Schritt 04
+
+**Abnahme** (per Service- und Endpunkt-Tests)
+
+- [x] Demo-Nutzer, 2026-10: Freizeit `spentCents 23150`, `utilizationPct 116`, `OVER`; Abos & Verträge `WARN` (86 %)
+- [x] Warnschwelle 90: Abos & Verträge wird `OK`
+- [x] Löschen ohne `moveTo` wird abgelehnt, mit `moveTo` landen alle Buchungen im Ziel, Summen bleiben gleich
+- [x] Neues Budget ab November ändert Oktober nicht
+- [x] Nutzer B kann Kategorien von A nicht sehen, ändern oder als `moveTo` benutzen

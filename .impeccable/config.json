@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "arial",
+        "createdAt": "2026-11-06T20:17:20.642Z",
+        "reason": "Claude triage: src/server/mail/templates.ts is HTML mail; mail clients do not load web fonts reliably, so a system font is the safe choice"
+      }
+    ]
+  }
+}

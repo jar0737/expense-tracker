@@ -32,6 +32,37 @@ export function utilizationPct(spentCents: number, budgetCents: number): number 
   return budgetCents > 0 ? Math.round((spentCents / budgetCents) * 100) : 0;
 }
 
+export type OverviewCategory = {
+  id: string;
+  name: string;
+  color: string;
+  budgetCents: number;
+  spentCents: number;
+};
+
+/** The figures of the budget view for one month, built from budgets and spending per category. */
+export function buildBudgetOverview(
+  categories: OverviewCategory[],
+  settings: { warnThresholdPct: number; monthlyTotalCents: number | null },
+) {
+  const assignedCents = categories.reduce((sum, category) => sum + category.budgetCents, 0);
+  const { warnThresholdPct, monthlyTotalCents } = settings;
+
+  return {
+    totalCents: monthlyTotalCents ?? assignedCents,
+    assignedCents,
+    freeCents: monthlyTotalCents === null ? null : monthlyTotalCents - assignedCents,
+    spentCents: categories.reduce((sum, category) => sum + category.spentCents, 0),
+    warnThresholdPct,
+    categories: categories.map((category) => ({
+      ...category,
+      utilizationPct: utilizationPct(category.spentCents, category.budgetCents),
+      status: categoryStatus(category.spentCents, category.budgetCents, warnThresholdPct),
+      budgetSharePct: utilizationPct(category.budgetCents, assignedCents),
+    })),
+  };
+}
+
 export function categoryStatus(
   spentCents: number,
   budgetCents: number,
