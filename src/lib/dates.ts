@@ -28,6 +28,21 @@ export function monthRange(month: string): [start: Date, end: Date] {
   return [new Date(start.getTime()), new Date(end.getTime())];
 }
 
+/** The moment a "YYYY-MM-DD" day has the given wall-clock time in Berlin. */
+export function atBerlinTime(day: string, hour = 12, minute = 0): Date {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
+  if (!match) throw new RangeError(`Invalid day: ${day}`);
+  const date = new TZDate(
+    Number(match[1]),
+    Number(match[2]) - 1,
+    Number(match[3]),
+    hour,
+    minute,
+    TIME_ZONE,
+  );
+  return new Date(date.getTime());
+}
+
 export function addMonths(month: string, n: number): string {
   const { year, monthNumber } = parseMonth(month);
   const total = year * 12 + (monthNumber - 1) + n;

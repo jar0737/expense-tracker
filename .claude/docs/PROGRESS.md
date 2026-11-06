@@ -5,8 +5,8 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 | Nr. | Schritt | Status |
 |---|---|---|
 | 01 | Projekt-Setup | fertig |
-| 02 | Datenbank und Seed | in Arbeit |
-| 03 | Konto und Login (Haltepunkt) | offen |
+| 02 | Datenbank und Seed | fertig, ein Kriterium offen (siehe unten) |
+| 03 | Konto und Login (Haltepunkt) | in Arbeit |
 | 04 | Kategorien und Budgets | offen |
 | 05 | Buchungen | offen |
 | 06 | Wiederkehrende Buchungen und Vorlagen | offen |
@@ -28,7 +28,8 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 
 ## Offene Fragen
 
-Keine.
+- `pnpm db:reset` wurde noch nie ausgeführt. Prisma verlangt dafür die Zustimmung des Nutzers, und der hat sich vorerst für „nur Seed“ entschieden. Selbst ausführen mit `! pnpm db:reset`.
+- Belege aus dem Seed haben noch keine Datei im Bucket. In Schritt 07 Platzhalter hochladen.
 
 ## Schritt 01: Plan
 
@@ -48,3 +49,14 @@ Keine.
 - [x] `pnpm test` (89 Tests), `pnpm lint`, `pnpm typecheck` grün
 
 Für Schritt 07 vormerken: `/api/health` soll laut `API.md` auch den Speicher prüfen.
+
+## Schritt 02
+
+**Abnahme**
+
+- [ ] `pnpm db:reset` läuft durch: **nicht geprüft** (siehe Offene Fragen). `pnpm db:seed` läuft durch. Bewusst leer: `Verification` und `RecommendationDismissal` (eine Vorbelegung würde eine Empfehlung aus Schritt 10 verstecken).
+- [x] Oktober: 176.847 Cent Ausgaben, 367.000 Cent Einnahmen
+- [x] Monatssummen November 2025 bis September 2026 exakt wie in SPEC 4
+- [x] Sparziele: 314.000 und 48.000 Cent
+- [x] Zwei Seed-Läufe ergeben identische Summen
+- [x] `pnpm test` (125 Tests), `pnpm lint`, `pnpm typecheck` grün

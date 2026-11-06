@@ -1,7 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { addMonths, daysInMonth, isClosedMonth, monthOf, monthRange } from "@/lib/dates";
+import {
+  addMonths,
+  atBerlinTime,
+  daysInMonth,
+  isClosedMonth,
+  monthOf,
+  monthRange,
+} from "@/lib/dates";
 
 const HOUR = 3_600_000;
+
+describe("atBerlinTime", () => {
+  it("converts Berlin wall-clock time to UTC in summer and winter", () => {
+    expect(atBerlinTime("2026-07-15", 12).toISOString()).toBe("2026-07-15T10:00:00.000Z");
+    expect(atBerlinTime("2026-01-15", 12, 30).toISOString()).toBe("2026-01-15T11:30:00.000Z");
+  });
+
+  it("rejects malformed days", () => {
+    expect(() => atBerlinTime("15.07.2026")).toThrow(RangeError);
+  });
+});
 
 describe("monthOf", () => {
   it("assigns 01.11. 00:30 Berlin to November although UTC is still on 31.10.", () => {
