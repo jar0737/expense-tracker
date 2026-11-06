@@ -11,7 +11,7 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 | 05 | Buchungen | fertig |
 | 06 | Wiederkehrende Buchungen und Vorlagen | fertig |
 | 07 | Belege | fertig |
-| 08 | Übersicht und Auswertung (Haltepunkt) | in Arbeit |
+| 08 | Übersicht und Auswertung (Haltepunkt) | fertig, wartet auf OK |
 | 09 | Monatsabschluss und Sparziele | offen |
 | 10 | Prognose und Empfehlungen | offen |
 | 11 | Warnungen | offen |
@@ -102,7 +102,6 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 - [x] Demo-Nutzer: Der Job am 01.11.2026 erzeugt genau die sechs Buchungen vom 1.
 - [x] Vorlage anwenden erzeugt eine Buchung von heute und erhöht `useCount`
 
-Für Schritt 08 vormerken: `materializeDueForUser` beim Laden des Dashboards aufrufen.
 
 ## Schritt 07
 
@@ -115,3 +114,15 @@ Für Schritt 08 vormerken: `materializeDueForUser` beim Laden des Dashboards auf
 - [x] Buchungsliste zeigt `hasReceipt: true`
 
 Außerdem: `/api/health` prüft jetzt auch den Speicher, wie in `API.md`.
+
+## Schritt 08
+
+**Abnahme** (per Service-Tests mit fester Systemzeit 12.10.2026)
+
+- [x] `totals`: 367.000 / 176.847 / 210.000 / 33.153 Cent, Auslastung 84 %
+- [x] `burn.cumulative[0] = 108898`, `burn.cumulative[11] = 176847`
+- [x] `burn.projectedEndCents = 223.587` bei 2.460 Cent pro Tag; `projectedOverCents = 13.587`
+- [x] September gegenüber August: Freizeit +18 %, Sonstiges −35 %
+- [x] Wochentag- und Tageswerte für September summieren sich zu den variablen Ausgaben (64.973 Cent)
+
+Antwortzeit: Median 33 ms, Kaltstart 185 ms (siehe `DECISIONS.md`).

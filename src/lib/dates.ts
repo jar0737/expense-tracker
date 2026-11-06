@@ -114,3 +114,19 @@ export function elapsedDays(month: string, now: Date): number {
 export function endOfBerlinDay(date: Date): Date {
   return dayRange(berlinDay(date))[1];
 }
+
+/** The "YYYY-MM-DD" of a day in a month. */
+export function dayInMonth(month: string, day: number): string {
+  return `${month}-${String(day).padStart(2, "0")}`;
+}
+
+/** Weekday of a day in a month, with Monday as 0 and Sunday as 6. */
+export function weekdayIndex(month: string, day: number): number {
+  const { year, monthNumber } = parseMonth(month);
+  return (new Date(Date.UTC(year, monthNumber - 1, day)).getUTCDay() + 6) % 7;
+}
+
+/** The `count` months up to and including `last`, oldest first. */
+export function monthsUpTo(last: string, count: number): string[] {
+  return Array.from({ length: count }, (_, index) => addMonths(last, index - count + 1));
+}

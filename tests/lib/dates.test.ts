@@ -5,6 +5,7 @@ import {
   atBerlinTime,
   berlinDay,
   dayOfMonth,
+  dayInMonth,
   dayRange,
   daysInMonth,
   elapsedDays,
@@ -13,8 +14,10 @@ import {
   isClosedMonth,
   monthOf,
   monthRange,
+  monthsUpTo,
   parseBookingDate,
   sameDayInMonth,
+  weekdayIndex,
 } from "@/lib/dates";
 
 const HOUR = 3_600_000;
@@ -178,5 +181,20 @@ describe("day helpers", () => {
 describe("endOfBerlinDay", () => {
   it("gives the next Berlin midnight", () => {
     expect(endOfBerlinDay(atBerlinTime("2026-11-01", 3))).toEqual(atBerlinTime("2026-11-02", 0));
+  });
+});
+
+describe("month lists and weekdays", () => {
+  it("lists months up to the last one, oldest first", () => {
+    expect(monthsUpTo("2026-02", 3)).toEqual(["2025-12", "2026-01", "2026-02"]);
+  });
+
+  it("counts weekdays from Monday", () => {
+    expect(weekdayIndex("2026-10", 12)).toBe(0);
+    expect(weekdayIndex("2026-10", 18)).toBe(6);
+  });
+
+  it("builds a day string", () => {
+    expect(dayInMonth("2026-10", 3)).toBe("2026-10-03");
   });
 });
