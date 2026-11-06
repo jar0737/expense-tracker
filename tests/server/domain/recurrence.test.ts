@@ -1,0 +1,75 @@
+import { describe, expect, it } from "vitest";
+import { atBerlinTime, berlinDay } from "@/lib/dates";
+import { nextOccurrenceAfter, occurrences } from "@/server/domain/recurrence";
+
+const days = (dates: Date[]) => dates.map(berlinDay);
+const from = (day: string) => atBerlinTime(day, 0);
+
+describe("occurrences", () => {
+  it("falls back to the last day and returns to the original day", () => {
+    const rule = { frequency: "MONTHLY" as const, startDate: atBerlinTime("2026-01-31") };
+    expect(days(occurrences(rule, from("2026-01-01"), atBerlinTime("2026-05-31", 23)))).toEqual([
+      "2026-01-31",
+      "2026-02-28",
+      "2026-03-31",
+      "2026-04-30",
+      "2026-05-31",
+    ]);
+  });
+
+  it("uses 29 February in a leap year", () => {
+    const rule = { frequency: "MONTHLY" as const, startDate: atBerlinTime("2028-01-31") };
+    expect(days(occurrences(rule, from("2028-02-01"), atBerlinTime("2028-02-29", 23))).at(0)).toBe(
+      "2028-02-29",
+    );
+  });
+
+  it("keeps the weekday and the Berlin time across the time change", () => {
+    const rule = { frequency: "WEEKLY" as const, startDate: atBerlinTime("2026-10-19") };
+    const dates = occurrences(rule, from("2026-10-01"), from("2026-11-03"));
+    expect(days(dates)).toEqual(["2026-10-19", "2026-10-26", "2026-11-02"]);
+    expect(dates[0]?.toISOString()).toBe("2026-10-19T10:00:00.000Z");
+    expect(dates[1]?.toISOString()).toBe("2026-10-26T11:00:00.000Z");
+  });
+
+  it("handles quarterly and yearly rules", () => {
+    const quarterly = { frequency: "QUARTERLY" as const, startDate: atBerlinTime("2026-01-15") };
+    expect(days(occurrences(quarterly, from("2026-01-01"), from("2026-08-01")))).toEqual([
+      "2026-01-15",
+      "2026-04-15",
+      "2026-07-15",
+    ]);
+    const yearly = { frequency: "YEARLY" as const, startDate: atBerlinTime("2024-02-29") };
+    expect(days(occurrences(yearly, from("2025-01-01"), from("2028-12-31")))).toEqual([
+      "2025-02-28",
+      "2026-02-28",
+      "2027-02-28",
+      "2028-02-29",
+    ]);
+  });
+
+  it("respects endDate and pausedAt", () => {
+    const base = { frequency: "MONTHLY" as const, startDate: atBerlinTime("2026-01-01") };
+    const window = [from("2026-01-01"), from("2026-06-30")] as const;
+    expect(occurrences({ ...base, endDate: atBerlinTime("2026-03-01") }, ...window)).toHaveLength(
+      3,
+    );
+    expect(occurrences({ ...base, pausedAt: atBerlinTime("2026-02-15") }, ...window)).toHaveLength(
+      2,
+    );
+  });
+
+  it("returns nothing before the start", () => {
+    const rule = { frequency: "MONTHLY" as const, startDate: atBerlinTime("2026-06-01") };
+    expect(occurrences(rule, from("2026-01-01"), from("2026-05-31"))).toEqual([]);
+  });
+});
+
+describe("nextOccurrenceAfter", () => {
+  it("finds the next date", () => {
+    const start = atBerlinTime("2026-01-31");
+    const rule = { frequency: "MONTHLY" as const, startDate: start };
+    expect(berlinDay(nextOccurrenceAfter(rule, start))).toBe("2026-02-28");
+    expect(berlinDay(nextOccurrenceAfter(rule, atBerlinTime("2026-02-28")))).toBe("2026-03-31");
+  });
+});

@@ -1,5 +1,5 @@
 import { TZDate } from "@date-fns/tz";
-import { format } from "date-fns";
+import { addYears, format } from "date-fns";
 
 export const TIME_ZONE = "Europe/Berlin";
 
@@ -58,4 +58,54 @@ export function daysInMonth(month: string): number {
 export function isClosedMonth(month: string, now: Date): boolean {
   parseMonth(month);
   return month < monthOf(now);
+}
+
+/** The "YYYY-MM-DD" day a moment belongs to in Berlin time. */
+export function berlinDay(date: Date): string {
+  return format(new TZDate(date.getTime(), TIME_ZONE), "yyyy-MM-dd");
+}
+
+/** Day of the month (1 to 31) in Berlin time. */
+export function dayOfMonth(date: Date): number {
+  return new TZDate(date.getTime(), TIME_ZONE).getDate();
+}
+
+/** Start (inclusive) and end (exclusive) of a Berlin day as UTC dates. */
+export function dayRange(day: string): [start: Date, end: Date] {
+  const start = atBerlinTime(day, 0);
+  return [start, addBerlinDays(start, 1)];
+}
+
+/** Moves by calendar days and keeps the Berlin wall-clock time, also across a time change. */
+export function addBerlinDays(date: Date, days: number): Date {
+  const shifted = new TZDate(date.getTime(), TIME_ZONE);
+  shifted.setDate(shifted.getDate() + days);
+  return new Date(shifted.getTime());
+}
+
+/** Same day and Berlin wall-clock time in another month; a missing day becomes the month's last. */
+export function sameDayInMonth(date: Date, month: string, day = dayOfMonth(date)): Date {
+  const source = new TZDate(date.getTime(), TIME_ZONE);
+  const clampedDay = Math.min(day, daysInMonth(month));
+  return atBerlinTime(
+    `${month}-${String(clampedDay).padStart(2, "0")}`,
+    source.getHours(),
+    source.getMinutes(),
+  );
+}
+
+/** A plain date means 12:00 in Berlin, so the day cannot tip over at a time change. */
+export function parseBookingDate(value: string): Date {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? atBerlinTime(value) : new Date(value);
+}
+
+export function isAtMostOneYearAhead(date: Date, now: Date): boolean {
+  return date.getTime() <= addYears(now, 1).getTime();
+}
+
+/** How many days of a month have started by now: all of a past month, none of a future one. */
+export function elapsedDays(month: string, now: Date): number {
+  const current = monthOf(now);
+  if (month < current) return daysInMonth(month);
+  return month === current ? dayOfMonth(now) : 0;
 }

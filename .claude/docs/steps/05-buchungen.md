@@ -27,7 +27,7 @@
 
 - [ ] `GET /api/transactions?month=2026-10` liefert für den Demo-Nutzer 22 Buchungen, und die Summary zeigt 367.000 / 176.847 / 190.153 Cent.
 - [ ] Die Suche „rewe“ findet „REWE Wocheneinkauf“; die Suche „64,30“ findet dieselbe Buchung.
-- [ ] Der Durchschnitt pro Tag ohne Fixkosten für Oktober bis zum 12. ist 5.662 Cent.
+- [ ] Der Durchschnitt pro Tag ohne Fixkosten für Oktober bis zum 12. ist 5.255 Cent (Fixkosten nach SPEC, siehe DECISIONS.md).
 - [ ] Ein Bulk-Request mit einem fehlerhaften Eintrag speichert nichts und meldet den Index.
 - [ ] Eine Ausgabe auf eine Einnahmenkategorie wird mit 400 abgelehnt.
 

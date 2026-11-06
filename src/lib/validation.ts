@@ -1,5 +1,9 @@
 import { z } from "zod";
+import { isAtMostOneYearAhead, parseBookingDate } from "./dates";
 import { AppError } from "./errors";
+
+// Default messages of all schemas in German, also in the details of validation errors.
+z.config(z.locales.de());
 
 export const PASSWORD_MIN_LENGTH = 12;
 
@@ -33,3 +37,16 @@ export async function parseBody<S extends z.ZodType>(
 export function parseQuery<S extends z.ZodType>(request: Request, schema: S): z.output<S> {
   return schema.parse(Object.fromEntries(new URL(request.url).searchParams));
 }
+
+export const transactionTypeSchema = z.enum(["EXPENSE", "INCOME"]);
+export const frequencySchema = z.enum(["WEEKLY", "MONTHLY", "QUARTERLY", "YEARLY"]);
+export const amountCentsSchema = z.number().int().positive().max(100_000_000);
+export const descriptionSchema = z.string().trim().min(1).max(120);
+export const noteSchema = z.string().max(1000).nullable();
+
+/** A real calendar day or a full timestamp, at most one year ahead. */
+export const bookingDateSchema = z
+  .union([z.iso.date(), z.iso.datetime({ offset: true })])
+  .refine((value) => isAtMostOneYearAhead(parseBookingDate(value), new Date()), {
+    message: "Das Datum darf höchstens 1 Jahr in der Zukunft liegen.",
+  });

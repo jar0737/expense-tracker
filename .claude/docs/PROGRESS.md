@@ -8,8 +8,8 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 | 02 | Datenbank und Seed | fertig, ein Kriterium offen (siehe unten) |
 | 03 | Konto und Login (Haltepunkt) | fertig |
 | 04 | Kategorien und Budgets | fertig |
-| 05 | Buchungen | in Arbeit |
-| 06 | Wiederkehrende Buchungen und Vorlagen | offen |
+| 05 | Buchungen | fertig |
+| 06 | Wiederkehrende Buchungen und Vorlagen | in Arbeit |
 | 07 | Belege | offen |
 | 08 | Übersicht und Auswertung (Haltepunkt) | offen |
 | 09 | Monatsabschluss und Sparziele | offen |
@@ -81,3 +81,13 @@ Für Schritt 07 vormerken: `/api/health` soll laut `API.md` auch den Speicher pr
 - [x] Löschen ohne `moveTo` wird abgelehnt, mit `moveTo` landen alle Buchungen im Ziel, Summen bleiben gleich
 - [x] Neues Budget ab November ändert Oktober nicht
 - [x] Nutzer B kann Kategorien von A nicht sehen, ändern oder als `moveTo` benutzen
+
+## Schritt 05
+
+**Abnahme** (per Service- und Endpunkt-Tests)
+
+- [x] `GET /api/transactions?month=2026-10`: 22 Buchungen; Summary 367.000 / 176.847 / 190.153 Cent
+- [x] Suche „rewe“ und „64,30“ finden „REWE Wocheneinkauf“
+- [x] Durchschnitt pro Tag ohne Fixkosten bis zum 12.10.: 5.255 Cent (geändertes Kriterium, siehe `DECISIONS.md`)
+- [x] Bulk mit fehlerhaftem Eintrag speichert nichts und meldet den Index
+- [x] Ausgabe auf Einnahmenkategorie wird mit 400 abgelehnt

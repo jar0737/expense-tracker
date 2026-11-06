@@ -1,11 +1,19 @@
 import { describe, expect, it } from "vitest";
 import {
+  addBerlinDays,
   addMonths,
   atBerlinTime,
+  berlinDay,
+  dayOfMonth,
+  dayRange,
   daysInMonth,
+  elapsedDays,
+  isAtMostOneYearAhead,
   isClosedMonth,
   monthOf,
   monthRange,
+  parseBookingDate,
+  sameDayInMonth,
 } from "@/lib/dates";
 
 const HOUR = 3_600_000;
@@ -117,5 +125,51 @@ describe("invalid months", () => {
     expect(() => addMonths(month, 1)).toThrow(RangeError);
     expect(() => daysInMonth(month)).toThrow(RangeError);
     expect(() => isClosedMonth(month, new Date())).toThrow(RangeError);
+  });
+});
+
+describe("day helpers", () => {
+  it("gives the Berlin day and day of month around midnight", () => {
+    const shortlyAfterMidnight = new Date("2026-10-31T23:30:00Z");
+    expect(berlinDay(shortlyAfterMidnight)).toBe("2026-11-01");
+    expect(dayOfMonth(shortlyAfterMidnight)).toBe(1);
+  });
+
+  it("gives a day range of 25 hours on the day of the winter time change", () => {
+    const [start, end] = dayRange("2026-10-25");
+    expect(start.toISOString()).toBe("2026-10-24T22:00:00.000Z");
+    expect(end.getTime() - start.getTime()).toBe(25 * HOUR);
+  });
+
+  it("keeps the wall-clock time when moving across a time change", () => {
+    const moved = addBerlinDays(atBerlinTime("2026-03-28"), 1);
+    expect(moved).toEqual(atBerlinTime("2026-03-29"));
+    expect(moved.toISOString()).toBe("2026-03-29T10:00:00.000Z");
+  });
+
+  it("clamps to the last day of a shorter month", () => {
+    const start = atBerlinTime("2026-01-31");
+    expect(berlinDay(sameDayInMonth(start, "2026-02"))).toBe("2026-02-28");
+    expect(berlinDay(sameDayInMonth(start, "2028-02"))).toBe("2028-02-29");
+  });
+
+  it("reads a plain date as 12:00 Berlin and keeps a full timestamp", () => {
+    expect(parseBookingDate("2026-10-12").toISOString()).toBe("2026-10-12T10:00:00.000Z");
+    expect(parseBookingDate("2026-10-12T18:30:00+02:00").toISOString()).toBe(
+      "2026-10-12T16:30:00.000Z",
+    );
+  });
+
+  it("limits dates to one year ahead", () => {
+    const now = new Date("2026-10-12T10:00:00Z");
+    expect(isAtMostOneYearAhead(new Date("2027-10-12T10:00:00Z"), now)).toBe(true);
+    expect(isAtMostOneYearAhead(new Date("2027-10-12T10:00:01Z"), now)).toBe(false);
+  });
+
+  it("counts the elapsed days of past, current and future months", () => {
+    const now = atBerlinTime("2026-10-12");
+    expect(elapsedDays("2026-09", now)).toBe(30);
+    expect(elapsedDays("2026-10", now)).toBe(12);
+    expect(elapsedDays("2026-11", now)).toBe(0);
   });
 });
