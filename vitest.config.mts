@@ -18,7 +18,7 @@ export default defineConfig({
     globalSetup: ["tests/helpers/global-setup.ts"],
     // All test files share one real database.
     fileParallelism: false,
-    // App code must never reach the development database during tests.
-    env: { DATABASE_URL: testDatabaseUrl },
+    // App code must never reach the development database or bucket during tests.
+    env: { DATABASE_URL: testDatabaseUrl, S3_BUCKET: "receipts-test" },
   },
 });

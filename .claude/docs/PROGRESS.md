@@ -10,8 +10,8 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 | 04 | Kategorien und Budgets | fertig |
 | 05 | Buchungen | fertig |
 | 06 | Wiederkehrende Buchungen und Vorlagen | fertig |
-| 07 | Belege | in Arbeit |
-| 08 | Übersicht und Auswertung (Haltepunkt) | offen |
+| 07 | Belege | fertig |
+| 08 | Übersicht und Auswertung (Haltepunkt) | in Arbeit |
 | 09 | Monatsabschluss und Sparziele | offen |
 | 10 | Prognose und Empfehlungen | offen |
 | 11 | Warnungen | offen |
@@ -29,8 +29,9 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 ## Offene Fragen
 
 - `pnpm db:reset` wurde noch nie ausgeführt. Prisma verlangt dafür die Zustimmung des Nutzers, und der hat sich vorerst für „nur Seed“ entschieden. Selbst ausführen mit `! pnpm db:reset`.
-- Belege aus dem Seed haben noch keine Datei im Bucket. In Schritt 07 Platzhalter hochladen.
 - Die Erfolgsmeldung von `/request-password-reset` ist noch englisch. Das Frontend zeigt in Schritt 15 einen eigenen deutschen Text.
+- HEIC-Belege behalten ihre Metadaten, auch GPS (siehe `DECISIONS.md`). Bei Bedarf später umwandeln.
+- Vitest brach einmal mit „Failed to start forks worker“ ab (Exit-Code 1, Lauf 170 s statt 45 s); drei Wiederholungen waren grün. Beobachten, falls es wiederkommt.
 
 ## Schritt 01: Plan
 
@@ -49,7 +50,6 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 - [x] Fehlt eine Pflicht-Variable, bricht die App mit Exit-Code 1 ab und nennt die Variable
 - [x] `pnpm test` (89 Tests), `pnpm lint`, `pnpm typecheck` grün
 
-Für Schritt 07 vormerken: `/api/health` soll laut `API.md` auch den Speicher prüfen.
 
 ## Schritt 02
 
@@ -103,3 +103,15 @@ Für Schritt 07 vormerken: `/api/health` soll laut `API.md` auch den Speicher pr
 - [x] Vorlage anwenden erzeugt eine Buchung von heute und erhöht `useCount`
 
 Für Schritt 08 vormerken: `materializeDueForUser` beim Laden des Dashboards aufrufen.
+
+## Schritt 07
+
+**Abnahme** (Endpunkt-Tests gegen den echten Speicher)
+
+- [x] JPG hochladen und über die signierte URL abrufen. Geprüft per `fetch` (Status 200, `image/jpeg`, lesbares Bild), nicht im Browser
+- [x] Umbenannte `.exe` mit Endung `.jpg` wird abgelehnt
+- [x] Foto mit GPS-Daten ist danach ohne EXIF gespeichert (JPG, PNG, WebP)
+- [x] Nutzer B bekommt für den Beleg von A ein 404, auch für die URL
+- [x] Buchungsliste zeigt `hasReceipt: true`
+
+Außerdem: `/api/health` prüft jetzt auch den Speicher, wie in `API.md`.

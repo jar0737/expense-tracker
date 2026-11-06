@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { addMonths } from "@/lib/dates";
 import { prisma } from "@/server/db";
 import { budgetForMonth, categoryStatus, utilizationPct } from "@/server/domain/budget";
+import { getReceiptUrl } from "@/server/services/receipts";
 import { DEMO_EMAIL, seedDemoData } from "../../prisma/seed";
 import { resetDb } from "../helpers/db";
 
@@ -209,6 +210,16 @@ describe("seed", () => {
       expect(bookings.reduce((sum, b) => sum + b.amountCents, 0)).toBe(28960);
     });
   });
+
+  it("has a real file behind every receipt and removes it on the next run", async () => {
+    const receipts = await prisma.receipt.findMany({ where: { userId } });
+    expect(receipts).toHaveLength(5);
+    const url = (await getReceiptUrl(userId, receipts[0]!.id)).url;
+    expect((await fetch(url)).headers.get("content-type")).toBe("image/jpeg");
+
+    userId = await seedDemoData();
+    expect((await fetch(url)).status).toBe(404);
+  }, 60_000);
 
   it("yields identical data when it runs a second time", async () => {
     const snapshot = async () => {

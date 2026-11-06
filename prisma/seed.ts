@@ -4,7 +4,9 @@ import { randomUUID } from "node:crypto";
 import type { Frequency, TransactionType } from "../src/generated/prisma/client";
 import { addMonths, atBerlinTime, daysInMonth, monthOf } from "../src/lib/dates";
 import { auth } from "../src/server/auth/auth";
+import sharp from "sharp";
 import { prisma } from "../src/server/db";
+import { deleteObject, putObject } from "../src/server/storage/s3";
 
 export const DEMO_EMAIL = "demo@expenses.local";
 export const DEMO_PASSWORD = "Demo-Passwort-2026";
@@ -333,6 +335,8 @@ function dayOf(month: string, day: number): string {
 
 /** Replaces the demo user and all of their data. Other users stay untouched. */
 export async function seedDemoData(): Promise<string> {
+  const oldReceipts = await prisma.receipt.findMany({ where: { user: { email: DEMO_EMAIL } } });
+  for (const receipt of oldReceipts) await deleteObject(receipt.storageKey);
   await prisma.user.deleteMany({ where: { email: DEMO_EMAIL } });
 
   // Better Auth's own hasher, but no sign-up call: that would send a mail and add starter categories.
@@ -507,6 +511,11 @@ export async function seedDemoData(): Promise<string> {
   await prisma.transaction.createMany({ data: transactions });
 
   // October, one by one, because receipts and alerts refer to these bookings.
+  const receiptImage = await sharp({
+    create: { width: 400, height: 600, channels: 3, background: "#E9EEF8" },
+  })
+    .jpeg()
+    .toBuffer();
   const octoberIds = new Map<string, { id: string; bookedAt: Date }>();
   for (const booking of OCTOBER_BOOKINGS) {
     const bookedAt = atBerlinTime(booking.day, booking.hour);
@@ -524,15 +533,17 @@ export async function seedDemoData(): Promise<string> {
     octoberIds.set(booking.description, { id, bookedAt });
     if (booking.receipt) {
       const receiptId = randomUUID();
+      const storageKey = `users/${userId}/receipts/${receiptId}`;
+      await putObject(storageKey, receiptImage, "image/jpeg");
       await prisma.receipt.create({
         data: {
           id: receiptId,
           userId,
           transactionId: id,
-          storageKey: `users/${userId}/receipts/${receiptId}`,
+          storageKey,
           fileName: booking.receipt,
           mimeType: "image/jpeg",
-          sizeBytes: 248000,
+          sizeBytes: receiptImage.byteLength,
         },
       });
     }

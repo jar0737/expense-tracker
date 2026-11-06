@@ -1,12 +1,19 @@
 import { AppError, toResponse } from "@/lib/errors";
 import { isDatabaseReachable } from "@/server/services/health";
+import { isStorageReachable } from "@/server/storage/s3";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  if (!(await isDatabaseReachable())) {
+  const [database, storage] = await Promise.all([isDatabaseReachable(), isStorageReachable()]);
+  if (!database) {
     return toResponse(
       new AppError("SERVICE_UNAVAILABLE", 503, "Die Datenbank ist gerade nicht erreichbar."),
+    );
+  }
+  if (!storage) {
+    return toResponse(
+      new AppError("SERVICE_UNAVAILABLE", 503, "Der Dateispeicher ist gerade nicht erreichbar."),
     );
   }
   return Response.json({ ok: true });
