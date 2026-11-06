@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Anmelden – Expenses Tracker</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&amp;display=swap">
+<style>
+body{margin:0;background:#0A1222}
+a{color:#7AA8FF}a:hover{color:#A9C6FF}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #7AA8FF;outline-offset:2px}
+.d{font-stretch:125%;font-weight:800;letter-spacing:-0.025em}
+.m{color:#8593B3}
+.s{color:#A7B4D0}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#A7B4D0;min-width:0}
+.in{min-height:48px;padding:0 14px;border:1px solid #33446A;border-radius:0;font:400 15px 'Archivo',sans-serif;color:#E9EEF8;background:#0A1222;box-sizing:border-box;width:100%}
+.btn-p{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 18px;border:0;background:#2F6BFF;color:#FFFFFF;font:600 15px 'Archivo',sans-serif;text-decoration:none;cursor:pointer}
+.btn-p:hover{color:#FFFFFF;background:#4C80FF}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes gy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes gx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{0%{opacity:0;transform:scale(.4)}70%{transform:scale(1.2)}100%{opacity:1;transform:scale(1)}}
+@keyframes ring{from{opacity:0;transform:rotate(-120deg) scale(.8)}to{opacity:1;transform:none}}
+.a-rise{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+.a-gy{transform-origin:50% 100%;animation:gy .7s cubic-bezier(.2,.7,.2,1) both}
+.a-gx{transform-origin:0 50%;animation:gx .8s cubic-bezier(.2,.7,.2,1) both}
+.a-gxr{transform-origin:100% 50%;animation:gx .8s cubic-bezier(.2,.7,.2,1) both}
+.a-wipe{animation:wipe 1.3s cubic-bezier(.45,0,.2,1) both}
+.a-fade{animation:fade .6s ease both}
+.a-pop{animation:pop .45s cubic-bezier(.2,.7,.2,1) both}
+.a-ring{animation:ring .9s cubic-bezier(.2,.7,.2,1) both}
+.tr{transition:width .45s cubic-bezier(.2,.7,.2,1),height .45s cubic-bezier(.2,.7,.2,1),left .45s cubic-bezier(.2,.7,.2,1),bottom .45s cubic-bezier(.2,.7,.2,1),background-color .3s}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #0A1222; font-family: 'Archivo', sans-serif; color: #E9EEF8">
+
+  <section style="flex: 1.2 1 460px; box-sizing: border-box; background: #070E1B; border-right: 1px solid #22304D; padding: clamp(28px, 5vw, 64px); display: flex; flex-direction: column; gap: 36px; overflow: hidden">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <span style="display: inline-flex; width: 36px; height: 36px; background: #2F6BFF; align-items: center; justify-content: center">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="square"><path d="M5 19V11M12 19V5M19 19v-5"></path></svg>
+      </span>
+      <span class="d" style="font-size: 19px">Expenses Tracker</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 20px; max-width: 620px; margin-top: auto">
+      <h1 class="d a-rise" style="margin: 0; font-size: clamp(44px, 5.5vw, 76px); line-height: 0.95">Sieh heute, wo dein Monat endet.</h1>
+      <p class="s" style="margin: 0; font-size: 17px; line-height: 1.55; max-width: 520px">Erfasse Einnahmen und Ausgaben, verteile dein Budget auf eigene Kategorien und erkenne früh, ob es bis zum Monatsende reicht.</p>
+    </div>
+    <figure style="margin: 0 0 auto; display: flex; flex-direction: column; gap: 10px; max-width: 620px">
+      <div style="position: relative; height: 180px; border-left: 1px solid #33446A; border-bottom: 1px solid #33446A">
+        <svg class="a-wipe" style="animation-delay: 400ms; position: absolute; inset: 0; width: 100%; height: 100%" role="img" aria-label="Beispielverlauf: Ausgaben steigen über den Monat, die Prognose endet knapp unter dem Budget" viewBox="0 0 600 180" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="lg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#3D7EFF" stop-opacity="0.4"></stop>
+              <stop offset="1" stop-color="#3D7EFF" stop-opacity="0"></stop>
+            </linearGradient>
+          </defs>
+          <line x1="0" y1="28" x2="600" y2="28" stroke="#E9EEF8" stroke-width="2" vector-effect="non-scaling-stroke"></line>
+          <path d="M0 92 L40 88 L80 82 L120 79 L160 74 L200 70 L240 63 L280 57 L280 180 L0 180 Z" fill="url(#lg)"></path>
+          <path d="M0 92 L40 88 L80 82 L120 79 L160 74 L200 70 L240 63 L280 57" fill="none" stroke="#3D7EFF" stroke-width="3" vector-effect="non-scaling-stroke"></path>
+          <path d="M280 57 L600 36" fill="none" stroke="#7AA8FF" stroke-width="2" stroke-dasharray="7 6" vector-effect="non-scaling-stroke"></path>
+        </svg>
+      </div>
+      <figcaption class="m" style="font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px 18px">
+        <span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 16px; height: 2px; background: #3D7EFF"></span>Ausgegeben</span>
+        <span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 16px; border-top: 2px dashed #7AA8FF"></span>Prognose</span>
+        <span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 16px; height: 2px; background: #E9EEF8"></span>Budget</span>
+        <span>Beispieldaten</span>
+      </figcaption>
+    </figure>
+    <p class="m" style="margin: 0; font-size: 13px">Deine Daten bleiben privat und werden nach DSGVO verarbeitet. Eine Bankanbindung ist nicht nötig.</p>
+  </section>
+
+  <section style="flex: 1 1 400px; box-sizing: border-box; padding: clamp(28px, 5vw, 64px); display: flex; align-items: center; justify-content: center">
+    <form aria-label="{{formLabel}}" style="width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 18px">
+      <div role="tablist" aria-label="Anmelden oder registrieren" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid #33446A">
+        <sc-for list="{{tabs}}" as="t" hint-placeholder-count="2">
+          <button type="button" role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="min-height: 46px; border: 0; font: 600 14px 'Archivo', sans-serif; cursor: pointer; background: {{t.bg}}; color: {{t.fg}}">{{t.label}}</button>
+        </sc-for>
+      </div>
+
+      <h2 class="d" style="margin: 8px 0 0; font-size: 32px">{{heading}}</h2>
+
+      <sc-if value="{{isRegister}}" hint-placeholder-val="{{false}}">
+        <label class="field">Vorname
+          <input class="in" autocomplete="given-name" placeholder="Dein Vorname">
+        </label>
+      </sc-if>
+      <label class="field">E-Mail
+        <input class="in" type="email" autocomplete="email" placeholder="name@beispiel.de">
+      </label>
+      <label class="field">
+        <span style="display: flex; justify-content: space-between">Passwort
+          <sc-if value="{{isLogin}}" hint-placeholder-val="{{true}}"><a href="#reset" style="font-weight: 500">Passwort vergessen?</a></sc-if>
+        </span>
+        <input class="in" type="password" autocomplete="current-password" placeholder="Passwort">
+      </label>
+      <sc-if value="{{isRegister}}" hint-placeholder-val="{{false}}">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div aria-hidden="true" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px">
+            <span style="height: 4px; background: #3D7EFF"></span>
+            <span style="height: 4px; background: #3D7EFF"></span>
+            <span style="height: 4px; background: #3D7EFF"></span>
+            <span style="height: 4px; background: #22304D"></span>
+          </div>
+          <span class="m" style="font-size: 12.5px">Mindestens 12 Zeichen mit Groß- und Kleinbuchstaben und einer Zahl</span>
+        </div>
+        <label class="field">Passwort wiederholen
+          <input class="in" type="password" autocomplete="new-password" placeholder="Passwort">
+        </label>
+        <label style="display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.45; color: #A7B4D0">
+          <input type="checkbox" style="width: 18px; height: 18px; margin-top: 2px; accent-color: #2F6BFF; flex: none">
+          <span>Ich akzeptiere die <a href="#datenschutz">Datenschutzerklärung</a> und die <a href="#agb">Nutzungsbedingungen</a>.</span>
+        </label>
+      </sc-if>
+
+      <a class="btn-p" href="{{cta.href}}">{{cta.label}}</a>
+
+      <sc-if value="{{isRegister}}" hint-placeholder-val="{{false}}">
+        <p style="margin: 0; padding: 12px 14px; background: #0F1B38; border: 1px solid #2F4F8F; color: #C9DAFF; font-size: 13.5px; line-height: 1.45">Danach bekommst du eine Bestätigungsmail. Dein Konto ist aktiv, sobald du den Link darin öffnest.</p>
+      </sc-if>
+      <sc-if value="{{isLogin}}" hint-placeholder-val="{{true}}">
+        <p class="m" style="margin: 0; font-size: 14px; text-align: center">Noch kein Konto? Wechsle oben zu Registrieren.</p>
+      </sc-if>
+    </form>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { mode: 'login' };
+  }
+  renderVals() {
+    const { mode } = this.state;
+    const reg = mode === 'register';
+    const tabs = [['login', 'Anmelden'], ['register', 'Registrieren']].map(([id, label]) => ({
+      label,
+      on: id === mode ? 'true' : 'false',
+      bg: id === mode ? '#2F6BFF' : 'transparent',
+      fg: id === mode ? '#FFFFFF' : '#A7B4D0',
+      pick: () => this.setState({ mode: id })
+    }));
+    return {
+      tabs,
+      isRegister: reg, isLogin: !reg,
+      heading: reg ? 'Konto erstellen' : 'Willkommen zurück',
+      formLabel: reg ? 'Registrierung' : 'Anmeldung',
+      cta: reg ? { label: 'Konto erstellen', href: '#bestaetigen' } : { label: 'Anmelden', href: 'Main.dc.html' }
+    };
+  }
+}
+</script>
+</body>
+</html>

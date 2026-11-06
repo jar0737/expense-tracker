@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Sparziele – Expenses Tracker</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&amp;display=swap">
+<style>
+body{margin:0;background:#0A1222}
+a{color:#7AA8FF}a:hover{color:#A9C6FF}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #7AA8FF;outline-offset:2px}
+.d{font-stretch:125%;font-weight:800;letter-spacing:-0.02em}
+.n{font-variant-numeric:tabular-nums;font-stretch:110%}
+.m{color:#8593B3}
+.s{color:#A7B4D0}
+.board{display:flex;flex-wrap:wrap;gap:1px;background:#22304D;border:1px solid #22304D}
+.cell{background:#101A2E;padding:24px;min-width:0;box-sizing:border-box}
+.ct{margin:0;font-size:15px;font-weight:600;color:#E9EEF8}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid #33446A;background:#101A2E;color:#E9EEF8;font:500 14px 'Archivo',sans-serif;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.btn:hover{color:#FFFFFF;background:#16223A}
+.btn-p{background:#2F6BFF;border-color:#2F6BFF;color:#FFFFFF}
+.btn-p:hover{background:#4C80FF;color:#FFFFFF}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#A7B4D0;min-width:0}
+.in{min-height:44px;padding:0 12px;border:1px solid #33446A;border-radius:0;font:400 15px 'Archivo',sans-serif;color:#E9EEF8;background:#0A1222;box-sizing:border-box;width:100%;color-scheme:dark}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-size:12.5px;font-weight:500;color:#8593B3;padding:0 12px 10px;border-bottom:1px solid #22304D;white-space:nowrap}
+.tbl td{padding:11px 12px;border-bottom:1px solid #1A2640}
+.sw{display:inline-block;width:10px;height:10px;margin-right:10px;vertical-align:middle;flex:none}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#FAB219}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes gy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes gx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{0%{opacity:0;transform:scale(.4)}70%{transform:scale(1.2)}100%{opacity:1;transform:scale(1)}}
+@keyframes ring{from{opacity:0;transform:rotate(-120deg) scale(.8)}to{opacity:1;transform:none}}
+.a-rise{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+.a-gy{transform-origin:50% 100%;animation:gy .7s cubic-bezier(.2,.7,.2,1) both}
+.a-gx{transform-origin:0 50%;animation:gx .8s cubic-bezier(.2,.7,.2,1) both}
+.a-gxr{transform-origin:100% 50%;animation:gx .8s cubic-bezier(.2,.7,.2,1) both}
+.a-wipe{animation:wipe 1.3s cubic-bezier(.45,0,.2,1) both}
+.a-fade{animation:fade .6s ease both}
+.a-pop{animation:pop .45s cubic-bezier(.2,.7,.2,1) both}
+.a-ring{animation:ring .9s cubic-bezier(.2,.7,.2,1) both}
+.tr{transition:width .45s cubic-bezier(.2,.7,.2,1),height .45s cubic-bezier(.2,.7,.2,1),left .45s cubic-bezier(.2,.7,.2,1),bottom .45s cubic-bezier(.2,.7,.2,1),background-color .3s}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #0A1222; font-family: 'Archivo', sans-serif; color: #E9EEF8">
+  <div style="flex: 1 1 232px; background: #070E1B">
+    <dc-import name="Sidebar" active="sparziele" hint-size="100%,860px"></dc-import>
+  </div>
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px clamp(16px, 3vw, 40px) 56px">
+    <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
+
+      <header class="a-rise" style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+        <div>
+          <p class="s n" style="margin: 0; font-size: 14px">3.620,00 € insgesamt gespart</p>
+          <h1 class="d" style="margin: 4px 0 0; font-size: clamp(36px, 4vw, 52px); line-height: 1">Sparziele</h1>
+        </div>
+        <a class="btn btn-p" href="#neues-ziel">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"><path d="M12 5v14M5 12h14"></path></svg>
+          Neues Sparziel
+        </a>
+      </header>
+
+      <div class="board">
+        <sc-for list="{{goals}}" as="g" hint-placeholder-count="2">
+          <section class="cell" style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 16px; border-top: 3px solid {{g.color}}">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px">
+              <div>
+                <h2 class="d" style="margin: 0; font-size: 26px; font-stretch: 115%">{{g.name}}</h2>
+                <span class="s" style="font-size: 14px">Ziel bis {{g.date}}</span>
+              </div>
+              <span class="st"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v6M12 16v.5"></path></svg>{{g.status}}</span>
+            </div>
+            <div style="display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap">
+              <span class="n" style="font-size: 36px; font-weight: 700; font-stretch: 112%">{{g.now}}</span>
+              <span class="s" style="font-size: 15px">von {{g.target}}</span>
+            </div>
+            <div role="img" aria-label="{{g.aria}}" style="position: relative; height: 22px; background: #16223A">
+              <div class="a-gx" style="animation-delay: 700ms; position: absolute; left: 0; top: 0; bottom: 0; width: {{g.projW}}%; background: repeating-linear-gradient(135deg, {{g.color}} 0 2px, transparent 2px 7px); opacity: .7"></div>
+              <div class="a-gx" style="animation-delay: 200ms; position: absolute; left: 0; top: 0; bottom: 0; width: {{g.nowW}}%; background: {{g.color}}"></div>
+              <div style="position: absolute; right: 0; top: -5px; bottom: -5px; width: 2px; background: #E9EEF8"></div>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 13px">
+              <span><strong class="n">{{g.pct}}</strong> <span class="s">erreicht</span></span>
+              <span class="s">schraffiert: <span class="n" style="color: #E9EEF8">{{g.proj}}</span> bis zum Zieldatum</span>
+            </div>
+            <p class="s" style="margin: 0; padding-top: 14px; border-top: 1px solid #22304D; font-size: 14px; line-height: 1.55">{{g.note}}</p>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto">
+              <a class="btn" href="Prognose.dc.html">Prognose ansehen</a>
+              <button class="btn">Bearbeiten</button>
+            </div>
+          </section>
+        </sc-for>
+      </div>
+
+      <div class="board">
+        <section class="cell" aria-labelledby="splitT" style="flex: 1 1 380px; display: flex; flex-direction: column; gap: 16px">
+          <div>
+            <h2 id="splitT" class="ct">Verteilung des Restbudgets</h2>
+            <p class="s" style="margin: 6px 0 0; font-size: 14px; line-height: 1.5">Am Monatsende wird ungenutztes Budget automatisch auf deine Ziele verteilt.</p>
+          </div>
+          <label class="field">Anteil für den Notgroschen: <strong class="n" style="color: #FFFFFF; font-size: 15px">{{split}} %</strong>
+            <input type="range" min="0" max="100" step="5" value="{{split}}" onChange="{{setSplit}}" style="width: 100%; accent-color: #2F6BFF; min-height: 32px">
+          </label>
+          <div role="img" aria-label="Notgroschen {{split}} Prozent, Urlaub {{rest}} Prozent" style="display: flex; gap: 2px; height: 44px; font-size: 13px; font-weight: 600">
+            <div class="tr" style="width: {{split}}%; background: #3D7EFF; color: #FFFFFF; display: flex; align-items: center; padding-left: 10px; white-space: nowrap; overflow: hidden">Notgroschen {{split}} %</div>
+            <div style="flex: 1; background: #9085E9; color: #0A1222; display: flex; align-items: center; padding-left: 10px; white-space: nowrap; overflow: hidden">Urlaub {{rest}} %</div>
+          </div>
+          <p class="s" style="margin: 0; font-size: 14px">Am Beispiel September mit 312,40 €: <span class="n" style="color: #FFFFFF">{{exA}}</span> Notgroschen, <span class="n" style="color: #FFFFFF">{{exB}}</span> Urlaub.</p>
+        </section>
+
+        <section class="cell" aria-labelledby="histT" style="flex: 1.3 1 460px; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px">
+            <h2 id="histT" class="ct">Automatische Überträge</h2>
+            <div class="s" style="display: flex; gap: 14px; font-size: 13px">
+              <span style="display: inline-flex; align-items: center"><span class="sw" style="background: #3D7EFF"></span>Notgroschen</span>
+              <span style="display: inline-flex; align-items: center"><span class="sw" style="background: #9085E9"></span>Urlaub</span>
+            </div>
+          </div>
+          <div role="img" aria-label="Gestapelte Säulen der monatlichen Überträge von Mai bis September" style="display: flex; align-items: flex-end; gap: 10px; height: 150px; border-bottom: 1px solid #33446A">
+            <sc-for list="{{hist}}" as="h" hint-placeholder-count="5">
+              <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%">
+                <span class="n" style="font-size: 11.5px; color: {{h.lc}}; margin-bottom: 4px">{{h.total}}</span>
+                <div class="a-gy" style="animation-delay: {{h.dly}}; width: 60%; max-width: 64px; height: {{h.b}}px; background: #9085E9"></div>
+                <div class="a-gy" style="animation-delay: {{h.dly}}; width: 60%; max-width: 64px; height: {{h.a}}px; background: #3D7EFF; border-top: {{h.gap}}"></div>
+              </div>
+            </sc-for>
+          </div>
+          <div aria-hidden="true" class="m" style="display: flex; gap: 10px; font-size: 12px">
+            <sc-for list="{{hist}}" as="h" hint-placeholder-count="5"><span style="flex: 1; text-align: center">{{h.m}}</span></sc-for>
+          </div>
+          <p class="s" style="margin: 0; font-size: 13.5px">Im Juli wurde das Budget um 87 € überschritten, deshalb gab es keinen Übertrag.</p>
+        </section>
+      </div>
+
+      <section id="neues-ziel" class="board" aria-labelledby="newT">
+        <div class="cell" style="flex: 1 1 100%; display: flex; flex-direction: column; gap: 16px">
+          <h2 id="newT" class="ct">Neues Sparziel anlegen</h2>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; align-items: end">
+            <label class="field">Name
+              <input class="in" placeholder="z. B. Neues Fahrrad">
+            </label>
+            <label class="field">Zielbetrag
+              <input class="in n" placeholder="0,00 €">
+            </label>
+            <label class="field">Zieldatum
+              <input class="in" type="date">
+            </label>
+            <label class="field">Startbetrag, optional
+              <input class="in n" placeholder="0,00 €">
+            </label>
+          </div>
+          <div style="display: flex; justify-content: flex-end">
+            <button class="btn btn-p">Sparziel anlegen</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1250}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { split: 70 };
+  }
+  renderVals() {
+    const { split } = this.state;
+    const eur = (n) => n.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+    const goals = [
+      {
+        name: 'Notgroschen', color: '#3D7EFF', date: '30.06.2027', now: '3.140 €', target: '5.000 €',
+        nowW: 62.8, projW: 88.8, pct: '63 %', proj: '4.442 €', status: 'Verzögert',
+        note: 'Bei aktuellem Tempo erreichst du das Ziel im Oktober 2027. Setzt du die Budget-Empfehlungen um, werden 50 € pro Monat frei. Als feste Sparrate eingeplant, schaffst du es bis Juni 2027.'
+      },
+      {
+        name: 'Urlaub Portugal', color: '#9085E9', date: '31.05.2027', now: '480 €', target: '1.200 €',
+        nowW: 40, projW: 83, pct: '40 %', proj: '996 €', status: 'Knapp',
+        note: 'Voraussichtlich fehlen 204 €. Erhöhe den Anteil für den Urlaub auf 40 %, dann reicht es rechtzeitig.'
+      }
+    ].map((g) => Object.assign(g, {
+      nowW: g.nowW.toFixed(1), projW: g.projW.toFixed(1),
+      aria: g.name + ': ' + g.pct + ' erreicht, Prognose zum Zieldatum ' + g.proj
+    }));
+    const raw = [['Mai', 116.20, 49.80], ['Juni', 57.40, 24.60], ['Juli', 0, 0], ['Aug.', 104.30, 44.70], ['Sep.', 218.68, 93.72]];
+    const MAXT = 330, H = 120;
+    const hist = raw.map(([m, a, b], i) => ({
+      m, dly: (300 + i * 90) + 'ms',
+      a: Math.round(a / MAXT * H), b: Math.round(b / MAXT * H),
+      gap: a > 0 && b > 0 ? '2px solid #101A2E' : '0',
+      total: a + b > 0 ? Math.round(a + b) + ' €' : '0 €',
+      lc: a + b > 0 ? '#A7B4D0' : '#EC835A'
+    }));
+    const a = Math.round(312.40 * split) / 100;
+    return {
+      goals, hist,
+      split, rest: 100 - split,
+      exA: eur(a), exB: eur(312.40 - a),
+      setSplit: (e) => this.setState({ split: Number(e.target.value) })
+    };
+  }
+}
+</script>
+</body>
+</html>

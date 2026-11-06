@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Navigation – Expenses Tracker</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<style>
+body{margin:0;background:#070E1B}
+a:focus-visible,button:focus-visible{outline:2px solid #7AA8FF;outline-offset:-2px}
+</style>
+</helmet>
+<nav aria-label="Hauptnavigation" style="box-sizing: border-box; width: 100%; min-height: 860px; height: 100%; background: #070E1B; color: #E9EEF8; padding: 24px 0; display: flex; flex-direction: column; gap: 24px; font-family: 'Archivo', sans-serif; border-right: 1px solid #22304D">
+  <a href="Main.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 0 20px; color: #FFFFFF; text-decoration: none">
+    <span style="display: inline-flex; width: 32px; height: 32px; background: #2F6BFF; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="square"><path d="M5 19V11"></path><path d="M12 19V5"></path><path d="M19 19v-5"></path></svg>
+    </span>
+    <span style="font-stretch: 125%; font-weight: 800; font-size: 17px; letter-spacing: -0.01em; line-height: 1.05">Expenses<br>Tracker</span>
+  </a>
+  <div style="padding: 0 20px">
+    <a href="Erfassen.dc.html" style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; background: #2F6BFF; color: #FFFFFF; font-weight: 600; font-size: 14px; text-decoration: none">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"><path d="M12 5v14M5 12h14"></path></svg>
+      Buchung erfassen
+    </a>
+  </div>
+  <div style="display: flex; flex-direction: column">
+    <sc-for list="{{items}}" as="item" hint-placeholder-count="8">
+      <a href="{{item.href}}" aria-current="{{item.current}}" style="display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 20px 0 17px; text-decoration: none; font-size: 14.5px; border-left: 3px solid {{item.bar}}; background: {{item.bg}}; color: {{item.fg}}; font-weight: {{item.fw}}">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter"><path d="{{item.icon}}"></path></svg>
+        {{item.label}}
+      </a>
+    </sc-for>
+  </div>
+  <div style="margin-top: auto; padding: 16px 20px 0; border-top: 1px solid #22304D; display: flex; align-items: center; gap: 12px">
+    <span style="display: inline-flex; width: 36px; height: 36px; background: #16223A; border: 1px solid #33446A; color: #FFFFFF; align-items: center; justify-content: center; font-weight: 700">J</span>
+    <div style="display: flex; flex-direction: column; flex: 1; min-width: 0">
+      <span style="font-weight: 600; font-size: 14px">Jaro</span>
+      <a href="Login.dc.html" style="font-size: 13px; color: #A7B4D0">Abmelden</a>
+    </div>
+  </div>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["main","buchungen","erfassen","budgets","auswertung","prognose","sparziele","konto"],"default":"main"},"$preview":{"width":240,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const active = this.props.active ?? 'main';
+    const items = [
+      ['main', 'Übersicht', 'Main.dc.html', 'M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z'],
+      ['buchungen', 'Buchungen', 'Buchungen.dc.html', 'M8 6h12M8 12h12M8 18h12M4 6h1M4 12h1M4 18h1'],
+      ['erfassen', 'Erfassen & Belege', 'Erfassen.dc.html', 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6'],
+      ['budgets', 'Budgets', 'Budgets.dc.html', 'M4 6h16M4 12h10M4 18h6'],
+      ['auswertung', 'Auswertung', 'Auswertung.dc.html', 'M4 20V10M10 20V4M16 20v-7M22 20H2'],
+      ['prognose', 'Prognose', 'Prognose.dc.html', 'M3 17l6-6 4 4 8-8M15 7h6v6'],
+      ['sparziele', 'Sparziele', 'Sparziele.dc.html', 'M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5M12 12l8-8'],
+      ['konto', 'Konto', 'Konto.dc.html', 'M12 4a4 4 0 1 0 0 8a4 4 0 1 0 0-8M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6']
+    ];
+    return {
+      items: items.map(([id, label, href, icon]) => {
+        const on = id === active;
+        return {
+          label, href, icon,
+          current: on ? 'page' : 'false',
+          bar: on ? '#3D7EFF' : 'transparent',
+          bg: on ? '#16223A' : 'transparent',
+          fg: on ? '#FFFFFF' : '#A7B4D0',
+          fw: on ? '600' : '500'
+        };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

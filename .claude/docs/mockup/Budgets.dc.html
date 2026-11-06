@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Budgets – Expenses Tracker</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&amp;display=swap">
+<style>
+body{margin:0;background:#0A1222}
+a{color:#7AA8FF}a:hover{color:#A9C6FF}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #7AA8FF;outline-offset:2px}
+.d{font-stretch:125%;font-weight:800;letter-spacing:-0.02em}
+.n{font-variant-numeric:tabular-nums;font-stretch:110%}
+.m{color:#8593B3}
+.s{color:#A7B4D0}
+.board{display:flex;flex-wrap:wrap;gap:1px;background:#22304D;border:1px solid #22304D}
+.cell{background:#101A2E;padding:24px;min-width:0;box-sizing:border-box}
+.ct{margin:0;font-size:15px;font-weight:600;color:#E9EEF8}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid #33446A;background:#101A2E;color:#E9EEF8;font:500 14px 'Archivo',sans-serif;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.btn:hover{color:#FFFFFF;background:#16223A}
+.btn-p{background:#2F6BFF;border-color:#2F6BFF;color:#FFFFFF}
+.btn-p:hover{background:#4C80FF;color:#FFFFFF}
+.ibtn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:0;background:transparent;color:#8593B3;cursor:pointer}
+.ibtn:hover{background:#16223A;color:#FFFFFF}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#A7B4D0;min-width:0}
+.in{min-height:44px;padding:0 12px;border:1px solid #33446A;border-radius:0;font:400 15px 'Archivo',sans-serif;color:#E9EEF8;background:#0A1222;box-sizing:border-box;width:100%;color-scheme:dark}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-size:12.5px;font-weight:500;color:#8593B3;padding:14px 12px;border-bottom:1px solid #22304D;white-space:nowrap}
+.tbl td{padding:8px 12px;border-bottom:1px solid #1A2640;vertical-align:middle}
+.sw{display:inline-block;width:10px;height:10px;margin-right:10px;vertical-align:middle;flex:none}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;white-space:nowrap}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes gy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes gx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{0%{opacity:0;transform:scale(.4)}70%{transform:scale(1.2)}100%{opacity:1;transform:scale(1)}}
+@keyframes ring{from{opacity:0;transform:rotate(-120deg) scale(.8)}to{opacity:1;transform:none}}
+.a-rise{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+.a-gy{transform-origin:50% 100%;animation:gy .7s cubic-bezier(.2,.7,.2,1) both}
+.a-gx{transform-origin:0 50%;animation:gx .8s cubic-bezier(.2,.7,.2,1) both}
+.a-gxr{transform-origin:100% 50%;animation:gx .8s cubic-bezier(.2,.7,.2,1) both}
+.a-wipe{animation:wipe 1.3s cubic-bezier(.45,0,.2,1) both}
+.a-fade{animation:fade .6s ease both}
+.a-pop{animation:pop .45s cubic-bezier(.2,.7,.2,1) both}
+.a-ring{animation:ring .9s cubic-bezier(.2,.7,.2,1) both}
+.tr{transition:width .45s cubic-bezier(.2,.7,.2,1),height .45s cubic-bezier(.2,.7,.2,1),left .45s cubic-bezier(.2,.7,.2,1),bottom .45s cubic-bezier(.2,.7,.2,1),background-color .3s}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #0A1222; font-family: 'Archivo', sans-serif; color: #E9EEF8">
+  <div style="flex: 1 1 232px; background: #070E1B">
+    <dc-import name="Sidebar" active="budgets" hint-size="100%,860px"></dc-import>
+  </div>
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px clamp(16px, 3vw, 40px) 56px">
+    <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
+
+      <header class="a-rise" style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+        <div>
+          <p class="s" style="margin: 0; font-size: 14px">Oktober 2026</p>
+          <h1 class="d" style="margin: 4px 0 0; font-size: clamp(36px, 4vw, 52px); line-height: 1">Budgets</h1>
+        </div>
+        <details style="max-width: 380px; font-size: 14px; background: #101A2E; border: 1px solid #22304D; padding: 12px 14px">
+          <summary style="font-weight: 600; color: #7AA8FF; cursor: pointer">Was ist ein Budget?</summary>
+          <p class="s" style="margin: 8px 0 0; line-height: 1.5">Der Betrag, den du pro Monat für eine Kategorie einplanst. Was am Monatsende übrig bleibt, fließt automatisch in deine Sparziele.</p>
+        </details>
+      </header>
+
+      <section class="board" aria-labelledby="allocT">
+        <div class="cell" style="flex: 1 1 100%; display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+            <div>
+              <h2 id="allocT" class="ct">So ist dein Monatsbudget verteilt</h2>
+              <p class="n" style="margin: 6px 0 0; font-size: 32px; font-weight: 700; font-stretch: 112%">2.100,00 € <span class="s" style="font-size: 15px; font-weight: 500">vollständig verteilt</span></p>
+            </div>
+            <label class="field" style="width: min(320px, 100%)">Warnung ab <strong class="n" style="color: #FFFFFF; font-size: 15px">{{thr}} %</strong> Auslastung
+              <input type="range" min="50" max="100" step="5" value="{{thr}}" onChange="{{setThr}}" style="width: 100%; accent-color: #2F6BFF; min-height: 32px">
+            </label>
+          </div>
+          <div role="img" aria-label="Aufteilung des Monatsbudgets nach Kategorie" style="display: flex; gap: 2px; height: 64px">
+            <sc-for list="{{cats}}" as="c" hint-placeholder-count="7">
+              <div style="width: {{c.bShare}}%; min-width: 0; position: relative; background: #16223A; overflow: hidden">
+                <div class="a-gy" style="animation-delay: {{c.dly}}; position: absolute; left: 0; right: 0; bottom: 0; height: {{c.fillH}}%; background: {{c.color}}"></div>
+                <sc-if value="{{c.over}}" hint-placeholder-val="{{false}}">
+                  <div style="position: absolute; inset: 0; background: repeating-linear-gradient(135deg, rgba(236,131,90,.55) 0 3px, transparent 3px 7px)"></div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+          <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13px">
+            <sc-for list="{{cats}}" as="c" hint-placeholder-count="7">
+              <li class="s" style="display: flex; align-items: center"><span class="sw" style="background: {{c.color}}"></span>{{c.name}} <span class="n" style="margin-left: 6px; color: #E9EEF8">{{c.budgetShort}}</span></li>
+            </sc-for>
+          </ul>
+          <p class="m" style="margin: 0; font-size: 12.5px">Breite zeigt das Budget, die Füllhöhe den bereits ausgegebenen Anteil. Schraffiert bedeutet überschritten.</p>
+        </div>
+      </section>
+
+      <section class="board" aria-labelledby="recoT">
+        <div class="cell" style="flex: 1.2 1 440px; display: flex; flex-direction: column; gap: 14px; background: #0F1B38">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7AA8FF" stroke-width="2" stroke-linecap="square"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"></path></svg>
+            <h2 id="recoT" class="ct">Empfehlung: 40 € von Sonstiges zu Freizeit verschieben</h2>
+          </div>
+          <p class="s" style="margin: 0; font-size: 14.5px; line-height: 1.55">Freizeit lag in 3 der letzten 6 Monate über Budget. Sonstiges nutzt im Schnitt nur 55 %. Dein Gesamtbudget bleibt gleich.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto">
+            <button class="btn btn-p">Übernehmen</button>
+            <button class="btn">Anpassen</button>
+            <button class="btn" style="border-color: transparent; background: transparent">Ignorieren</button>
+          </div>
+        </div>
+        <div class="cell" style="flex: 1 1 360px; display: flex; flex-direction: column; gap: 14px">
+          <h3 class="ct" style="font-size: 14px">Auslastung in den letzten 6 Monaten</h3>
+          <div role="table" aria-label="Auslastung je Monat für Freizeit und Sonstiges" style="display: grid; grid-template-columns: 90px repeat(6, minmax(0, 1fr)); gap: 2px; font-size: 12px">
+            <span role="columnheader"></span>
+            <sc-for list="{{months}}" as="mo" hint-placeholder-count="6"><span role="columnheader" class="m" style="text-align: center; padding-bottom: 4px">{{mo}}</span></sc-for>
+            <sc-for list="{{heat}}" as="h" hint-placeholder-count="2">
+              <span role="rowheader" style="display: flex; align-items: center; font-size: 13px; font-weight: 500">{{h.name}}</span>
+              <sc-for list="{{h.cells}}" as="cc" hint-placeholder-count="6">
+                <span role="cell" class="n a-fade" style="height: 40px; display: flex; align-items: center; justify-content: center; background: {{cc.bg}}; color: {{cc.fg}}; font-weight: 600; outline: {{cc.ol}}; outline-offset: -2px">{{cc.v}}</span>
+              </sc-for>
+            </sc-for>
+          </div>
+          <p class="m" style="margin: 0; font-size: 12.5px">Weiß umrandet: über 100 %. Je heller das Blau, desto höher die Auslastung.</p>
+        </div>
+      </section>
+
+      <section class="board">
+        <div class="cell" style="flex: 1 1 100%; padding: 0; display: flex; flex-direction: column">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; padding: 20px 24px 6px">
+            <h2 class="ct">Kategorien</h2>
+            <span class="m" style="font-size: 13px">Status bei Warnschwelle {{thr}} %</span>
+          </div>
+          <div style="overflow-x: auto">
+            <table class="tbl" style="min-width: 860px">
+              <thead><tr><th scope="col" style="padding-left: 24px">Kategorie</th><th scope="col" style="width: 130px">Budget in €</th><th scope="col" style="text-align: right">Ausgegeben</th><th scope="col" style="width: 260px">Auslastung</th><th scope="col">Status</th><th scope="col" style="text-align: right; padding-right: 16px"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Aktionen</span></th></tr></thead>
+              <tbody>
+                <sc-for list="{{cats}}" as="c" hint-placeholder-count="7">
+                  <tr>
+                    <td style="padding-left: 24px"><span style="display: inline-flex; align-items: center; font-weight: 500"><span class="sw" style="background: {{c.color}}"></span>{{c.name}}</span></td>
+                    <td><input class="in n" aria-label="Budget {{c.name}}" value="{{c.budgetIn}}" readOnly="{{true}}" style="text-align: right; min-height: 40px"></td>
+                    <td class="n" style="text-align: right">{{c.spent}}</td>
+                    <td>
+                      <div style="display: flex; align-items: center; gap: 10px">
+                        <div style="flex: 1; position: relative; height: 10px; background: #16223A">
+                          <div class="a-gx" style="animation-delay: {{c.dly}}; position: absolute; left: 0; top: 0; bottom: 0; width: {{c.w}}%; background: {{c.bar}}"></div>
+                          <div class="tr" style="position: absolute; top: -4px; bottom: -4px; left: {{c.thrX}}%; width: 1px; background: #FAB219"></div>
+                          <div style="position: absolute; top: -4px; bottom: -4px; left: {{c.fullX}}%; width: 2px; background: #E9EEF8"></div>
+                        </div>
+                        <span class="n" style="font-size: 13px; width: 44px; text-align: right">{{c.pct}}</span>
+                      </div>
+                    </td>
+                    <td><span class="st" style="color: {{c.sc}}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"><path d="{{c.icon}}"></path></svg>{{c.status}}</span></td>
+                    <td style="text-align: right; white-space: nowrap; padding-right: 16px">
+                      <button class="ibtn" aria-label="{{c.name}} bearbeiten"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg></button>
+                      <button class="ibtn" aria-label="{{c.name}} löschen"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg></button>
+                    </td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+          <div class="m" style="display: flex; flex-wrap: wrap; gap: 18px; padding: 14px 24px 18px; font-size: 12.5px">
+            <span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 1px; height: 12px; background: #FAB219"></span>Warnschwelle</span>
+            <span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 2px; height: 12px; background: #E9EEF8"></span>100 % Budget</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="board">
+        <section class="cell" aria-labelledby="newT" style="flex: 1 1 400px; display: flex; flex-direction: column; gap: 16px">
+          <h2 id="newT" class="ct">Neue Kategorie</h2>
+          <label class="field">Name
+            <input class="in" placeholder="z. B. Haustier">
+          </label>
+          <div role="radiogroup" aria-label="Farbe" style="display: flex; flex-direction: column; gap: 8px">
+            <span class="field">Farbe</span>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px">
+              <sc-for list="{{swatches}}" as="s" hint-placeholder-count="7">
+                <button type="button" role="radio" aria-checked="{{s.on}}" aria-label="{{s.name}}" onClick="{{s.pick}}" style="width: 44px; height: 44px; border: 2px solid {{s.ring}}; background: {{s.hex}}; cursor: pointer; box-shadow: inset 0 0 0 3px #101A2E"></button>
+              </sc-for>
+            </div>
+          </div>
+          <label class="field">Monatliches Budget
+            <input class="in n" placeholder="0,00 €">
+          </label>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px">
+            <span class="s" style="display: inline-flex; align-items: center; font-size: 14px">Vorschau <span style="display: inline-flex; align-items: center; margin-left: 10px; padding: 6px 12px; border: 1px solid #33446A; color: #E9EEF8; font-weight: 500"><span class="sw" style="background: {{swatchHex}}"></span>Haustier</span></span>
+            <button class="btn btn-p">Kategorie anlegen</button>
+          </div>
+        </section>
+
+        <section class="cell" role="dialog" aria-labelledby="delTitle" style="flex: 1 1 400px; display: flex; flex-direction: column; gap: 14px; background: #131F38; border-top: 3px solid #E66767">
+          <h2 id="delTitle" class="ct" style="font-size: 20px">Kategorie Gesundheit löschen?</h2>
+          <p class="s" style="margin: 0; font-size: 14.5px; line-height: 1.55">15 Buchungen sind dieser Kategorie zugeordnet, darunter Apotheke am 08.10. für 24,50 €. Wähle, wohin sie verschoben werden.</p>
+          <label class="field">Buchungen verschieben nach
+            <select class="in"><option>Sonstiges</option><option>Lebensmittel</option><option>Freizeit</option><option>Neue Kategorie</option></select>
+          </label>
+          <p class="m" style="margin: 0; font-size: 13px">Das Budget von 80,00 € wird frei und kann neu verteilt werden.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: auto">
+            <button class="btn">Abbrechen</button>
+            <button class="btn" style="background: #C23B3B; border-color: #C23B3B; color: #FFFFFF">Löschen und verschieben</button>
+          </div>
+        </section>
+      </div>
+
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { thr: 80, swatch: 6 };
+  }
+  renderVals() {
+    const { thr, swatch } = this.state;
+    const eur = (n) => n.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+    const raw = [
+      ['Wohnen', '#3987E5', 950, 950],
+      ['Lebensmittel', '#D95926', 420, 286.40],
+      ['Mobilität', '#199E70', 180, 142.90],
+      ['Freizeit', '#C98500', 200, 231.50],
+      ['Abos & Verträge', '#D55181', 110, 94.97],
+      ['Gesundheit', '#008300', 80, 24.50],
+      ['Sonstiges', '#9085E9', 160, 38.20]
+    ];
+    const TOTAL = 2100, SCALE = 130;
+    const ICON_OVER = 'M12 3l10 18H2zM12 10v5M12 18v.5';
+    const ICON_WARN = 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v6M12 16v.5';
+    const ICON_OK = 'M5 12l5 5 9-10';
+    const cats = raw.map(([name, color, b, s], i) => {
+      const p = s / b * 100;
+      const over = p > 100.01;
+      const full = !over && p >= 99.5;
+      const warn = !over && !full && p >= thr;
+      return {
+        name, color, over,
+        dly: (200 + i * 70) + 'ms',
+        bShare: (b / TOTAL * 100).toFixed(2),
+        fillH: Math.min(100, p).toFixed(1),
+        budgetShort: Math.round(b) + ' €',
+        budgetIn: b.toLocaleString('de-DE', { minimumFractionDigits: 2 }),
+        spent: eur(s),
+        pct: Math.round(p) + ' %',
+        w: (Math.min(p, SCALE) / SCALE * 100).toFixed(2),
+        bar: over ? '#EC835A' : color,
+        thrX: (thr / SCALE * 100).toFixed(2),
+        fullX: (100 / SCALE * 100).toFixed(2),
+        status: over ? 'Überschritten' : (full ? 'Ausgeschöpft' : (warn ? 'Warnschwelle erreicht' : 'Im Rahmen')),
+        sc: over ? '#EC835A' : (warn || full ? '#FAB219' : '#7FD39E'),
+        icon: over ? ICON_OVER : (warn || full ? ICON_WARN : ICON_OK)
+      };
+    });
+    const ramp = (v) => {
+      if (v > 100) return ['#7AA8FF', '#0A1222', '2px solid #FFFFFF'];
+      if (v >= 85) return ['#3D7EFF', '#FFFFFF', 'none'];
+      if (v >= 65) return ['#2853A8', '#FFFFFF', 'none'];
+      if (v >= 45) return ['#1D3A73', '#E9EEF8', 'none'];
+      return ['#16294D', '#E9EEF8', 'none'];
+    };
+    const heatRaw = [
+      ['Freizeit', [92, 104, 88, 121, 97, 116]],
+      ['Sonstiges', [64, 52, 74, 58, 58, 24]]
+    ];
+    const heat = heatRaw.map(([name, vals]) => ({
+      name,
+      cells: vals.map((v) => { const [bg, fg, ol] = ramp(v); return { v: v + '', bg, fg, ol }; })
+    }));
+    const pal = [
+      ['Blau', '#3987E5'], ['Orange', '#D95926'], ['Aqua', '#199E70'], ['Gelb', '#C98500'],
+      ['Magenta', '#D55181'], ['Grün', '#008300'], ['Violett', '#9085E9']
+    ];
+    const swatches = pal.map(([name, hex], i) => ({
+      name, hex,
+      on: i === swatch ? 'true' : 'false',
+      ring: i === swatch ? '#FFFFFF' : 'transparent',
+      pick: () => this.setState({ swatch: i })
+    }));
+    return {
+      thr, cats, heat, swatches,
+      months: ['Mai', 'Juni', 'Juli', 'Aug.', 'Sep.', 'Okt.'],
+      swatchHex: pal[swatch][1],
+      setThr: (e) => this.setState({ thr: Number(e.target.value) })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Buchung erfassen – Expenses Tracker</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&amp;display=swap">
+<style>
+body{margin:0;background:#0A1222}
+a{color:#7AA8FF}a:hover{color:#A9C6FF}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #7AA8FF;outline-offset:2px}
+.d{font-stretch:125%;font-weight:800;letter-spacing:-0.02em}
+.n{font-variant-numeric:tabular-nums;font-stretch:110%}
+.m{color:#8593B3}
+.s{color:#A7B4D0}
+.board{display:flex;flex-wrap:wrap;gap:1px;background:#22304D;border:1px solid #22304D}
+.cell{background:#101A2E;padding:24px;min-width:0;box-sizing:border-box}
+.ct{margin:0;font-size:15px;font-weight:600;color:#E9EEF8}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid #33446A;background:#101A2E;color:#E9EEF8;font:500 14px 'Archivo',sans-serif;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.btn:hover{color:#FFFFFF;background:#16223A}
+.btn-p{background:#2F6BFF;border-color:#2F6BFF;color:#FFFFFF}
+.btn-p:hover{background:#4C80FF;color:#FFFFFF}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#A7B4D0;min-width:0}
+.in{min-height:44px;padding:0 12px;border:1px solid #33446A;border-radius:0;font:400 15px 'Archivo',sans-serif;color:#E9EEF8;background:#0A1222;box-sizing:border-box;width:100%;color-scheme:dark}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid #33446A;background:#0A1222;font:500 14px 'Archivo',sans-serif;color:#E9EEF8;cursor:pointer}
+.chip:hover{background:#16223A}
+.chip{transition:background-color .2s,border-color .2s}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-size:12.5px;font-weight:500;color:#8593B3;padding:0 6px 10px;border-bottom:1px solid #22304D;white-space:nowrap}
+.tbl td{padding:6px}
+.sw{display:inline-block;width:10px;height:10px;flex:none}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes gy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes gx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{0%{opacity:0;transform:scale(.4)}70%{transform:scale(1.2)}100%{opacity:1;transform:scale(1)}}
+@keyframes ring{from{opacity:0;transform:rotate(-120deg) scale(.8)}to{opacity:1;transform:none}}
+.a-rise{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+.a-gy{transform-origin:50% 100%;animation:gy .7s cubic-bezier(.2,.7,.2,1) both}
+.a-gx{transform-origin:0 50%;animation:gx .8s cubic-bezier(.2,.7,.2,1) both}
+.a-gxr{transform-origin:100% 50%;animation:gx .8s cubic-bezier(.2,.7,.2,1) both}
+.a-wipe{animation:wipe 1.3s cubic-bezier(.45,0,.2,1) both}
+.a-fade{animation:fade .6s ease both}
+.a-pop{animation:pop .45s cubic-bezier(.2,.7,.2,1) both}
+.a-ring{animation:ring .9s cubic-bezier(.2,.7,.2,1) both}
+.tr{transition:width .45s cubic-bezier(.2,.7,.2,1),height .45s cubic-bezier(.2,.7,.2,1),left .45s cubic-bezier(.2,.7,.2,1),bottom .45s cubic-bezier(.2,.7,.2,1),background-color .3s}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #0A1222; font-family: 'Archivo', sans-serif; color: #E9EEF8">
+  <div style="flex: 1 1 232px; background: #070E1B">
+    <dc-import name="Sidebar" active="erfassen" hint-size="100%,860px"></dc-import>
+  </div>
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px clamp(16px, 3vw, 40px) 56px">
+    <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
+
+      <header class="a-rise">
+        <p class="s" style="margin: 0; font-size: 14px">Ausgabe oder Einnahme nachtragen</p>
+        <h1 class="d" style="margin: 4px 0 0; font-size: clamp(36px, 4vw, 52px); line-height: 1">Buchung erfassen</h1>
+      </header>
+
+      <div class="board">
+        <form class="cell" aria-label="Neue Buchung" style="flex: 3 1 520px; display: flex; flex-direction: column; gap: 22px">
+          <div role="group" aria-label="Art der Buchung" style="display: flex; align-self: flex-start; border: 1px solid #33446A">
+            <sc-for list="{{types}}" as="t" hint-placeholder-count="2">
+              <button type="button" aria-pressed="{{t.on}}" onClick="{{t.pick}}" style="min-height: 44px; min-width: 120px; border: 0; font: 600 14px 'Archivo', sans-serif; cursor: pointer; background: {{t.bg}}; color: {{t.fg}}">{{t.label}}</button>
+            </sc-for>
+          </div>
+
+          <label class="field">Betrag
+            <span style="display: flex; align-items: baseline; gap: 10px; border-bottom: 2px solid #3D7EFF; padding-bottom: 6px">
+              <input class="n" inputmode="decimal" value="{{amountTxt}}" onChange="{{setAmount}}" aria-label="Betrag in Euro" style="flex: 1; min-width: 0; border: 0; background: transparent; font: 700 56px 'Archivo', sans-serif; font-stretch: 112%; color: {{amountColor}}; padding: 0; outline-offset: 4px">
+              <span style="font-size: 32px; font-weight: 600; color: #8593B3">€</span>
+            </span>
+          </label>
+
+          <div role="radiogroup" aria-label="Kategorie" style="display: flex; flex-direction: column; gap: 8px">
+            <span class="field">Kategorie</span>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px">
+              <sc-for list="{{cats}}" as="c" hint-placeholder-count="7">
+                <button type="button" role="radio" aria-checked="{{c.on}}" onClick="{{c.pick}}" class="chip" style="border-color: {{c.bc}}; background: {{c.bg}}; font-weight: {{c.fw}}"><span class="sw" style="background: {{c.color}}"></span>{{c.name}}</button>
+              </sc-for>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px">
+            <label class="field">Datum
+              <input class="in" type="date" value="2026-10-12">
+            </label>
+            <label class="field">Beschreibung
+              <input class="in" placeholder="z. B. Kinokarten">
+            </label>
+          </div>
+
+          <div role="group" aria-label="Wiederholung" style="display: flex; flex-direction: column; gap: 8px">
+            <span class="field">Wiederholung</span>
+            <div style="display: flex; flex-wrap: wrap; border: 1px solid #33446A; align-self: flex-start">
+              <sc-for list="{{recs}}" as="r" hint-placeholder-count="5">
+                <button type="button" aria-pressed="{{r.on}}" onClick="{{r.pick}}" style="min-height: 42px; padding: 0 14px; border: 0; border-right: 1px solid #22304D; font: 500 14px 'Archivo', sans-serif; cursor: pointer; background: {{r.bg}}; color: {{r.fg}}">{{r.label}}</button>
+              </sc-for>
+            </div>
+            <sc-if value="{{recurring}}" hint-placeholder-val="{{false}}">
+              <span class="s" style="font-size: 13.5px">Wird {{recText}} automatisch gebucht, zuerst am gewählten Datum.</span>
+            </sc-if>
+          </div>
+
+          <label class="field">Notiz, optional
+            <textarea class="in" rows="2" style="padding: 10px 12px; resize: vertical" placeholder="Wofür war das?"></textarea>
+          </label>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; padding-top: 18px; border-top: 1px solid #22304D">
+            <a class="btn" href="Main.dc.html">Abbrechen</a>
+            <button type="button" class="btn">Speichern und weitere erfassen</button>
+            <button type="button" class="btn btn-p">Speichern</button>
+          </div>
+        </form>
+
+        <div style="flex: 2 1 340px; display: flex; flex-direction: column; gap: 1px; min-width: 0">
+          <section class="cell" aria-labelledby="impT" style="display: flex; flex-direction: column; gap: 14px">
+            <h2 id="impT" class="ct">Auswirkung auf {{catName}}</h2>
+            <sc-if value="{{isExpense}}" hint-placeholder-val="{{true}}">
+              <div role="img" aria-label="{{impAria}}" style="position: relative; height: 28px; background: #16223A">
+                <div class="tr" style="position: absolute; left: 0; top: 0; bottom: 0; width: {{impSpentW}}%; background: {{catColor}}"></div>
+                <div class="tr" style="position: absolute; top: 0; bottom: 0; left: {{impSpentW}}%; width: {{impNewW}}%; background: repeating-linear-gradient(135deg, #E9EEF8 0 3px, transparent 3px 7px)"></div>
+                <div class="tr" style="position: absolute; top: -5px; bottom: -5px; left: {{impBudgetX}}%; width: 2px; background: #E9EEF8"></div>
+              </div>
+              <dl class="n" style="margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; font-size: 14px">
+                <dt class="s">Bisher ausgegeben</dt><dd style="margin: 0; text-align: right">{{impSpent}}</dd>
+                <dt class="s">Diese Buchung</dt><dd style="margin: 0; text-align: right">+{{impNew}}</dd>
+                <dt class="s">Budget</dt><dd style="margin: 0; text-align: right">{{impBudget}}</dd>
+                <dt style="font-weight: 600; padding-top: 8px; border-top: 1px solid #22304D">Danach</dt><dd style="margin: 0; text-align: right; font-weight: 700; padding-top: 8px; border-top: 1px solid #22304D; color: {{impColor}}">{{impAfter}}</dd>
+              </dl>
+            </sc-if>
+            <sc-if value="{{isIncome}}" hint-placeholder-val="{{false}}">
+              <p class="s" style="margin: 0; font-size: 14px; line-height: 1.5">Einnahmen erhöhen deinen Saldo. Dein Budget bleibt unverändert.</p>
+            </sc-if>
+          </section>
+
+          <section class="cell" aria-labelledby="belT" style="flex: 1; display: flex; flex-direction: column; gap: 14px">
+            <h2 id="belT" class="ct">Beleg scannen</h2>
+            <label style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 26px 16px; border: 1px dashed #3D5A92; background: #0D1730; text-align: center; cursor: pointer; position: relative">
+              <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#7AA8FF" stroke-width="1.8" stroke-linecap="square"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 12h8"></path></svg>
+              <span style="font-weight: 600; font-size: 15px">Foto oder PDF hier ablegen</span>
+              <span class="m" style="font-size: 13px">oder klicken zum Hochladen, bis 10 MB</span>
+              <input type="file" accept="image/*,application/pdf" style="position: absolute; width: 1px; height: 1px; opacity: 0">
+            </label>
+            <div style="display: flex; gap: 14px; padding: 14px; border: 1px solid #22304D; background: #0D1526">
+              <div aria-hidden="true" style="width: 48px; height: 64px; background: #E9EEF8; padding: 7px 6px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; flex: none">
+                <span style="height: 4px; width: 70%; background: #8593B3"></span>
+                <span style="height: 3px; background: #C3CCDF"></span>
+                <span style="height: 3px; background: #C3CCDF"></span>
+                <span style="height: 3px; width: 80%; background: #C3CCDF"></span>
+                <span style="height: 4px; width: 50%; margin-top: auto; align-self: flex-end; background: #2F6BFF"></span>
+              </div>
+              <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+                <span style="font-weight: 600; font-size: 14px">beleg_rewe_12-10.jpg</span>
+                <span class="s" style="font-size: 13px">REWE, 12.10.2026, <strong class="n" style="color: #FFFFFF">64,30 €</strong>, Lebensmittel</span>
+                <button type="button" class="btn btn-p" style="align-self: flex-start; min-height: 36px; padding: 0 12px; font-size: 13px">Werte übernehmen</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <section class="board">
+        <div class="cell" style="flex: 1 1 100%; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
+            <div>
+              <h2 class="ct">Vorlagen</h2>
+              <p class="m" style="margin: 4px 0 0; font-size: 13.5px">Häufige Buchungen mit einem Klick übernehmen</p>
+            </div>
+            <button type="button" class="btn" style="border-style: dashed">Aktuelle Eingabe als Vorlage speichern</button>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1px; background: #22304D; border: 1px solid #22304D">
+            <sc-for list="{{templates}}" as="t" hint-placeholder-count="4">
+              <button type="button" style="display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px 16px; border: 0; background: #0D1526; color: #E9EEF8; text-align: left; cursor: pointer; font-family: 'Archivo', sans-serif; min-height: 80px">
+                <span style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #A7B4D0"><span class="sw" style="background: {{t.color}}"></span>{{t.cat}}</span>
+                <span style="display: flex; justify-content: space-between; width: 100%; gap: 8px; font-size: 15px; font-weight: 600"><span>{{t.name}}</span><span class="n">{{t.amt}}</span></span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+      </section>
+
+      <section class="board">
+        <div class="cell" style="flex: 1 1 100%; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px">
+            <div>
+              <h2 class="ct">Monatserfassung für September</h2>
+              <p class="m" style="margin: 4px 0 0; font-size: 13.5px">Mehrere Buchungen auf einmal nachtragen, mit Tab von Feld zu Feld</p>
+            </div>
+          </div>
+          <div style="overflow-x: auto">
+            <table class="tbl" style="min-width: 760px">
+              <thead><tr><th scope="col" style="width: 130px">Datum</th><th scope="col">Beschreibung</th><th scope="col" style="width: 200px">Kategorie</th><th scope="col" style="width: 140px">Betrag in €</th><th scope="col" style="width: 100px; text-align: center">Monatlich</th></tr></thead>
+              <tbody>
+                <sc-for list="{{bulk}}" as="b" hint-placeholder-count="4">
+                  <tr>
+                    <td><input class="in n" aria-label="Datum" value="{{b.d}}" readOnly="{{true}}"></td>
+                    <td><input class="in" aria-label="Beschreibung" value="{{b.t}}" readOnly="{{true}}"></td>
+                    <td><select class="in" aria-label="Kategorie"><option>{{b.cat}}</option></select></td>
+                    <td><input class="in n" aria-label="Betrag" style="text-align: right" value="{{b.a}}" readOnly="{{true}}"></td>
+                    <td style="text-align: center"><input type="checkbox" aria-label="Monatlich wiederkehrend" checked="{{b.rec}}" readOnly="{{true}}" style="width: 18px; height: 18px; accent-color: #2F6BFF"></td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px">
+            <button type="button" class="btn" style="border-style: dashed">Zeile hinzufügen</button>
+            <button type="button" class="btn btn-p">4 Buchungen speichern</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1560}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { type: 'aus', rec: 'keine', cat: 'Freizeit', amount: 24.5 };
+  }
+  renderVals() {
+    const { type, rec, cat, amount } = this.state;
+    const eur = (n) => n.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+    const exp = type === 'aus';
+    const types = [['aus', 'Ausgabe'], ['ein', 'Einnahme']].map(([id, label]) => ({
+      label,
+      on: id === type ? 'true' : 'false',
+      bg: id === type ? '#2F6BFF' : 'transparent',
+      fg: id === type ? '#FFFFFF' : '#A7B4D0',
+      pick: () => this.setState({ type: id, cat: id === 'aus' ? 'Freizeit' : 'Gehalt' })
+    }));
+    const expCats = [
+      ['Wohnen', '#3987E5', 950, 950], ['Lebensmittel', '#D95926', 420, 286.40], ['Mobilität', '#199E70', 180, 142.90],
+      ['Freizeit', '#C98500', 200, 231.50], ['Abos & Verträge', '#D55181', 110, 94.97], ['Gesundheit', '#008300', 80, 24.50], ['Sonstiges', '#9085E9', 160, 38.20]
+    ];
+    const incCats = [['Gehalt', '#7AA8FF', 0, 0], ['Nebenjob', '#7AA8FF', 0, 0], ['Sonstige Einnahme', '#7AA8FF', 0, 0]];
+    const list = exp ? expCats : incCats;
+    const cats = list.map(([name, color]) => {
+      const on = name === cat;
+      return {
+        name, color,
+        on: on ? 'true' : 'false',
+        bg: on ? '#16223A' : '#0A1222',
+        bc: on ? '#3D7EFF' : '#33446A',
+        fw: on ? '600' : '500',
+        pick: () => this.setState({ cat: name })
+      };
+    });
+    const sel = list.find((c) => c[0] === cat) || list[0];
+    const [catName, catColor, budget, spent] = sel;
+    const scale = Math.max(budget * 1.3, spent + amount) || 1;
+    const after = spent + amount;
+    const left = budget - after;
+    const recList = [['keine', 'Einmalig'], ['w', 'Wöchentlich'], ['m', 'Monatlich'], ['q', 'Quartalsweise'], ['j', 'Jährlich']];
+    const recs = recList.map(([id, label]) => ({
+      label,
+      on: id === rec ? 'true' : 'false',
+      bg: id === rec ? '#16223A' : 'transparent',
+      fg: id === rec ? '#FFFFFF' : '#A7B4D0',
+      pick: () => this.setState({ rec: id })
+    }));
+    const recText = { w: 'jede Woche', m: 'jeden Monat', q: 'jedes Quartal', j: 'jedes Jahr' }[rec] || '';
+    const templates = [
+      ['Wocheneinkauf', 'Lebensmittel', '#D95926', '65,00 €'],
+      ['Bäckerei', 'Lebensmittel', '#D95926', '12,50 €'],
+      ['Tanken', 'Mobilität', '#199E70', '70,00 €'],
+      ['Mittagessen', 'Freizeit', '#C98500', '9,90 €']
+    ].map(([name, c, color, amt]) => ({ name, cat: c, color, amt }));
+    const bulk = [
+      { d: '02.09.', t: 'REWE', cat: 'Lebensmittel', a: '58,20', rec: false },
+      { d: '05.09.', t: 'Netflix', cat: 'Abos & Verträge', a: '13,99', rec: true },
+      { d: '06.09.', t: 'Zahnreinigung', cat: 'Gesundheit', a: '90,00', rec: false },
+      { d: '08.09.', t: 'Tankstelle', cat: 'Mobilität', a: '66,10', rec: false }
+    ];
+    return {
+      types, cats, recs, templates, bulk,
+      recurring: rec !== 'keine', recText,
+      isExpense: exp, isIncome: !exp,
+      amountTxt: amount.toLocaleString('de-DE', { minimumFractionDigits: 2 }),
+      amountColor: exp ? '#FFFFFF' : '#7AA8FF',
+      setAmount: (e) => {
+        const v = parseFloat(String(e.target.value).replace(/\./g, '').replace(',', '.'));
+        this.setState({ amount: isNaN(v) ? 0 : v });
+      },
+      catName, catColor,
+      impSpentW: (Math.min(spent, scale) / scale * 100).toFixed(2),
+      impNewW: (amount / scale * 100).toFixed(2),
+      impBudgetX: (budget / scale * 100).toFixed(2),
+      impSpent: eur(spent), impNew: eur(amount), impBudget: eur(budget),
+      impAfter: left >= 0 ? 'noch ' + eur(left) + ' frei' : eur(-left) + ' über Budget',
+      impColor: left >= 0 ? '#E9EEF8' : '#EC835A',
+      impAria: catName + ': ' + eur(after) + ' von ' + eur(budget) + ' nach dieser Buchung'
+    };
+  }
+}
+</script>
+</body>
+</html>

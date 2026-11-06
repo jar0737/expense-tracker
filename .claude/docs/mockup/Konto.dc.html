@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Konto – Expenses Tracker</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<style>
+body{margin:0;background:#0A1222}
+a{color:#7AA8FF}a:hover{color:#A9C6FF}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #7AA8FF;outline-offset:2px}
+.d{font-stretch:125%;font-weight:800;letter-spacing:-0.02em}
+.m{color:#8593B3}
+.s{color:#A7B4D0}
+.board{display:flex;flex-direction:column;gap:1px;background:#22304D;border:1px solid #22304D}
+.cell{background:#101A2E;padding:24px;min-width:0;box-sizing:border-box}
+.ct{margin:0;font-size:17px;font-weight:700;color:#E9EEF8;font-stretch:112%}
+.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 24px;background:#101A2E}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid #33446A;background:#101A2E;color:#E9EEF8;font:500 14px 'Archivo',sans-serif;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.btn:hover{color:#FFFFFF;background:#16223A}
+.btn-p{background:#2F6BFF;border-color:#2F6BFF;color:#FFFFFF}
+.btn-p:hover{background:#4C80FF;color:#FFFFFF}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#A7B4D0;min-width:0}
+.in{min-height:44px;padding:0 12px;border:1px solid #33446A;border-radius:0;font:400 15px 'Archivo',sans-serif;color:#E9EEF8;background:#0A1222;box-sizing:border-box;width:100%;color-scheme:dark}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #0A1222; font-family: 'Archivo', sans-serif; color: #E9EEF8">
+  <div style="flex: 1 1 232px; background: #070E1B">
+    <dc-import name="Sidebar" active="konto" hint-size="100%,860px"></dc-import>
+  </div>
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px clamp(16px, 3vw, 40px) 56px">
+    <div style="max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
+
+      <header>
+        <p class="s" style="margin: 0; font-size: 14px">Profil, Darstellung und Sicherheit</p>
+        <h1 class="d" style="margin: 4px 0 0; font-size: clamp(36px, 4vw, 52px); line-height: 1">Konto</h1>
+      </header>
+
+      <section class="board" aria-labelledby="profT">
+        <div class="cell" style="display: flex; flex-direction: column; gap: 18px">
+          <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap">
+            <span class="d" style="display: inline-flex; width: 60px; height: 60px; background: #2F6BFF; color: #FFFFFF; align-items: center; justify-content: center; font-size: 26px">J</span>
+            <div style="flex: 1 1 200px">
+              <h2 id="profT" class="ct">Profil</h2>
+              <span class="s" style="font-size: 14px">Dabei seit November 2025</span>
+            </div>
+            <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #7FD39E">
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><path d="M5 12l5 5 9-10"></path></svg>
+              E-Mail bestätigt
+            </span>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px">
+            <label class="field">Vorname
+              <input class="in" value="Jaro" readOnly="{{true}}">
+            </label>
+            <label class="field">Nachname
+              <input class="in" placeholder="[Nachname]">
+            </label>
+            <label class="field">E-Mail
+              <input class="in" type="email" value="jaro@beispiel.de" readOnly="{{true}}">
+            </label>
+            <label class="field">Währung
+              <select class="in" disabled="{{true}}"><option>Euro (€)</option></select>
+            </label>
+          </div>
+          <label class="field">Notizen zum Konto, nur für dich sichtbar
+            <textarea class="in" rows="2" style="padding: 10px 12px; resize: vertical" placeholder="z. B. Vertragsnummern"></textarea>
+          </label>
+          <div style="display: flex; justify-content: flex-end"><button class="btn btn-p">Änderungen speichern</button></div>
+        </div>
+      </section>
+
+      <section class="board" aria-labelledby="dispT">
+        <div class="cell" style="padding-bottom: 8px"><h2 id="dispT" class="ct">Darstellung</h2></div>
+        <div class="row">
+          <div>
+            <div style="font-weight: 500">Design</div>
+            <div class="m" style="font-size: 13px">Dunkel ist Standard. Hell oder passend zum Gerät ist möglich.</div>
+          </div>
+          <div role="radiogroup" aria-label="Design" style="display: flex; border: 1px solid #33446A">
+            <sc-for list="{{themes}}" as="t" hint-placeholder-count="3">
+              <button type="button" role="radio" aria-checked="{{t.on}}" onClick="{{t.pick}}" style="display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 14px; border: 0; border-right: 1px solid #22304D; font: 500 14px 'Archivo', sans-serif; cursor: pointer; background: {{t.bg}}; color: {{t.fg}}"><span aria-hidden="true" style="width: 14px; height: 14px; border: 1px solid #8593B3; background: {{t.sw}}"></span>{{t.label}}</button>
+            </sc-for>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <div style="font-weight: 500">Erklärungen anzeigen</div>
+            <div class="m" style="font-size: 13px">Kurze Hilfetexte zu Begriffen wie Budget oder Prognose</div>
+          </div>
+          <button type="button" role="switch" aria-checked="{{helpOn}}" aria-label="Erklärungen anzeigen" onClick="{{toggleHelp}}" style="width: 52px; height: 28px; border: 0; padding: 3px; cursor: pointer; background: {{helpBg}}; display: flex; justify-content: {{helpJ}}"><span style="width: 22px; height: 22px; background: #FFFFFF"></span></button>
+        </div>
+      </section>
+
+      <section class="board" aria-labelledby="warnT">
+        <div class="cell" style="padding-bottom: 8px"><h2 id="warnT" class="ct">Warnungen</h2></div>
+        <div class="row">
+          <div>
+            <div style="font-weight: 500">Budget-Warnschwelle</div>
+            <div class="m" style="font-size: 13px">Hinweis, sobald eine Kategorie diesen Wert erreicht</div>
+          </div>
+          <select class="in" aria-label="Budget-Warnschwelle" style="width: 140px"><option>70 %</option><option selected="{{true}}">80 %</option><option>90 %</option><option>100 %</option></select>
+        </div>
+        <div class="row">
+          <div style="flex: 1 1 300px">
+            <div style="font-weight: 500">Warnung bei ungewöhnlichen Ausgaben</div>
+            <div class="m" style="font-size: 13px">Hinweis, wenn in kurzer Zeit viele oder hohe Ausgaben erfasst werden</div>
+          </div>
+          <button type="button" role="switch" aria-checked="{{secOn}}" aria-label="Warnung bei ungewöhnlichen Ausgaben" onClick="{{toggleSec}}" style="width: 52px; height: 28px; border: 0; padding: 3px; cursor: pointer; background: {{secBg}}; display: flex; justify-content: {{secJ}}"><span style="width: 22px; height: 22px; background: #FFFFFF"></span></button>
+        </div>
+        <sc-if value="{{secActive}}" hint-placeholder-val="{{true}}">
+          <div class="row" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px">
+            <label class="field">Ausgaben über
+              <input class="in" value="50,00 €" readOnly="{{true}}">
+            </label>
+            <label class="field">Anzahl
+              <input class="in" value="4" readOnly="{{true}}">
+            </label>
+            <label class="field">innerhalb von
+              <select class="in"><option>24 Stunden</option><option selected="{{true}}">72 Stunden</option><option>7 Tagen</option></select>
+            </label>
+          </div>
+        </sc-if>
+        <div class="row"><p class="m" style="margin: 0; font-size: 13px">Hinweise erscheinen nur in der App. E-Mails bekommst du nur zur Kontobestätigung und zum Zurücksetzen des Passworts.</p></div>
+      </section>
+
+      <section class="board" aria-labelledby="secT">
+        <div class="cell" style="padding-bottom: 8px"><h2 id="secT" class="ct">Sicherheit und Daten</h2></div>
+        <div class="row">
+          <div>
+            <div style="font-weight: 500">Passwort</div>
+            <div class="m" style="font-size: 13px">Zuletzt geändert am 14.03.2026</div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px">
+            <button class="btn">Passwort ändern</button>
+            <button class="btn">Link zum Zurücksetzen senden</button>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <div style="font-weight: 500">Meine Daten exportieren</div>
+            <div class="m" style="font-size: 13px">Alle Buchungen, Kategorien und Sparziele, nach DSGVO Art. 20</div>
+          </div>
+          <button class="btn">Datenexport anfordern</button>
+        </div>
+        <div class="row">
+          <div>
+            <div style="font-weight: 500">Abmelden</div>
+            <div class="m" style="font-size: 13px">Auf diesem Gerät</div>
+          </div>
+          <a class="btn" href="Login.dc.html">Abmelden</a>
+        </div>
+      </section>
+
+      <section aria-labelledby="delT" style="display: flex; flex-direction: column; gap: 12px; padding: 24px; background: #1C1422; border: 1px solid #5A2A33; border-top: 3px solid #E66767">
+        <h2 id="delT" class="ct" style="color: #FFB4B4">Konto löschen</h2>
+        <p style="margin: 0; font-size: 14.5px; line-height: 1.55; color: #E9D3D6">Dein Konto und alle Daten werden endgültig gelöscht: Buchungen, Belege, Kategorien, Budgets und Sparziele. Das lässt sich nicht rückgängig machen.</p>
+        <label class="field" style="max-width: 420px">Gib zur Bestätigung LÖSCHEN ein
+          <input class="in" placeholder="LÖSCHEN">
+        </label>
+        <div><button class="btn" style="background: #C23B3B; border-color: #C23B3B; color: #FFFFFF">Konto endgültig löschen</button></div>
+      </section>
+
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { theme: 'dunkel', sec: true, help: true };
+  }
+  renderVals() {
+    const { theme, sec, help } = this.state;
+    const themes = [['dunkel', 'Dunkel', '#0A1222'], ['hell', 'Hell', '#F2F5FB'], ['system', 'System', '#5E6B8A']].map(([id, label, sw]) => ({
+      label, sw,
+      on: id === theme ? 'true' : 'false',
+      bg: id === theme ? '#2F6BFF' : 'transparent',
+      fg: id === theme ? '#FFFFFF' : '#A7B4D0',
+      pick: () => this.setState({ theme: id })
+    }));
+    return {
+      themes,
+      secActive: sec, secOn: sec ? 'true' : 'false', secBg: sec ? '#2F6BFF' : '#33446A', secJ: sec ? 'flex-end' : 'flex-start',
+      toggleSec: () => this.setState({ sec: !sec }),
+      helpOn: help ? 'true' : 'false', helpBg: help ? '#2F6BFF' : '#33446A', helpJ: help ? 'flex-end' : 'flex-start',
+      toggleHelp: () => this.setState({ help: !help })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Prognose – Expenses Tracker</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&amp;display=swap">
+<style>
+body{margin:0;background:#0A1222}
+a{color:#7AA8FF}a:hover{color:#A9C6FF}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #7AA8FF;outline-offset:2px}
+.d{font-stretch:125%;font-weight:800;letter-spacing:-0.02em}
+.n{font-variant-numeric:tabular-nums;font-stretch:110%}
+.m{color:#8593B3}
+.s{color:#A7B4D0}
+.board{display:flex;flex-wrap:wrap;gap:1px;background:#22304D;border:1px solid #22304D}
+.cell{background:#101A2E;padding:24px;min-width:0;box-sizing:border-box}
+.ct{margin:0;font-size:15px;font-weight:600;color:#E9EEF8}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid #33446A;background:#101A2E;color:#E9EEF8;font:500 14px 'Archivo',sans-serif;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.btn:hover{color:#FFFFFF;background:#16223A}
+.btn-p{background:#2F6BFF;border-color:#2F6BFF;color:#FFFFFF}
+.btn-p:hover{background:#4C80FF;color:#FFFFFF}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-size:12.5px;font-weight:500;color:#8593B3;padding:0 12px 10px;border-bottom:1px solid #22304D;white-space:nowrap}
+.tbl td{padding:11px 12px;border-bottom:1px solid #1A2640}
+.sw{display:inline-block;width:10px;height:10px;margin-right:10px;vertical-align:middle;flex:none}
+.chk{display:flex;align-items:center;gap:10px;min-height:40px;font-size:14px;color:#E9EEF8}
+.chk input{width:18px;height:18px;accent-color:#2F6BFF}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes gy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes gx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{0%{opacity:0;transform:scale(.4)}70%{transform:scale(1.2)}100%{opacity:1;transform:scale(1)}}
+@keyframes ring{from{opacity:0;transform:rotate(-120deg) scale(.8)}to{opacity:1;transform:none}}
+.a-rise{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+.a-gy{transform-origin:50% 100%;animation:gy .7s cubic-bezier(.2,.7,.2,1) both}
+.a-gx{transform-origin:0 50%;animation:gx .8s cubic-bezier(.2,.7,.2,1) both}
+.a-gxr{transform-origin:100% 50%;animation:gx .8s cubic-bezier(.2,.7,.2,1) both}
+.a-wipe{animation:wipe 1.3s cubic-bezier(.45,0,.2,1) both}
+.a-fade{animation:fade .6s ease both}
+.a-pop{animation:pop .45s cubic-bezier(.2,.7,.2,1) both}
+.a-ring{animation:ring .9s cubic-bezier(.2,.7,.2,1) both}
+.tr{transition:width .45s cubic-bezier(.2,.7,.2,1),height .45s cubic-bezier(.2,.7,.2,1),left .45s cubic-bezier(.2,.7,.2,1),bottom .45s cubic-bezier(.2,.7,.2,1),background-color .3s}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #0A1222; font-family: 'Archivo', sans-serif; color: #E9EEF8">
+  <div style="flex: 1 1 232px; background: #070E1B">
+    <dc-import name="Sidebar" active="prognose" hint-size="100%,860px"></dc-import>
+  </div>
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px clamp(16px, 3vw, 40px) 56px">
+    <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
+
+      <header class="a-rise" style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+        <div>
+          <p class="s" style="margin: 0; font-size: 14px">Hochgerechnet aus den letzten 12 Monaten und deinen wiederkehrenden Buchungen</p>
+          <h1 class="d" style="margin: 4px 0 0; font-size: clamp(36px, 4vw, 52px); line-height: 1">Prognose</h1>
+        </div>
+        <div role="group" aria-label="Prognosezeitraum" style="display: flex; border: 1px solid #33446A">
+          <sc-for list="{{horizons}}" as="p" hint-placeholder-count="3">
+            <button type="button" aria-pressed="{{p.on}}" onClick="{{p.pick}}" style="min-height: 44px; min-width: 96px; padding: 0 14px; border: 0; border-right: 1px solid #22304D; font: 500 14px 'Archivo', sans-serif; cursor: pointer; background: {{p.bg}}; color: {{p.fg}}">{{p.label}}</button>
+          </sc-for>
+        </div>
+      </header>
+
+      <section class="board" aria-labelledby="fanT">
+        <div class="cell" style="flex: 2.2 1 620px; display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: flex-start">
+            <div style="max-width: 560px">
+              <h2 id="fanT" class="ct">Notgroschen bis {{endName}}</h2>
+              <p style="margin: 8px 0 0; font-size: 28px; font-weight: 700; line-height: 1.15; font-stretch: 112%">{{fanHead}}</p>
+              <p class="s" style="margin: 6px 0 0; font-size: 14.5px; line-height: 1.5">{{fanSub}}</p>
+            </div>
+            <ul aria-label="Legende" class="s" style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px">
+              <li style="display: flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 18px; height: 2px; background: #3D7EFF"></span>Wahrscheinlicher Verlauf</li>
+              <li style="display: flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 18px; height: 10px; background: rgba(61,126,255,.25)"></span>Spanne</li>
+              <li style="display: flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 18px; height: 2px; background: #E9EEF8"></span>Ziel 5.000 €</li>
+              <li style="display: flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 2px; height: 12px; background: #FAB219; margin: 0 8px"></span>Zieldatum 30.06.2027</li>
+            </ul>
+          </div>
+          <div style="display: flex; gap: 8px">
+            <div aria-hidden="true" class="n m" style="width: 44px; height: 260px; position: relative; font-size: 11.5px; flex: none">
+              <span style="position: absolute; right: 0; top: -7px">5.400</span>
+              <span style="position: absolute; right: 0; top: 80px">4.600</span>
+              <span style="position: absolute; right: 0; top: 167px">3.800</span>
+              <span style="position: absolute; right: 0; top: 253px">3.000</span>
+            </div>
+            <div style="flex: 1; min-width: 0; position: relative; height: 260px">
+              <svg class="a-wipe" role="img" aria-label="{{fanAria}}" viewBox="0 0 1000 260" preserveAspectRatio="none" style="animation-delay: 150ms; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible">
+                <line x1="0" y1="86.7" x2="1000" y2="86.7" stroke="#1E2A45" stroke-width="1" vector-effect="non-scaling-stroke"></line>
+                <line x1="0" y1="173.3" x2="1000" y2="173.3" stroke="#1E2A45" stroke-width="1" vector-effect="non-scaling-stroke"></line>
+                <line x1="0" y1="260" x2="1000" y2="260" stroke="#33446A" stroke-width="1" vector-effect="non-scaling-stroke"></line>
+                <path d="{{bandPath}}" fill="#3D7EFF" fill-opacity="0.22"></path>
+                <line x1="0" y1="{{goalY}}" x2="1000" y2="{{goalY}}" stroke="#E9EEF8" stroke-width="2" vector-effect="non-scaling-stroke"></line>
+                <path d="{{midPath}}" fill="none" stroke="#3D7EFF" stroke-width="2.5" vector-effect="non-scaling-stroke"></path>
+              </svg>
+              <sc-if value="{{showTarget}}" hint-placeholder-val="{{true}}">
+                <div class="a-fade" aria-hidden="true" style="animation-delay: 900ms; position: absolute; top: 0; bottom: 0; left: {{targetX}}%; border-left: 2px solid #FAB219"></div>
+              </sc-if>
+              <sc-if value="{{showCross}}" hint-placeholder-val="{{false}}">
+                <div class="a-pop" aria-hidden="true" style="animation-delay: 1350ms; position: absolute; left: {{crossX}}%; top: {{goalYpct}}%; width: 12px; height: 12px; margin: -6px 0 0 -6px; background: #E9EEF8; box-shadow: 0 0 0 3px #101A2E"></div>
+              </sc-if>
+              <div aria-hidden="true" style="position: absolute; left: 0; top: {{startYpct}}%; width: 10px; height: 10px; margin: -5px 0 0 -5px; background: #3D7EFF"></div>
+            </div>
+          </div>
+          <div aria-hidden="true" class="m" style="display: flex; justify-content: space-between; margin-left: 52px; font-size: 12px">
+            <sc-for list="{{xLabels}}" as="x" hint-placeholder-count="4"><span>{{x}}</span></sc-for>
+          </div>
+        </div>
+
+        <div style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 1px; min-width: 0">
+          <div class="cell" style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+            <span class="s" style="font-size: 14px">Erwartete Ausgaben</span>
+            <span class="n" style="font-size: 28px; font-weight: 700">{{sumExp}}</span>
+            <span class="m" style="font-size: 13px">im Schnitt {{avgExp}} pro Monat</span>
+          </div>
+          <div class="cell" style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+            <span class="s" style="font-size: 14px">Monate über Budget</span>
+            <span class="n" style="font-size: 28px; font-weight: 700; color: {{overColor}}">{{overCount}}</span>
+            <span class="m" style="font-size: 13px">{{overNames}}</span>
+          </div>
+          <div class="cell" style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+            <span class="s" style="font-size: 14px">Sparsumme aller Ziele am Ende</span>
+            <span class="n" style="font-size: 28px; font-weight: 700; color: #7AA8FF">{{endSave}}</span>
+            <span class="m" style="font-size: 13px">heute 3.620,00 €</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="board" aria-labelledby="expT">
+        <div class="cell" style="flex: 1 1 100%; display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px">
+            <h2 id="expT" class="ct">Erwartete Ausgaben pro Monat</h2>
+            <div class="s" style="display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px">
+              <span style="display: inline-flex; align-items: center"><span class="sw" style="background: #3D7EFF"></span>im Budget</span>
+              <span style="display: inline-flex; align-items: center"><span class="sw" style="background: #EC835A"></span>über Budget</span>
+              <span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 2px; height: 12px; background: #A7B4D0"></span>mögliche Spanne</span>
+              <span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 18px; border-top: 2px dashed #E9EEF8"></span>Budget 2.100 €</span>
+            </div>
+          </div>
+          <div style="overflow-x: auto">
+            <div style="min-width: 560px; display: flex; flex-direction: column; gap: 8px">
+              <div role="img" aria-label="Säulendiagramm der erwarteten Monatsausgaben mit Spanne" style="position: relative; height: 200px; border-bottom: 1px solid #33446A">
+                <div style="position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 6px">
+                  <sc-for list="{{bars}}" as="b" hint-placeholder-count="6">
+                    <div style="flex: 1; height: 100%; position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center">
+                      <span class="n" style="font-size: 11.5px; color: #A7B4D0; margin-bottom: 4px">{{b.short}}</span>
+                      <div class="a-gy tr" style="animation-delay: {{b.dly}}; width: 60%; max-width: 56px; height: {{b.h}}px; background: {{b.fill}}"></div>
+                      <div class="a-fade tr" aria-hidden="true" style="animation-delay: 1000ms; position: absolute; left: 50%; bottom: {{b.lo}}px; height: {{b.rng}}px; width: 2px; margin-left: -1px; background: #A7B4D0"></div>
+                      <div class="a-fade tr" aria-hidden="true" style="animation-delay: 1000ms; position: absolute; left: 50%; bottom: {{b.hiPos}}px; width: 12px; margin-left: -6px; border-top: 2px solid #A7B4D0"></div>
+                    </div>
+                  </sc-for>
+                </div>
+                <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: {{budgetPx}}px; border-top: 2px dashed #E9EEF8"></div>
+              </div>
+              <div aria-hidden="true" class="m" style="display: flex; gap: 6px; font-size: 12px">
+                <sc-for list="{{bars}}" as="b" hint-placeholder-count="6"><span style="flex: 1; text-align: center">{{b.m}}</span></sc-for>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="board">
+        <section class="cell" aria-labelledby="recT" style="flex: 1.4 1 520px; display: flex; flex-direction: column; gap: 12px">
+          <div>
+            <h2 id="recT" class="ct">Empfehlungen je Kategorie</h2>
+            <p class="m" style="margin: 4px 0 0; font-size: 13px">Prognose pro Monat im Vergleich zum aktuellen Budget</p>
+          </div>
+          <div style="overflow-x: auto">
+            <table class="tbl" style="min-width: 560px">
+              <thead><tr><th scope="col">Kategorie</th><th scope="col" style="width: 200px">Budget und Prognose</th><th scope="col" style="text-align: right">Differenz</th><th scope="col">Empfehlung</th></tr></thead>
+              <tbody>
+                <sc-for list="{{recs}}" as="r" hint-placeholder-count="7">
+                  <tr>
+                    <td><span style="display: inline-flex; align-items: center; font-weight: 500"><span class="sw" style="background: {{r.color}}"></span>{{r.name}}</span></td>
+                    <td>
+                      <div role="img" aria-label="{{r.aria}}" style="position: relative; height: 12px; background: #16223A">
+                        <div class="a-gx" style="animation-delay: 300ms; position: absolute; left: 0; top: 0; bottom: 0; width: {{r.pW}}%; background: {{r.pFill}}"></div>
+                        <div style="position: absolute; top: -4px; bottom: -4px; left: {{r.bX}}%; width: 2px; background: #E9EEF8"></div>
+                      </div>
+                    </td>
+                    <td class="n" style="text-align: right; font-weight: 600; color: {{r.dc}}">{{r.d}}</td>
+                    <td class="s" style="font-size: 13.5px">{{r.rec}}</td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end">
+            <a class="btn" href="Budgets.dc.html">Budgets öffnen</a>
+            <button class="btn btn-p">Empfehlungen übernehmen</button>
+          </div>
+        </section>
+
+        <section class="cell" aria-labelledby="expoT" style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 14px">
+          <h2 id="expoT" class="ct">Übersicht exportieren</h2>
+          <p class="s" style="margin: 0; font-size: 14px; line-height: 1.5">Eine kompakte Finanzübersicht, zum Beispiel als Nachweis für eine Kreditanfrage.</p>
+          <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column">
+            <legend class="m" style="font-size: 13px; margin-bottom: 4px">Inhalt</legend>
+            <label class="chk"><input type="checkbox" checked="{{true}}" readOnly="{{true}}">Einnahmen und Ausgaben, 12 Monate</label>
+            <label class="chk"><input type="checkbox" checked="{{true}}" readOnly="{{true}}">Prognose für {{horizonText}}</label>
+            <label class="chk"><input type="checkbox" checked="{{true}}" readOnly="{{true}}">Budgets und Kategorien</label>
+            <label class="chk"><input type="checkbox">Einzelbuchungen</label>
+            <label class="chk"><input type="checkbox">Sparziele</label>
+          </fieldset>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: auto">
+            <button class="btn btn-p">Als PDF</button>
+            <button class="btn">Als CSV</button>
+          </div>
+          <p class="m" style="margin: 0; font-size: 12.5px; line-height: 1.5">Die Prognose ist eine Hochrechnung deiner bisherigen Buchungen und keine Finanzberatung.</p>
+        </section>
+      </div>
+
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { horizon: 12 };
+  }
+  renderVals() {
+    const { horizon } = this.state;
+    const eur = (n) => n.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+    const eur0 = (n) => Math.round(n).toLocaleString('de-DE');
+    const BUDGET = 2100, GOAL = 5000;
+    const all = [
+      ['Nov.', 'November 2026', 1840], ['Dez.', 'Dezember 2026', 2190], ['Jan.', 'Januar 2027', 1810],
+      ['Feb.', 'Februar 2027', 1780], ['März', 'März 2027', 1820], ['Apr.', 'April 2027', 1860],
+      ['Mai', 'Mai 2027', 1850], ['Juni', 'Juni 2027', 1880], ['Juli', 'Juli 2027', 2010],
+      ['Aug.', 'August 2027', 1950], ['Sep.', 'September 2027', 1830], ['Okt.', 'Oktober 2027', 1800]
+    ];
+    const win = all.slice(0, horizon);
+    let goal = 3140, total = 3620;
+    const mid = [goal];
+    win.forEach(([, , e]) => {
+      const roll = Math.max(0, BUDGET - e);
+      goal += roll * 0.7; total += roll;
+      mid.push(goal);
+    });
+    const crossIdx = mid.findIndex((v) => v >= GOAL);
+    const W = 1000, H = 260, LO = 3000, HI = 5400;
+    const X = (i) => i / horizon * W;
+    const Y = (v) => H - (v - LO) / (HI - LO) * H;
+    const spread = (i) => 70 * Math.sqrt(i);
+    const midPath = 'M' + mid.map((v, i) => X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join(' L');
+    const upper = mid.map((v, i) => X(i).toFixed(1) + ' ' + Y(v + spread(i)).toFixed(1));
+    const lower = mid.map((v, i) => X(i).toFixed(1) + ' ' + Y(v - spread(i)).toFixed(1)).reverse();
+    const bandPath = 'M' + upper.join(' L') + ' L' + lower.join(' L') + ' Z';
+    const end = mid[mid.length - 1];
+    let fanHead, fanSub;
+    if (crossIdx > 0) {
+      fanHead = 'Ziel erreicht im ' + all[crossIdx - 1][1] + '.';
+      fanSub = 'Das ist 4 Monate nach deinem Zieldatum. Zum 30. Juni stehen voraussichtlich ' + eur0(mid[8]) + ' € bereit, 89 % des Ziels.';
+    } else {
+      fanHead = 'Ende ' + win[win.length - 1][1] + ' voraussichtlich ' + eur0(end) + ' €.';
+      fanSub = 'Es fehlen dann noch ' + eur0(GOAL - end) + ' €. Wähle 12 Monate, um den ganzen Weg zum Ziel zu sehen.';
+    }
+    const labelIdx = horizon <= 3 ? [0, 1, 2, 3] : (horizon <= 6 ? [0, 2, 4, 6] : [0, 4, 8, 12]);
+    const xLabels = labelIdx.map((i) => (i === 0 ? 'Heute' : all[i - 1][0] + (i >= 3 ? ' 27' : ' 26')));
+
+    const SC = 2400, BH = 170;
+    const bars = win.map(([s, , e], i) => {
+      const r = 0.06 * e;
+      return {
+        m: s, short: eur0(e), dly: (200 + i * 50) + 'ms',
+        h: Math.round(e / SC * BH),
+        fill: e > BUDGET ? '#EC835A' : '#3D7EFF',
+        lo: Math.round((e - r) / SC * BH),
+        rng: Math.round(2 * r / SC * BH),
+        hiPos: Math.round((e + r) / SC * BH)
+      };
+    });
+    const over = win.filter((x) => x[2] > BUDGET);
+    const sumExp = win.reduce((a, x) => a + x[2], 0);
+
+    const cats = [
+      ['Wohnen', '#3987E5', 950, 950, 'passt'], ['Lebensmittel', '#D95926', 420, 405, 'passt'], ['Mobilität', '#199E70', 180, 172, 'knapp, beibehalten'],
+      ['Freizeit', '#C98500', 200, 236, 'auf 240 € erhöhen'], ['Abos & Verträge', '#D55181', 110, 95, 'passt'], ['Gesundheit', '#008300', 80, 42, 'auf 50 € senken'], ['Sonstiges', '#9085E9', 160, 88, 'auf 100 € senken']
+    ];
+    const recs = cats.map(([name, color, b, p, rec]) => {
+      const d = p - b;
+      const sc = Math.max(b, p) * 1.15;
+      return {
+        name, color, rec,
+        pW: (p / sc * 100).toFixed(1),
+        pFill: d > 0 ? '#EC835A' : color,
+        bX: (b / sc * 100).toFixed(1),
+        d: d === 0 ? '±0 €' : (d > 0 ? '+' + d + ' €' : '−' + (-d) + ' €'),
+        dc: d > 0 ? '#EC835A' : (d < 0 ? '#7AA8FF' : '#8593B3'),
+        aria: name + ': Prognose ' + p + ' Euro bei Budget ' + b + ' Euro'
+      };
+    });
+    const horizons = [3, 6, 12].map((p) => ({
+      label: p + ' Monate',
+      on: p === horizon ? 'true' : 'false',
+      bg: p === horizon ? '#2F6BFF' : 'transparent',
+      fg: p === horizon ? '#FFFFFF' : '#A7B4D0',
+      pick: () => this.setState({ horizon: p })
+    }));
+    return {
+      horizons, bars, recs, xLabels, midPath, bandPath, fanHead, fanSub,
+      fanAria: 'Prognose des Notgroschens von 3.140 Euro heute bis ' + eur0(end) + ' Euro, Ziel 5.000 Euro',
+      endName: win[win.length - 1][1],
+      goalY: Y(GOAL).toFixed(1),
+      goalYpct: (Y(GOAL) / H * 100).toFixed(2),
+      startYpct: (Y(3140) / H * 100).toFixed(2),
+      showTarget: horizon >= 8, targetX: (X(8) / W * 100).toFixed(2),
+      showCross: crossIdx > 0, crossX: crossIdx > 0 ? (X(crossIdx) / W * 100).toFixed(2) : '0',
+      budgetPx: Math.round(BUDGET / SC * BH),
+      horizonText: horizon + ' Monate',
+      sumExp: eur(sumExp), avgExp: eur(sumExp / win.length),
+      overCount: String(over.length),
+      overColor: over.length ? '#EC835A' : '#E9EEF8',
+      overNames: over.length ? over.map((x) => x[1]).join(', ') : 'alle Monate im Rahmen',
+      endSave: eur(total)
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Mobil Schnellerfassung – Expenses Tracker</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&amp;display=swap">
+<style>
+body{margin:0;background:#0A1222}
+a{color:#7AA8FF}a:hover{color:#A9C6FF}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #7AA8FF;outline-offset:-2px}
+.n{font-variant-numeric:tabular-nums;font-stretch:110%}
+.m{color:#8593B3}
+.s{color:#A7B4D0}
+.lbl{font-size:13px;font-weight:500;color:#A7B4D0}
+.in{min-height:48px;padding:0 14px;border:1px solid #33446A;border-radius:0;font:400 15px 'Archivo',sans-serif;color:#E9EEF8;background:#0A1222;box-sizing:border-box;width:100%;color-scheme:dark}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid #33446A;background:#101A2E;font:500 14px 'Archivo',sans-serif;color:#E9EEF8;cursor:pointer;white-space:nowrap}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes gy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes gx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{0%{opacity:0;transform:scale(.4)}70%{transform:scale(1.2)}100%{opacity:1;transform:scale(1)}}
+@keyframes ring{from{opacity:0;transform:rotate(-120deg) scale(.8)}to{opacity:1;transform:none}}
+.a-rise{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+.a-gy{transform-origin:50% 100%;animation:gy .7s cubic-bezier(.2,.7,.2,1) both}
+.a-gx{transform-origin:0 50%;animation:gx .8s cubic-bezier(.2,.7,.2,1) both}
+.a-gxr{transform-origin:100% 50%;animation:gx .8s cubic-bezier(.2,.7,.2,1) both}
+.a-wipe{animation:wipe 1.3s cubic-bezier(.45,0,.2,1) both}
+.a-fade{animation:fade .6s ease both}
+.a-pop{animation:pop .45s cubic-bezier(.2,.7,.2,1) both}
+.a-ring{animation:ring .9s cubic-bezier(.2,.7,.2,1) both}
+.tr{transition:width .45s cubic-bezier(.2,.7,.2,1),height .45s cubic-bezier(.2,.7,.2,1),left .45s cubic-bezier(.2,.7,.2,1),bottom .45s cubic-bezier(.2,.7,.2,1),background-color .3s}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0A1222; font-family: 'Archivo', sans-serif; color: #E9EEF8">
+  <div style="height: 100%; overflow-y: auto; box-sizing: border-box; padding: 16px 16px 112px; display: flex; flex-direction: column; gap: 18px">
+
+    <header style="display: flex; align-items: center; justify-content: space-between">
+      <a href="M_Uebersicht.dc.html" aria-label="Schließen" style="display: inline-flex; width: 44px; height: 44px; align-items: center; justify-content: center; color: #E9EEF8">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </a>
+      <h1 style="margin: 0; font-size: 17px; font-weight: 700; font-stretch: 115%">Neue Buchung</h1>
+      <button aria-label="Beleg scannen" style="display: inline-flex; width: 44px; height: 44px; align-items: center; justify-content: center; border: 1px solid #33446A; background: transparent; color: #7AA8FF; cursor: pointer">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 12h8"></path></svg>
+      </button>
+    </header>
+
+    <div role="group" aria-label="Art der Buchung" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid #33446A">
+      <sc-for list="{{types}}" as="t" hint-placeholder-count="2">
+        <button type="button" aria-pressed="{{t.on}}" onClick="{{t.pick}}" style="min-height: 44px; border: 0; font: 600 15px 'Archivo', sans-serif; cursor: pointer; background: {{t.bg}}; color: {{t.fg}}">{{t.label}}</button>
+      </sc-for>
+    </div>
+
+    <label style="display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px 0 4px">
+      <span class="lbl">Betrag</span>
+      <span style="display: flex; align-items: baseline; gap: 6px; border-bottom: 2px solid #3D7EFF; padding-bottom: 4px">
+        <input class="n" inputmode="decimal" value="24,50" aria-label="Betrag in Euro" style="width: 200px; border: 0; background: transparent; text-align: right; font: 700 52px 'Archivo', sans-serif; font-stretch: 112%; color: {{amountColor}}; padding: 0">
+        <span style="font-size: 30px; color: #8593B3">€</span>
+      </span>
+    </label>
+
+    <div role="radiogroup" aria-label="Kategorie" style="display: flex; flex-direction: column; gap: 8px">
+      <span class="lbl">Kategorie</span>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px">
+        <sc-for list="{{cats}}" as="c" hint-placeholder-count="7">
+          <button type="button" role="radio" aria-checked="{{c.on}}" onClick="{{c.pick}}" class="chip" style="transition: background-color .2s, border-color .2s; background: {{c.bg}}; border-color: {{c.bc}}; font-weight: {{c.fw}}"><span aria-hidden="true" style="width: 10px; height: 10px; background: {{c.color}}"></span>{{c.name}}</button>
+        </sc-for>
+      </div>
+    </div>
+
+    <sc-if value="{{showImpact}}" hint-placeholder-val="{{true}}">
+      <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; background: #101A2E; border: 1px solid #22304D">
+        <div style="display: flex; justify-content: space-between; font-size: 13px">
+          <span class="s">{{impName}} nach dieser Buchung</span>
+          <span class="n" style="font-weight: 700; color: {{impColor}}">{{impPct}}</span>
+        </div>
+        <div style="position: relative; height: 10px; background: #16223A">
+          <div class="tr" style="position: absolute; left: 0; top: 0; bottom: 0; width: {{impW}}%; background: {{impFill}}"></div>
+          <div class="tr" style="position: absolute; left: {{impW}}%; top: 0; bottom: 0; width: {{impNewW}}%; background: repeating-linear-gradient(135deg, #E9EEF8 0 2px, transparent 2px 5px)"></div>
+          <div class="tr" style="position: absolute; top: -3px; bottom: -3px; left: {{impBx}}%; width: 2px; background: #E9EEF8"></div>
+        </div>
+        <sc-if value="{{impOver}}" hint-placeholder-val="{{true}}">
+          <span style="font-size: 13px; color: #F6B79C">Liegt dann {{impOverTxt}} über dem Budget.</span>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <label style="display: flex; flex-direction: column; gap: 6px" class="lbl">Datum
+        <select class="in"><option>Heute, 12.10.</option><option>Gestern, 11.10.</option><option>Anderes Datum</option></select>
+      </label>
+      <label style="display: flex; flex-direction: column; gap: 6px" class="lbl">Wiederholung
+        <select class="in"><option>Einmalig</option><option>Wöchentlich</option><option>Monatlich</option><option>Quartalsweise</option><option>Jährlich</option></select>
+      </label>
+    </div>
+
+    <label style="display: flex; flex-direction: column; gap: 6px" class="lbl">Beschreibung
+      <input class="in" placeholder="z. B. Kinokarten">
+    </label>
+  </div>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 16px 26px; background: #070E1B; border-top: 1px solid #22304D; display: flex; gap: 8px">
+    <button style="flex: none; min-height: 52px; padding: 0 16px; border: 1px solid #33446A; background: transparent; font: 500 15px 'Archivo', sans-serif; color: #E9EEF8; cursor: pointer">Weitere</button>
+    <a href="M_Uebersicht.dc.html" style="flex: 1; display: inline-flex; align-items: center; justify-content: center; min-height: 52px; background: #2F6BFF; color: #FFFFFF; font: 600 16px 'Archivo', sans-serif; text-decoration: none">Speichern</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { type: 'aus', cat: 'Freizeit' };
+  }
+  renderVals() {
+    const { type, cat } = this.state;
+    const eur = (n) => n.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+    const AMOUNT = 24.5;
+    const exp = type === 'aus';
+    const types = [['aus', 'Ausgabe'], ['ein', 'Einnahme']].map(([id, label]) => ({
+      label,
+      on: id === type ? 'true' : 'false',
+      bg: id === type ? '#2F6BFF' : 'transparent',
+      fg: id === type ? '#FFFFFF' : '#A7B4D0',
+      pick: () => this.setState({ type: id, cat: id === 'aus' ? 'Freizeit' : 'Gehalt' })
+    }));
+    const list = exp
+      ? [['Lebensmittel', '#D95926', 420, 286.40], ['Freizeit', '#C98500', 200, 231.50], ['Mobilität', '#199E70', 180, 142.90], ['Wohnen', '#3987E5', 950, 950], ['Abos & Verträge', '#D55181', 110, 94.97], ['Gesundheit', '#008300', 80, 24.50], ['Sonstiges', '#9085E9', 160, 38.20]]
+      : [['Gehalt', '#7AA8FF', 0, 0], ['Nebenjob', '#7AA8FF', 0, 0], ['Sonstige Einnahme', '#7AA8FF', 0, 0]];
+    const cats = list.map(([name, color]) => {
+      const on = name === cat;
+      return {
+        name, color,
+        on: on ? 'true' : 'false',
+        bg: on ? '#16223A' : '#101A2E',
+        bc: on ? '#3D7EFF' : '#33446A',
+        fw: on ? '600' : '500',
+        pick: () => this.setState({ cat: name })
+      };
+    });
+    const sel = list.find((c) => c[0] === cat) || list[0];
+    const [impName, , b, s] = sel;
+    const after = s + AMOUNT;
+    const SC = Math.max(b * 1.3, after) || 1;
+    const over = exp && after > b;
+    return {
+      types, cats,
+      amountColor: exp ? '#FFFFFF' : '#7AA8FF',
+      showImpact: exp, impName,
+      impW: (Math.min(s, SC) / SC * 100).toFixed(1),
+      impNewW: (AMOUNT / SC * 100).toFixed(1),
+      impBx: (b / SC * 100).toFixed(1),
+      impFill: s > b ? '#EC835A' : sel[1],
+      impPct: b ? Math.round(after / b * 100) + ' %' : '',
+      impColor: over ? '#EC835A' : '#E9EEF8',
+      impOver: over, impOverTxt: eur(after - b)
+    };
+  }
+}
+</script>
+</body>
+</html>

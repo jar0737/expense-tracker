@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Buchungen – Expenses Tracker</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&amp;display=swap">
+<style>
+body{margin:0;background:#0A1222}
+a{color:#7AA8FF}a:hover{color:#A9C6FF}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #7AA8FF;outline-offset:2px}
+.d{font-stretch:125%;font-weight:800;letter-spacing:-0.02em}
+.n{font-variant-numeric:tabular-nums;font-stretch:110%}
+.m{color:#8593B3}
+.s{color:#A7B4D0}
+.board{display:flex;flex-wrap:wrap;gap:1px;background:#22304D;border:1px solid #22304D}
+.cell{background:#101A2E;padding:24px;min-width:0;box-sizing:border-box}
+.ct{margin:0;font-size:15px;font-weight:600;color:#E9EEF8}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid #33446A;background:#101A2E;color:#E9EEF8;font:500 14px 'Archivo',sans-serif;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.btn:hover{color:#FFFFFF;background:#16223A}
+.btn-p{background:#2F6BFF;border-color:#2F6BFF;color:#FFFFFF}
+.btn-p:hover{background:#4C80FF;color:#FFFFFF}
+.ibtn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;background:transparent;color:#8593B3;cursor:pointer}
+.ibtn:hover{background:#16223A;color:#FFFFFF}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#A7B4D0;min-width:0}
+.in{min-height:44px;padding:0 12px;border:1px solid #33446A;border-radius:0;font:400 15px 'Archivo',sans-serif;color:#E9EEF8;background:#0A1222;box-sizing:border-box;width:100%;color-scheme:dark}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-size:12.5px;font-weight:500;color:#8593B3;padding:14px 16px;border-bottom:1px solid #22304D;white-space:nowrap}
+.tbl td{padding:4px 16px;height:50px;border-bottom:1px solid #1A2640;vertical-align:middle}
+.tag{display:inline-flex;align-items:center;gap:5px;min-height:22px;padding:0 7px;font-size:12px;font-weight:600;border:1px solid #33446A;color:#A7B4D0;white-space:nowrap}
+.sw{display:inline-block;width:10px;height:10px;margin-right:10px;vertical-align:middle;flex:none}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes gy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes gx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{0%{opacity:0;transform:scale(.4)}70%{transform:scale(1.2)}100%{opacity:1;transform:scale(1)}}
+@keyframes ring{from{opacity:0;transform:rotate(-120deg) scale(.8)}to{opacity:1;transform:none}}
+.a-rise{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+.a-gy{transform-origin:50% 100%;animation:gy .7s cubic-bezier(.2,.7,.2,1) both}
+.a-gx{transform-origin:0 50%;animation:gx .8s cubic-bezier(.2,.7,.2,1) both}
+.a-gxr{transform-origin:100% 50%;animation:gx .8s cubic-bezier(.2,.7,.2,1) both}
+.a-wipe{animation:wipe 1.3s cubic-bezier(.45,0,.2,1) both}
+.a-fade{animation:fade .6s ease both}
+.a-pop{animation:pop .45s cubic-bezier(.2,.7,.2,1) both}
+.a-ring{animation:ring .9s cubic-bezier(.2,.7,.2,1) both}
+.tr{transition:width .45s cubic-bezier(.2,.7,.2,1),height .45s cubic-bezier(.2,.7,.2,1),left .45s cubic-bezier(.2,.7,.2,1),bottom .45s cubic-bezier(.2,.7,.2,1),background-color .3s}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #0A1222; font-family: 'Archivo', sans-serif; color: #E9EEF8">
+  <div style="flex: 1 1 232px; background: #070E1B">
+    <dc-import name="Sidebar" active="buchungen" hint-size="100%,860px"></dc-import>
+  </div>
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px clamp(16px, 3vw, 40px) 56px">
+    <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
+
+      <header class="a-rise" style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+        <div>
+          <p class="s" style="margin: 0; font-size: 14px">Oktober 2026</p>
+          <h1 class="d" style="margin: 4px 0 0; font-size: clamp(36px, 4vw, 52px); line-height: 1">Buchungen</h1>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <button class="btn">CSV exportieren</button>
+          <a class="btn btn-p" href="Erfassen.dc.html">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"><path d="M12 5v14M5 12h14"></path></svg>
+            Buchung erfassen
+          </a>
+        </div>
+      </header>
+
+      <section role="alert" class="a-rise" style="animation-delay: 120ms; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 16px 18px; background: #2A1A17; border: 1px solid #5A3226">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#EC835A" stroke-width="2" stroke-linecap="square"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"></path><path d="M12 8v5M12 16v.5"></path></svg>
+        <div style="flex: 1 1 360px">
+          <strong style="font-size: 15px; color: #FFFFFF">Ungewöhnliches Ausgabeverhalten</strong>
+          <div style="font-size: 14px; color: #F6D3C4; margin-top: 2px">4 Ausgaben über 50 € innerhalb von 72 Stunden, vom 9. bis 11. Oktober, zusammen 289,60 €. Sie sind unten markiert.</div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <button class="btn" style="background: transparent; border-color: #7A4535">Das war ich</button>
+          <button class="btn" style="background: #EC835A; border-color: #EC835A; color: #1A0E0A; font-weight: 600">Buchungen prüfen</button>
+        </div>
+      </section>
+
+      <section class="board" aria-label="Ausgaben pro Tag">
+        <div class="cell" style="flex: 1 1 100%; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px">
+            <h2 class="ct">Ausgaben pro Tag</h2>
+            <span class="s" style="font-size: 13.5px">{{dayInfo}}</span>
+          </div>
+          <div role="img" aria-label="Säulendiagramm der Ausgaben pro Tag im Oktober bis zum 12." style="display: flex; align-items: flex-end; gap: 3px; height: 120px; border-bottom: 1px solid #33446A" onMouseLeave="{{clear}}">
+            <sc-for list="{{bars}}" as="b" hint-placeholder-count="31">
+              <div onMouseEnter="{{b.enter}}" style="flex: 1; height: 100%; display: flex; align-items: flex-end; cursor: default">
+                <div class="a-gy" style="animation-delay: {{b.dly}}; transition: background-color .2s; width: 100%; height: {{b.h}}px; background: {{b.fill}}; border-top: 2px solid {{b.cap}}"></div>
+              </div>
+            </sc-for>
+          </div>
+          <div aria-hidden="true" class="n m" style="display: flex; justify-content: space-between; font-size: 11.5px"><span>1.</span><span>8.</span><span>15.</span><span>22.</span><span>31.</span></div>
+          <p class="m" style="margin: 0; font-size: 12.5px">Der 1. Oktober enthält die Fixkosten (Miete, Ticket, Verträge, 1.088,98 €) und ist gekappt dargestellt. Markierte Tage gehören zur Sicherheitswarnung.</p>
+        </div>
+      </section>
+
+      <section class="board" aria-label="Filter">
+        <label class="field cell" style="flex: 3 1 260px; padding: 16px">Suche
+          <span style="position: relative; display: block">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8593B3" stroke-width="2" stroke-linecap="square" style="position: absolute; left: 12px; top: 13px"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+            <input class="in" type="search" placeholder="Beschreibung, Betrag oder Notiz" style="padding-left: 40px">
+          </span>
+        </label>
+        <label class="field cell" style="flex: 1 1 160px; padding: 16px">Monat
+          <select class="in"><option>Oktober 2026</option><option>September 2026</option><option>August 2026</option><option>Alle Monate</option></select>
+        </label>
+        <label class="field cell" style="flex: 1 1 160px; padding: 16px">Kategorie
+          <select class="in"><option>Alle Kategorien</option><option>Wohnen</option><option>Lebensmittel</option><option>Mobilität</option><option>Freizeit</option><option>Abos &amp; Verträge</option><option>Gesundheit</option><option>Sonstiges</option></select>
+        </label>
+        <div class="cell" style="flex: 1 1 220px; padding: 16px; display: flex; flex-direction: column; gap: 6px">
+          <span class="field">Typ</span>
+          <div role="group" aria-label="Typ" style="display: flex; border: 1px solid #33446A">
+            <sc-for list="{{types}}" as="t" hint-placeholder-count="3">
+              <button type="button" aria-pressed="{{t.on}}" onClick="{{t.pick}}" style="flex: 1; min-height: 42px; border: 0; font: 500 14px 'Archivo', sans-serif; cursor: pointer; background: {{t.bg}}; color: {{t.fg}}">{{t.label}}</button>
+            </sc-for>
+          </div>
+        </div>
+      </section>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 14px" class="s">
+        <span><strong class="n" style="color: #FFFFFF">{{count}}</strong> Buchungen</span>
+        <span>Einnahmen <strong class="n" style="color: #7AA8FF">+3.670,00 €</strong></span>
+        <span>Ausgaben <strong class="n" style="color: #FFFFFF">−1.768,47 €</strong></span>
+        <span>Saldo <strong class="n" style="color: #FFFFFF">+1.901,53 €</strong></span>
+      </div>
+
+      <section class="board">
+        <div class="cell" style="flex: 1 1 100%; padding: 0; overflow-x: auto">
+          <table class="tbl" style="min-width: 780px">
+            <thead>
+              <tr>
+                <th scope="col" style="width: 4px; padding: 0"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Markierung</span></th>
+                <th scope="col">Datum</th>
+                <th scope="col">Beschreibung</th>
+                <th scope="col">Kategorie</th>
+                <th scope="col" style="text-align: right">Betrag</th>
+                <th scope="col" style="text-align: right"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Aktionen</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <sc-for list="{{rows}}" as="r" hint-placeholder-count="22">
+                <tr class="a-fade" style="background: {{r.bg}}">
+                  <td style="padding: 0; width: 4px; background: {{r.flag}}"></td>
+                  <td class="n m" style="white-space: nowrap">{{r.d}}</td>
+                  <td>
+                    <span style="display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px">
+                      <span style="font-weight: 500">{{r.t}}</span>
+                      <sc-if value="{{r.rec}}" hint-placeholder-val="{{false}}">
+                        <span class="tag">
+                          <svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"></path></svg>
+                          monatlich
+                        </span>
+                      </sc-if>
+                      <sc-if value="{{r.receipt}}" hint-placeholder-val="{{false}}">
+                        <span class="tag" style="border-color: #2F4F8F; color: #A9C6FF">Beleg</span>
+                      </sc-if>
+                      <sc-if value="{{r.flagged}}" hint-placeholder-val="{{false}}">
+                        <span class="tag" style="border-color: #7A4535; color: #F6B79C">auffällig</span>
+                      </sc-if>
+                    </span>
+                  </td>
+                  <td class="s" style="white-space: nowrap"><span style="display: inline-flex; align-items: center"><span class="sw" style="background: {{r.color}}"></span>{{r.cat}}</span></td>
+                  <td class="n" style="text-align: right; font-weight: 600; white-space: nowrap; color: {{r.ac}}">{{r.a}}</td>
+                  <td style="text-align: right; white-space: nowrap">
+                    <button class="ibtn" aria-label="{{r.t}} bearbeiten"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg></button>
+                    <button class="ibtn" aria-label="{{r.t}} löschen"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg></button>
+                  </td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { type: 'alle', hover: null };
+  }
+  renderVals() {
+    const { type, hover } = this.state;
+    const eur = (n) => n.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+    const col = {
+      'Wohnen': '#3987E5', 'Lebensmittel': '#D95926', 'Mobilität': '#199E70', 'Freizeit': '#C98500',
+      'Abos & Verträge': '#D55181', 'Gesundheit': '#008300', 'Sonstiges': '#9085E9', 'Einnahmen': '#7AA8FF'
+    };
+    const flagged = ['09.10.2026|Konzertkarten', '10.10.2026|Aral Tankstelle', '11.10.2026|Kino und Abendessen', '11.10.2026|Aldi Süd'];
+    const all = [
+      ['12.10.2026', 'REWE Wocheneinkauf', 'Lebensmittel', -64.30, false, true],
+      ['11.10.2026', 'Aldi Süd', 'Lebensmittel', -71.20, false, false],
+      ['11.10.2026', 'Kino und Abendessen', 'Freizeit', -58.00, false, false],
+      ['10.10.2026', 'Nebenjob Oktober', 'Einnahmen', 420.00, false, false],
+      ['10.10.2026', 'Aral Tankstelle', 'Mobilität', -71.40, false, true],
+      ['09.10.2026', 'Konzertkarten', 'Freizeit', -89.00, false, true],
+      ['09.10.2026', 'Bäckerei', 'Lebensmittel', -12.50, false, false],
+      ['08.10.2026', 'Apotheke', 'Gesundheit', -24.50, false, true],
+      ['07.10.2026', 'Parkhaus Innenstadt', 'Mobilität', -13.50, false, false],
+      ['07.10.2026', 'Drogerie, Geschenk', 'Sonstiges', -38.20, false, false],
+      ['06.10.2026', 'Edeka', 'Lebensmittel', -47.85, false, true],
+      ['05.10.2026', 'Netflix', 'Abos & Verträge', -13.99, true, false],
+      ['04.10.2026', 'Lidl', 'Lebensmittel', -58.15, false, false],
+      ['03.10.2026', 'Fitnessstudio', 'Freizeit', -34.90, true, false],
+      ['03.10.2026', 'Wochenmarkt', 'Lebensmittel', -32.40, false, false],
+      ['02.10.2026', 'Buchhandlung', 'Freizeit', -49.60, false, true],
+      ['01.10.2026', 'Gehalt', 'Einnahmen', 3250.00, true, false],
+      ['01.10.2026', 'Miete', 'Wohnen', -950.00, true, false],
+      ['01.10.2026', 'Deutschlandticket', 'Mobilität', -58.00, true, false],
+      ['01.10.2026', 'Handyvertrag', 'Abos & Verträge', -24.99, true, false],
+      ['01.10.2026', 'Spotify', 'Abos & Verträge', -10.99, true, false],
+      ['01.10.2026', 'Haftpflichtversicherung', 'Abos & Verträge', -45.00, true, false]
+    ];
+    const filtered = all.filter((r) => type === 'alle' || (type === 'aus' ? r[3] < 0 : r[3] > 0));
+    const rows = filtered.map(([d, t, cat, a, rec, receipt]) => {
+      const f = flagged.indexOf(d + '|' + t) >= 0;
+      return {
+        d, t, cat, rec, receipt, flagged: f,
+        color: col[cat],
+        a: (a > 0 ? '+' : '−') + eur(Math.abs(a)),
+        ac: a > 0 ? '#7AA8FF' : '#E9EEF8',
+        bg: f ? '#1A1A26' : 'transparent',
+        flag: f ? '#EC835A' : 'transparent'
+      };
+    });
+
+    const perDay = new Array(31).fill(0);
+    all.forEach(([d, , , a]) => { if (a < 0) perDay[parseInt(d, 10) - 1] += -a; });
+    const CAP = 150, H = 118;
+    const flagDays = [9, 10, 11];
+    const bars = perDay.map((v, i) => {
+      const day = i + 1;
+      const future = day > 12;
+      const hot = flagDays.indexOf(day) >= 0;
+      const on = hover === day;
+      return {
+        dly: (250 + i * 25) + 'ms',
+        h: future ? 2 : Math.max(2, Math.round(Math.min(v, CAP) / CAP * H)),
+        fill: future ? '#16223A' : (on ? '#7AA8FF' : (hot ? '#EC835A' : '#3D7EFF')),
+        cap: v > CAP ? '#E9EEF8' : 'transparent',
+        enter: () => this.setState({ hover: day })
+      };
+    });
+    const dayInfo = hover
+      ? (hover > 12 ? hover + '. Oktober, noch keine Buchungen' : hover + '. Oktober: ' + eur(perDay[hover - 1]))
+      : 'Ø 56,62 € pro Tag ohne Fixkosten';
+
+    const types = [['alle', 'Alle'], ['aus', 'Ausgaben'], ['ein', 'Einnahmen']].map(([id, label]) => ({
+      label,
+      on: id === type ? 'true' : 'false',
+      bg: id === type ? '#2F6BFF' : 'transparent',
+      fg: id === type ? '#FFFFFF' : '#A7B4D0',
+      pick: () => this.setState({ type: id })
+    }));
+    return { rows, bars, dayInfo, types, count: String(rows.length), clear: () => this.setState({ hover: null }) };
+  }
+}
+</script>
+</body>
+</html>

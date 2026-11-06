@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Mobil Übersicht – Expenses Tracker</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&amp;display=swap">
+<style>
+body{margin:0;background:#0A1222}
+a{color:#7AA8FF}a:hover{color:#A9C6FF}
+a:focus-visible,button:focus-visible{outline:2px solid #7AA8FF;outline-offset:-2px}
+.d{font-stretch:125%;font-weight:800;letter-spacing:-0.02em}
+.n{font-variant-numeric:tabular-nums;font-stretch:110%}
+.m{color:#8593B3}
+.s{color:#A7B4D0}
+.sw{display:inline-block;width:10px;height:10px;margin-right:8px;flex:none}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:56px;font-size:11px;font-weight:500;text-decoration:none;color:#8593B3}
+.tab:hover{color:#E9EEF8}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes gy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes gx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{0%{opacity:0;transform:scale(.4)}70%{transform:scale(1.2)}100%{opacity:1;transform:scale(1)}}
+@keyframes ring{from{opacity:0;transform:rotate(-120deg) scale(.8)}to{opacity:1;transform:none}}
+.a-rise{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+.a-gy{transform-origin:50% 100%;animation:gy .7s cubic-bezier(.2,.7,.2,1) both}
+.a-gx{transform-origin:0 50%;animation:gx .8s cubic-bezier(.2,.7,.2,1) both}
+.a-gxr{transform-origin:100% 50%;animation:gx .8s cubic-bezier(.2,.7,.2,1) both}
+.a-wipe{animation:wipe 1.3s cubic-bezier(.45,0,.2,1) both}
+.a-fade{animation:fade .6s ease both}
+.a-pop{animation:pop .45s cubic-bezier(.2,.7,.2,1) both}
+.a-ring{animation:ring .9s cubic-bezier(.2,.7,.2,1) both}
+.tr{transition:width .45s cubic-bezier(.2,.7,.2,1),height .45s cubic-bezier(.2,.7,.2,1),left .45s cubic-bezier(.2,.7,.2,1),bottom .45s cubic-bezier(.2,.7,.2,1),background-color .3s}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0A1222; font-family: 'Archivo', sans-serif; color: #E9EEF8">
+  <div style="height: 100%; overflow-y: auto; box-sizing: border-box; padding: 24px 0 100px; display: flex; flex-direction: column; gap: 1px">
+
+    <header style="display: flex; align-items: flex-end; justify-content: space-between; padding: 0 16px 18px">
+      <div>
+        <div class="s" style="font-size: 13px">Hallo Jaro</div>
+        <h1 class="d" style="margin: 2px 0 0; font-size: 32px; line-height: 1">Oktober</h1>
+      </div>
+      <button aria-label="Monat wählen" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid #33446A; background: transparent; font: 500 14px 'Archivo', sans-serif; color: #E9EEF8">
+        2026
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M6 9l6 6 6-6"></path></svg>
+      </button>
+    </header>
+
+    <section aria-labelledby="mBurn" style="background: #101A2E; border-top: 1px solid #22304D; border-bottom: 1px solid #22304D; padding: 18px 16px; display: flex; flex-direction: column; gap: 10px">
+      <h2 id="mBurn" class="s" style="margin: 0; font-size: 13px; font-weight: 500">Noch bis zum Budget</h2>
+      <span class="n" style="font-size: 40px; font-weight: 700; line-height: 1; font-stretch: 115%">331,53 €</span>
+      <span class="s" style="font-size: 13px">Prognose zum Monatsende: <strong class="n" style="color: #EC835A">136 € über Budget</strong></span>
+      <div style="position: relative; height: 110px; margin-top: 4px">
+        <svg class="a-wipe" role="img" aria-label="Ausgabenverlauf im Oktober mit Prognose" viewBox="0 0 1000 110" preserveAspectRatio="none" style="animation-delay: 150ms; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible">
+          <defs>
+            <linearGradient id="mf" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#3D7EFF" stop-opacity="0.4"></stop>
+              <stop offset="1" stop-color="#3D7EFF" stop-opacity="0"></stop>
+            </linearGradient>
+          </defs>
+          <line x1="0" y1="{{budgetY}}" x2="1000" y2="{{budgetY}}" stroke="#EC835A" stroke-width="2" vector-effect="non-scaling-stroke"></line>
+          <line x1="0" y1="110" x2="1000" y2="110" stroke="#33446A" stroke-width="1" vector-effect="non-scaling-stroke"></line>
+          <path d="{{areaPath}}" fill="url(#mf)"></path>
+          <path d="{{projPath}}" fill="none" stroke="#7AA8FF" stroke-width="2" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"></path>
+          <path d="{{linePath}}" fill="none" stroke="#3D7EFF" stroke-width="2.5" vector-effect="non-scaling-stroke"></path>
+        </svg>
+      </div>
+      <div aria-hidden="true" class="m n" style="display: flex; justify-content: space-between; font-size: 11px"><span>1.</span><span style="color: #E9EEF8">12. heute</span><span>31.</span></div>
+    </section>
+
+    <a href="Budgets.dc.html" style="display: flex; align-items: center; gap: 10px; padding: 0 16px; min-height: 52px; background: #2A1A17; color: #F6D3C4; text-decoration: none; font-size: 14px">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#EC835A" stroke-width="2.2" stroke-linecap="square" style="flex: none"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"></path></svg>
+      <span style="flex: 1"><strong style="color: #FFFFFF">Freizeit</strong> 31,50 € über Budget</span>
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M9 6l6 6-6 6"></path></svg>
+    </a>
+
+    <section aria-labelledby="mCat" style="background: #101A2E; border-top: 1px solid #22304D; border-bottom: 1px solid #22304D; padding: 18px 16px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <h2 id="mCat" style="margin: 0; font-size: 15px; font-weight: 600">Kategorien</h2>
+        <a href="Budgets.dc.html" style="font-size: 13px; font-weight: 500">Alle</a>
+      </div>
+      <sc-for list="{{cats}}" as="c" hint-placeholder-count="4">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; justify-content: space-between; font-size: 14px">
+            <span style="display: flex; align-items: center; font-weight: 500"><span class="sw" style="background: {{c.color}}"></span>{{c.name}}</span>
+            <span class="n" style="font-size: 13px; color: {{c.tc}}">{{c.rest}}</span>
+          </div>
+          <div style="position: relative; height: 8px; background: #16223A">
+            <div class="a-gx" style="animation-delay: {{c.dly}}; position: absolute; left: 0; top: 0; bottom: 0; width: {{c.w}}%; background: {{c.fill}}"></div>
+            <div style="position: absolute; top: -3px; bottom: -3px; left: {{c.bx}}%; width: 2px; background: #E9EEF8"></div>
+          </div>
+        </div>
+      </sc-for>
+    </section>
+
+    <section aria-labelledby="mGoal" style="background: #101A2E; border-top: 1px solid #22304D; border-bottom: 1px solid #22304D; padding: 16px; display: flex; align-items: center; gap: 14px">
+      <div class="a-ring" role="img" aria-label="Sparziel zu 63 Prozent erreicht" style="animation-delay: 500ms; width: 56px; height: 56px; border-radius: 50%; background: conic-gradient(#3D7EFF 0 63%, #16223A 63% 100%); display: flex; align-items: center; justify-content: center; flex: none">
+        <span class="n" style="width: 42px; height: 42px; border-radius: 50%; background: #101A2E; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">63 %</span>
+      </div>
+      <div style="flex: 1; min-width: 0">
+        <h2 id="mGoal" style="margin: 0; font-weight: 600; font-size: 15px">Notgroschen</h2>
+        <div class="n s" style="font-size: 13px">3.140 € von 5.000 €</div>
+      </div>
+      <a href="Sparziele.dc.html" aria-label="Sparziel öffnen" style="display: inline-flex; width: 44px; height: 44px; align-items: center; justify-content: center">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M9 6l6 6-6 6"></path></svg>
+      </a>
+    </section>
+
+    <section aria-labelledby="mRec" style="background: #101A2E; border-top: 1px solid #22304D; padding: 16px 16px 4px; display: flex; flex-direction: column">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px">
+        <h2 id="mRec" style="margin: 0; font-size: 15px; font-weight: 600">Letzte Buchungen</h2>
+        <a href="Buchungen.dc.html" style="font-size: 13px; font-weight: 500">Alle</a>
+      </div>
+      <sc-for list="{{recent}}" as="r" hint-placeholder-count="3">
+        <div style="display: flex; align-items: center; gap: 12px; min-height: 56px; border-top: 1px solid #1A2640">
+          <span aria-hidden="true" style="width: 4px; align-self: stretch; margin: 10px 0; background: {{r.color}}"></span>
+          <div style="flex: 1; min-width: 0">
+            <div style="font-weight: 500; font-size: 14.5px">{{r.t}}</div>
+            <div class="m" style="font-size: 12.5px">{{r.cat}}, {{r.d}}</div>
+          </div>
+          <span class="n" style="font-size: 14.5px; font-weight: 600">{{r.a}}</span>
+        </div>
+      </sc-for>
+    </section>
+  </div>
+
+  <nav aria-label="Hauptnavigation" style="position: absolute; left: 0; right: 0; bottom: 0; height: 80px; box-sizing: border-box; padding: 0 4px 18px; background: #070E1B; border-top: 1px solid #22304D; display: flex; align-items: center">
+    <a class="tab" href="M_Uebersicht.dc.html" aria-current="page" style="color: #FFFFFF; font-weight: 600; box-shadow: inset 0 2px 0 #3D7EFF">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"></path></svg>
+      Übersicht
+    </a>
+    <a class="tab" href="Buchungen.dc.html">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M8 6h12M8 12h12M8 18h12M4 6h1M4 12h1M4 18h1"></path></svg>
+      Buchungen
+    </a>
+    <a href="M_Erfassen.dc.html" aria-label="Buchung erfassen" style="display: inline-flex; width: 56px; height: 56px; margin: -20px 8px 0; background: #2F6BFF; color: #FFFFFF; align-items: center; justify-content: center; flex: none">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"><path d="M12 5v14M5 12h14"></path></svg>
+    </a>
+    <a class="tab" href="Prognose.dc.html">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"></path></svg>
+      Prognose
+    </a>
+    <a class="tab" href="Konto.dc.html">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M12 4a4 4 0 1 0 0 8a4 4 0 1 0 0-8M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>
+      Konto
+    </a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const eur = (n) => n.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+    const W = 1000, H = 110, MAX = 2400;
+    const X = (d) => (d - 1) / 30 * W;
+    const Y = (v) => H - v / MAX * H;
+    const daily = [1088.98, 49.60, 67.30, 58.15, 13.99, 47.85, 51.70, 24.50, 101.50, 71.40, 129.20, 64.30];
+    const cum = [];
+    daily.reduce((s, v, i) => { cum[i] = s + v; return cum[i]; }, 0);
+    const t = cum.length;
+    const line = 'M' + cum.map((v, i) => X(i + 1).toFixed(1) + ' ' + Y(v).toFixed(1)).join(' L');
+    const cats = [
+      ['Lebensmittel', '#D95926', 420, 286.40],
+      ['Freizeit', '#C98500', 200, 231.50],
+      ['Mobilität', '#199E70', 180, 142.90],
+      ['Abos & Verträge', '#D55181', 110, 94.97]
+    ].map(([name, color, b, s], i) => {
+      const over = s > b;
+      const SC = 130;
+      return {
+        name, color, dly: (400 + i * 80) + 'ms',
+        w: (Math.min(s / b * 100, SC) / SC * 100).toFixed(1),
+        bx: (100 / SC * 100).toFixed(1),
+        fill: over ? '#EC835A' : color,
+        rest: over ? eur(s - b) + ' drüber' : 'noch ' + eur(b - s),
+        tc: over ? '#EC835A' : '#A7B4D0'
+      };
+    });
+    const recent = [
+      ['REWE Wocheneinkauf', 'Lebensmittel', 'heute', -64.30, '#D95926'],
+      ['Aldi Süd', 'Lebensmittel', 'gestern', -71.20, '#D95926'],
+      ['Kino und Abendessen', 'Freizeit', 'gestern', -58.00, '#C98500']
+    ].map(([tt, cat, d, a, color]) => ({ t: tt, cat, d, color, a: '−' + eur(Math.abs(a)) }));
+    return {
+      cats, recent,
+      linePath: line,
+      areaPath: line + ' L' + X(t).toFixed(1) + ' ' + H + ' L0 ' + H + ' Z',
+      projPath: 'M' + X(t).toFixed(1) + ' ' + Y(cum[t - 1]).toFixed(1) + ' L' + W + ' ' + Y(cum[t - 1] + 19 * 24.6).toFixed(1),
+      budgetY: Y(2100).toFixed(1)
+    };
+  }
+}
+</script>
+</body>
+</html>

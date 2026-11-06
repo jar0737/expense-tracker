@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Auswertung – Expenses Tracker</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&amp;display=swap">
+<style>
+body{margin:0;background:#0A1222}
+a{color:#7AA8FF}a:hover{color:#A9C6FF}
+a:focus-visible,button:focus-visible{outline:2px solid #7AA8FF;outline-offset:2px}
+.d{font-stretch:125%;font-weight:800;letter-spacing:-0.02em}
+.n{font-variant-numeric:tabular-nums;font-stretch:110%}
+.m{color:#8593B3}
+.s{color:#A7B4D0}
+.board{display:flex;flex-wrap:wrap;gap:1px;background:#22304D;border:1px solid #22304D}
+.cell{background:#101A2E;padding:24px;min-width:0;box-sizing:border-box}
+.ct{margin:0;font-size:15px;font-weight:600;color:#E9EEF8}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-size:12.5px;font-weight:500;color:#8593B3;padding:0 12px 10px;border-bottom:1px solid #22304D;white-space:nowrap}
+.tbl td{padding:11px 12px;border-bottom:1px solid #1A2640}
+.sw{display:inline-block;width:10px;height:10px;margin-right:10px;vertical-align:middle;flex:none}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes gy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes gx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{0%{opacity:0;transform:scale(.4)}70%{transform:scale(1.2)}100%{opacity:1;transform:scale(1)}}
+@keyframes ring{from{opacity:0;transform:rotate(-120deg) scale(.8)}to{opacity:1;transform:none}}
+.a-rise{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+.a-gy{transform-origin:50% 100%;animation:gy .7s cubic-bezier(.2,.7,.2,1) both}
+.a-gx{transform-origin:0 50%;animation:gx .8s cubic-bezier(.2,.7,.2,1) both}
+.a-gxr{transform-origin:100% 50%;animation:gx .8s cubic-bezier(.2,.7,.2,1) both}
+.a-wipe{animation:wipe 1.3s cubic-bezier(.45,0,.2,1) both}
+.a-fade{animation:fade .6s ease both}
+.a-pop{animation:pop .45s cubic-bezier(.2,.7,.2,1) both}
+.a-ring{animation:ring .9s cubic-bezier(.2,.7,.2,1) both}
+.tr{transition:width .45s cubic-bezier(.2,.7,.2,1),height .45s cubic-bezier(.2,.7,.2,1),left .45s cubic-bezier(.2,.7,.2,1),bottom .45s cubic-bezier(.2,.7,.2,1),background-color .3s}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #0A1222; font-family: 'Archivo', sans-serif; color: #E9EEF8">
+  <div style="flex: 1 1 232px; background: #070E1B">
+    <dc-import name="Sidebar" active="auswertung" hint-size="100%,860px"></dc-import>
+  </div>
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px clamp(16px, 3vw, 40px) 56px">
+    <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
+
+      <header class="a-rise" style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+        <div>
+          <p class="s" style="margin: 0; font-size: 14px">{{rangeLabel}}</p>
+          <h1 class="d" style="margin: 4px 0 0; font-size: clamp(36px, 4vw, 52px); line-height: 1">Auswertung</h1>
+        </div>
+        <div role="group" aria-label="Zeitraum" style="display: flex; border: 1px solid #33446A">
+          <sc-for list="{{periods}}" as="p" hint-placeholder-count="4">
+            <button type="button" aria-pressed="{{p.on}}" onClick="{{p.pick}}" style="min-height: 44px; min-width: 76px; padding: 0 14px; border: 0; border-right: 1px solid #22304D; font: 500 14px 'Archivo', sans-serif; cursor: pointer; background: {{p.bg}}; color: {{p.fg}}">{{p.label}}</button>
+          </sc-for>
+        </div>
+      </header>
+
+      <sc-if value="{{noData}}" hint-placeholder-val="{{false}}">
+        <div style="padding: 12px 16px; background: #0F1B38; border: 1px solid #2F4F8F; color: #C9DAFF; font-size: 14px">Für 24 Monate fehlen noch Daten. Angezeigt werden alle Monate seit Beginn der Erfassung im November 2025.</div>
+      </sc-if>
+
+      <section aria-label="Kennzahlen" class="board">
+        <div class="cell" style="flex: 1 1 220px; display: flex; flex-direction: column; gap: 6px">
+          <span class="s" style="font-size: 14px">September</span>
+          <span class="n" style="font-size: 28px; font-weight: 700">1.787,60 €</span>
+          <span class="n" style="font-size: 13px; color: #7AA8FF">−163,40 € ggü. August</span>
+        </div>
+        <div class="cell" style="flex: 1 1 220px; display: flex; flex-direction: column; gap: 6px">
+          <span class="s" style="font-size: 14px">Durchschnitt pro Monat</span>
+          <span class="n" style="font-size: 28px; font-weight: 700">{{avg}}</span>
+          <span class="m" style="font-size: 13px">abgeschlossene Monate</span>
+        </div>
+        <div class="cell" style="flex: 1 1 220px; display: flex; flex-direction: column; gap: 6px">
+          <span class="s" style="font-size: 14px">Teuerster Monat</span>
+          <span class="n" style="font-size: 28px; font-weight: 700">{{maxVal}}</span>
+          <span class="m" style="font-size: 13px">{{maxName}}</span>
+        </div>
+        <div class="cell" style="flex: 1 1 220px; display: flex; flex-direction: column; gap: 6px">
+          <span class="s" style="font-size: 14px">Ins Sparziel übertragen</span>
+          <span class="n" style="font-size: 28px; font-weight: 700; color: #7AA8FF">{{saved}}</span>
+          <span class="m" style="font-size: 13px">ungenutztes Budget im Zeitraum</span>
+        </div>
+      </section>
+
+      <section class="board" aria-labelledby="monT">
+        <div class="cell" style="flex: 1 1 100%; display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px">
+            <div>
+              <h2 id="monT" class="ct">Ausgaben pro Monat</h2>
+              <p class="s n" style="margin: 4px 0 0; font-size: 13.5px; min-height: 18px">{{monInfo}}</p>
+            </div>
+            <div class="s" style="display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px">
+              <span style="display: inline-flex; align-items: center"><span class="sw" style="background: #3D7EFF"></span>im Budget</span>
+              <span style="display: inline-flex; align-items: center"><span class="sw" style="background: #EC835A"></span>über Budget</span>
+              <span style="display: inline-flex; align-items: center"><span class="sw" style="background: repeating-linear-gradient(135deg, #3D7EFF 0 2px, #16223A 2px 4px)"></span>laufender Monat</span>
+              <span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 18px; border-top: 2px dashed #E9EEF8"></span>Budget 2.100 €</span>
+            </div>
+          </div>
+          <div style="overflow-x: auto">
+            <div style="display: flex; gap: 8px; min-width: 560px">
+              <div aria-hidden="true" class="n m" style="width: 40px; height: 240px; position: relative; font-size: 11.5px; flex: none">
+                <span style="position: absolute; right: 0; top: -7px">2.400</span>
+                <span style="position: absolute; right: 0; top: 73px">1.600</span>
+                <span style="position: absolute; right: 0; top: 153px">800</span>
+                <span style="position: absolute; right: 0; top: 233px">0</span>
+              </div>
+              <div style="flex: 1; display: flex; flex-direction: column; gap: 8px">
+                <div role="img" aria-label="Säulendiagramm der monatlichen Ausgaben im gewählten Zeitraum" style="position: relative; height: 240px; border-bottom: 1px solid #33446A; background: linear-gradient(#1E2A45, #1E2A45) 0 0 / 100% 1px no-repeat, linear-gradient(#1E2A45, #1E2A45) 0 80px / 100% 1px no-repeat, linear-gradient(#1E2A45, #1E2A45) 0 160px / 100% 1px no-repeat" onMouseLeave="{{clear}}">
+                  <div style="position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 6px">
+                    <sc-for list="{{bars}}" as="b" hint-placeholder-count="6">
+                      <div onMouseEnter="{{b.enter}}" style="flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; background: {{b.hoverBg}}">
+                        <div class="a-gy tr" style="animation-delay: {{b.dly}}; width: 70%; max-width: 64px; height: {{b.h}}px; background: {{b.fill}}"></div>
+                      </div>
+                    </sc-for>
+                  </div>
+                  <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 30px; border-top: 2px dashed #E9EEF8"></div>
+                </div>
+                <div aria-hidden="true" class="m" style="display: flex; gap: 6px; font-size: 12px">
+                  <sc-for list="{{bars}}" as="b" hint-placeholder-count="6"><span style="flex: 1; text-align: center">{{b.m}}</span></sc-for>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="board">
+        <section class="cell" aria-labelledby="calT" style="flex: 1.2 1 420px; display: flex; flex-direction: column; gap: 14px">
+          <div>
+            <h2 id="calT" class="ct">Ausgaben pro Tag im September</h2>
+            <p class="m" style="margin: 4px 0 0; font-size: 13px">ohne Fixkosten, je dunkler desto weniger</p>
+          </div>
+          <div role="table" aria-label="Kalender der täglichen Ausgaben im September" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px">
+            <sc-for list="{{wd}}" as="w" hint-placeholder-count="7"><span role="columnheader" class="m" style="font-size: 12px; text-align: center; padding-bottom: 4px">{{w}}</span></sc-for>
+            <sc-for list="{{cal}}" as="c" hint-placeholder-count="35">
+              <span role="cell" class="a-fade" title="{{c.title}}" style="animation-delay: {{c.dly}}; aspect-ratio: 1.3; display: flex; flex-direction: column; justify-content: space-between; padding: 5px 6px; background: {{c.bg}}; color: {{c.fg}}; font-size: 11px; min-width: 0">
+                <span>{{c.day}}</span>
+                <span class="n" style="font-weight: 600; font-size: 11.5px; align-self: flex-end">{{c.v}}</span>
+              </span>
+            </sc-for>
+          </div>
+          <div aria-hidden="true" style="display: flex; align-items: center; gap: 8px; font-size: 12px" class="m">
+            0 €
+            <span style="display: flex; gap: 2px"><span style="width: 22px; height: 10px; background: #16294D"></span><span style="width: 22px; height: 10px; background: #1D3A73"></span><span style="width: 22px; height: 10px; background: #2853A8"></span><span style="width: 22px; height: 10px; background: #3D7EFF"></span><span style="width: 22px; height: 10px; background: #7AA8FF"></span></span>
+            80 € und mehr
+          </div>
+        </section>
+
+        <section class="cell" aria-labelledby="wdT" style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 14px">
+          <div>
+            <h2 id="wdT" class="ct">Durchschnitt nach Wochentag</h2>
+            <p class="m" style="margin: 4px 0 0; font-size: 13px">September, ohne Fixkosten</p>
+          </div>
+          <sc-for list="{{wdAvg}}" as="w" hint-placeholder-count="7">
+            <div style="display: grid; grid-template-columns: 34px 1fr 70px; align-items: center; gap: 10px; font-size: 13.5px">
+              <span class="s">{{w.d}}</span>
+              <div style="height: 16px; background: #16223A"><div class="a-gx" style="animation-delay: {{w.dly}}; height: 100%; width: {{w.w}}%; background: {{w.fill}}"></div></div>
+              <span class="n" style="text-align: right">{{w.v}}</span>
+            </div>
+          </sc-for>
+          <p class="s" style="margin: 4px 0 0; font-size: 13.5px; line-height: 1.5">Am Wochenende gibst du fast viermal so viel aus wie unter der Woche, vor allem sonntags für Freizeit.</p>
+        </section>
+      </div>
+
+      <div class="board">
+        <section class="cell" aria-labelledby="chT" style="flex: 1 1 400px; display: flex; flex-direction: column; gap: 14px">
+          <div>
+            <h2 id="chT" class="ct">Veränderung nach Kategorie</h2>
+            <p class="m" style="margin: 4px 0 0; font-size: 13px">September im Vergleich zu August</p>
+          </div>
+          <sc-for list="{{changes}}" as="c" hint-placeholder-count="7">
+            <div style="display: grid; grid-template-columns: 140px 1fr 64px; align-items: center; gap: 12px; font-size: 14px">
+              <span style="display: flex; align-items: center"><span class="sw" style="background: {{c.color}}"></span>{{c.name}}</span>
+              <div style="display: flex; height: 14px">
+                <div style="flex: 1; display: flex; justify-content: flex-end; border-right: 1px solid #33446A"><div class="a-gxr" style="animation-delay: 500ms; width: {{c.neg}}%; height: 100%; background: #7AA8FF"></div></div>
+                <div style="flex: 1; display: flex"><div class="a-gx" style="animation-delay: 500ms; width: {{c.pos}}%; height: 100%; background: #EC835A"></div></div>
+              </div>
+              <span class="n" style="text-align: right; font-weight: 600">{{c.txt}}</span>
+            </div>
+          </sc-for>
+          <div class="m" style="display: flex; gap: 16px; font-size: 12.5px">
+            <span style="display: inline-flex; align-items: center"><span class="sw" style="background: #7AA8FF"></span>weniger ausgegeben</span>
+            <span style="display: inline-flex; align-items: center"><span class="sw" style="background: #EC835A"></span>mehr ausgegeben</span>
+          </div>
+        </section>
+
+        <section class="cell" aria-labelledby="detT" style="flex: 1.3 1 460px; display: flex; flex-direction: column; gap: 12px">
+          <h2 id="detT" class="ct">Monate im Detail</h2>
+          <div style="overflow-x: auto">
+            <table class="tbl" style="min-width: 480px">
+              <thead><tr><th scope="col">Monat</th><th scope="col" style="text-align: right">Einnahmen</th><th scope="col" style="text-align: right">Ausgaben</th><th scope="col" style="text-align: right">Saldo</th><th scope="col" style="text-align: right">Übertrag</th></tr></thead>
+              <tbody>
+                <sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+                  <tr>
+                    <td style="font-weight: 500">{{r.m}}</td>
+                    <td class="n" style="text-align: right; color: #7AA8FF">{{r.inc}}</td>
+                    <td class="n" style="text-align: right">{{r.exp}}</td>
+                    <td class="n" style="text-align: right">{{r.bal}}</td>
+                    <td class="n" style="text-align: right; color: {{r.rc}}">{{r.roll}}</td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { period: 6, hover: null };
+  }
+  renderVals() {
+    const { period, hover } = this.state;
+    const eur = (n) => n.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+    const eur0 = (n) => Math.round(n).toLocaleString('de-DE') + ' €';
+    const months = [
+      ['Nov.', 'November 2025', 1902, 3250], ['Dez.', 'Dezember 2025', 2264, 3250], ['Jan.', 'Januar 2026', 1856, 3480],
+      ['Feb.', 'Februar 2026', 1811, 3250], ['März', 'März 2026', 1948, 3250], ['Apr.', 'April 2026', 2003, 3510],
+      ['Mai', 'Mai 2026', 1934, 3250], ['Juni', 'Juni 2026', 2018, 3420], ['Juli', 'Juli 2026', 2187, 3670],
+      ['Aug.', 'August 2026', 1951, 3250], ['Sep.', 'September 2026', 1787.60, 3670], ['Okt.', 'Oktober 2026', 1768.47, 3670]
+    ];
+    const n = Math.min(period, months.length);
+    const win = months.slice(months.length - n);
+    const done = win.slice(0, -1);
+    const BUDGET = 2100, MAX = 2400, H = 240;
+    const avg = done.reduce((s, m) => s + m[2], 0) / done.length;
+    const max = done.reduce((a, m) => (m[2] > a[2] ? m : a), done[0]);
+    const saved = done.reduce((s, m) => s + Math.max(0, BUDGET - m[2]), 0);
+    const bars = win.map((m, i) => {
+      const current = i === win.length - 1;
+      const on = hover === i;
+      return {
+        dly: (150 + i * 60) + 'ms',
+        m: m[0],
+        h: Math.round(m[2] / MAX * H),
+        fill: current ? 'repeating-linear-gradient(135deg, #3D7EFF 0 3px, #16223A 3px 6px)' : (m[2] > BUDGET ? '#EC835A' : (on ? '#7AA8FF' : '#3D7EFF')),
+        hoverBg: on ? 'rgba(122,168,255,.07)' : 'transparent',
+        enter: () => this.setState({ hover: i })
+      };
+    });
+    let monInfo = 'Bewege die Maus über eine Säule für Details';
+    if (hover !== null && win[hover]) {
+      const m = win[hover];
+      const diff = m[2] - BUDGET;
+      monInfo = m[1] + ': ' + eur(m[2]) + (hover === win.length - 1 ? ', Monat läuft noch' : (diff > 0 ? ', ' + eur(diff) + ' über Budget' : ', ' + eur(-diff) + ' unter Budget'));
+    }
+    const rows = win.slice().reverse().map((m, i) => {
+      const current = i === 0;
+      const roll = Math.max(0, BUDGET - m[2]);
+      return {
+        m: m[1] + (current ? ', laufend' : ''),
+        inc: eur(m[3]), exp: eur(m[2]), bal: '+' + eur(m[3] - m[2]),
+        roll: current ? 'offen' : (roll > 0 ? '+' + eur(roll) : '0,00 €'),
+        rc: current || roll === 0 ? '#8593B3' : '#7AA8FF'
+      };
+    });
+
+    const base = [8, 31, 12, 9, 46, 61, 6, 22, 14, 11, 28, 52, 74, 4, 18, 9, 33, 12, 49, 66, 0, 24, 7, 15, 31, 38, 58, 3, 19, 12];
+    const sum = base.reduce((a, b) => a + b, 0);
+    const sep = base.map((v) => v / sum * 698.62);
+    const ramp = (v) => {
+      if (v >= 80) return ['#7AA8FF', '#0A1222'];
+      if (v >= 50) return ['#3D7EFF', '#FFFFFF'];
+      if (v >= 25) return ['#2853A8', '#FFFFFF'];
+      if (v >= 8) return ['#1D3A73', '#E9EEF8'];
+      return ['#16294D', '#A7B4D0'];
+    };
+    const cal = [{ day: '', v: '', bg: 'transparent', fg: 'transparent', title: '' }];
+    sep.forEach((v, i) => {
+      const [bg, fg] = ramp(v);
+      cal.push({ day: String(i + 1), v: Math.round(v) + '', bg, fg, title: (i + 1) + '. September: ' + eur(v), dly: (300 + i * 20) + 'ms' });
+    });
+    while (cal.length % 7) cal.push({ day: '', v: '', bg: 'transparent', fg: 'transparent', title: '' });
+    const wd = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+    const tot = [0, 0, 0, 0, 0, 0, 0], cnt = [0, 0, 0, 0, 0, 0, 0];
+    sep.forEach((v, i) => { const w = (i + 1) % 7; tot[w] += v; cnt[w] += 1; });
+    const av = tot.map((t, i) => t / cnt[i]);
+    const mx = Math.max(...av);
+    const wdAvg = av.map((v, i) => ({
+      d: wd[i], v: eur0(v), dly: (400 + i * 60) + 'ms',
+      w: (v / mx * 100).toFixed(1),
+      fill: v === mx ? '#7AA8FF' : '#3D7EFF'
+    }));
+
+    const ch = [
+      ['Freizeit', '#C98500', 18], ['Mobilität', '#199E70', 9], ['Wohnen', '#3987E5', 0],
+      ['Abos & Verträge', '#D55181', 0], ['Lebensmittel', '#D95926', -6], ['Gesundheit', '#008300', -22], ['Sonstiges', '#9085E9', -35]
+    ];
+    const changes = ch.map(([name, color, v]) => ({
+      name, color,
+      pos: v > 0 ? Math.min(100, v / 40 * 100) : 0,
+      neg: v < 0 ? Math.min(100, -v / 40 * 100) : 0,
+      txt: v === 0 ? '±0 %' : (v > 0 ? '+' + v + ' %' : '−' + (-v) + ' %')
+    }));
+    const periods = [3, 6, 12, 24].map((p) => ({
+      label: p + ' Monate',
+      on: p === period ? 'true' : 'false',
+      bg: p === period ? '#2F6BFF' : 'transparent',
+      fg: p === period ? '#FFFFFF' : '#A7B4D0',
+      pick: () => this.setState({ period: p, hover: null })
+    }));
+    return {
+      periods, bars, rows, changes, cal, wd, wdAvg, monInfo,
+      clear: () => this.setState({ hover: null }),
+      noData: period > months.length,
+      rangeLabel: win[0][1] + ' bis ' + win[win.length - 1][1],
+      avg: eur(avg), maxVal: eur(max[2]), maxName: max[1], saved: eur(saved)
+    };
+  }
+}
+</script>
+</body>
+</html>
