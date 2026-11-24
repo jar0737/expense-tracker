@@ -10,6 +10,8 @@ import {
   daysInMonth,
   elapsedDays,
   endOfBerlinDay,
+  germanDay,
+  germanMonth,
   isAtMostFiftyYearsAhead,
   isAtMostOneYearAhead,
   isClosedMonth,
@@ -219,5 +221,13 @@ describe("monthsBetween", () => {
     ["2027-02", "2026-11", -3],
   ])("from %s to %s are %i", (from, to, expected) => {
     expect(monthsBetween(from, to)).toBe(expected);
+  });
+});
+
+describe("German dates", () => {
+  it("writes months and days out", () => {
+    expect(germanMonth("2026-03")).toBe("März 2026");
+    expect(germanMonth("2026-12")).toBe("Dezember 2026");
+    expect(germanDay("2026-10-02")).toBe("02.10.2026");
   });
 });

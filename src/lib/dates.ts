@@ -142,3 +142,29 @@ export function weekdayIndex(month: string, day: number): number {
 export function monthsUpTo(last: string, count: number): string[] {
   return Array.from({ length: count }, (_, index) => addMonths(last, index - count + 1));
 }
+
+const MONTH_NAMES = [
+  "Januar",
+  "Februar",
+  "März",
+  "April",
+  "Mai",
+  "Juni",
+  "Juli",
+  "August",
+  "September",
+  "Oktober",
+  "November",
+  "Dezember",
+];
+
+/** "Oktober 2026" for "2026-10". */
+export function germanMonth(month: string): string {
+  const { year, monthNumber } = parseMonth(month);
+  return `${MONTH_NAMES[monthNumber - 1]} ${year}`;
+}
+
+/** "12.10.2026" for "2026-10-12". */
+export function germanDay(day: string): string {
+  return day.split("-").toReversed().join(".");
+}

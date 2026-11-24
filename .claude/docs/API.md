@@ -142,7 +142,7 @@ Die Antwort enthält die Buchung und gleich die Wirkung auf das Budget. Damit ka
 | POST | `/api/recommendations/dismiss` | `{ categoryId }`, 3 Monate lang nicht mehr vorschlagen; Antwort `{ categoryId, until }` |
 | GET | `/api/alerts?open=true&cursor=&limit=` | Warnungen mit fertiger deutscher `message`, neueste zuerst; `open=true` nur offene |
 | POST | `/api/alerts/:id/ack` | „Das war ich“ oder „Gesehen“; Antwort ist die Warnung |
-| POST | `/api/export` | `{ format: "pdf" | "csv", include: { forecastMonths, budgets, transactions, goals } }`, Antwort ist die Datei |
+| POST | `/api/export` | `{ format: "pdf" | "csv", include: { forecastMonths: 3 | 6 | 12 | null, budgets, transactions, goals } }`, Antwort ist die Datei; höchstens 10 pro Stunde und Nutzer |
 
 ## Jobs
 

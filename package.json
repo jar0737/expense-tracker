@@ -28,6 +28,7 @@
     "file-type": "22.3.0",
     "next": "16.4.5",
     "nodemailer": "10.3.1",
+    "pdfkit": "0.20.2",
     "pg": "8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -37,6 +38,7 @@
   "devDependencies": {
     "@types/node": "^26",
     "@types/nodemailer": "8.0.2",
+    "@types/pdfkit": "0.17.7",
     "@types/pg": "8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
@@ -44,6 +46,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.5",
     "eslint-config-prettier": "10.1.8",
+    "pdfjs-dist": "6.4.299",
     "prettier": "3.9.10",
     "prisma": "7.10.1",
     "tsx": "4.23.15",

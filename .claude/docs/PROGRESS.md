@@ -15,7 +15,7 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 | 09 | Monatsabschluss und Sparziele | fertig |
 | 10 | Prognose und Empfehlungen | fertig, ein Kriterium abweichend (siehe unten) |
 | 11 | Warnungen | fertig |
-| 12 | Export | offen |
+| 12 | Export | fertig, Excel noch von Hand prüfen |
 | 13 | Konto und Datenschutz | offen |
 | 14 | Härtung und Abnahme (Haltepunkt) | offen |
 | 15 | Frontend-Grundgerüst | offen |
@@ -162,3 +162,13 @@ Antwortzeit: Median 33 ms, Kaltstart 185 ms (siehe `DECISIONS.md`).
 - [x] Mit `anomalyEnabled = false` entstehen keine Anomalie-Alerts
 - [x] Es werden keine Mails verschickt
 - [x] Nutzer B kann Warnungen von A nicht sehen und nicht bestätigen
+
+## Schritt 12
+
+**Abnahme** (Seed-Daten, 12.10.2026)
+
+- [ ] CSV öffnet sich in Excel ohne Importdialog: **nicht in Excel geprüft**. BOM, Semikolon, Dezimalkomma, CRLF und Umlaute sind per Test abgesichert
+- [x] PDF mit 12 Monaten (Oktober 2025 bis September 2026, Oktober 2025 „keine Daten“) und Prognose; Seiten 1 bis 4 angesehen
+- [x] „=SUMME(A1)“ erscheint in der CSV als Text
+- [x] Ohne Login: 401
+- [x] Nach 10 Exporten pro Stunde antwortet der Endpunkt mit 429, nur für diesen Nutzer
