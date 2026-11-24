@@ -45,6 +45,7 @@ export function apiRequest(
   return new Request(`${BASE_URL}${path}`, {
     method: options.method ?? "GET",
     headers: {
+      origin: BASE_URL,
       ...(options.cookie ? { cookie: options.cookie } : {}),
       ...(options.body === undefined ? {} : { "content-type": "application/json" }),
     },

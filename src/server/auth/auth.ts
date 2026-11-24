@@ -57,6 +57,8 @@ export const auth = betterAuth({
   baseURL: env.BETTER_AUTH_URL,
   secret: env.BETTER_AUTH_SECRET,
   database: prismaAdapter(prisma, { provider: "postgresql" }),
+  // Better Auth turns these checks off in test runs unless they are set explicitly.
+  advanced: { disableOriginCheck: false, disableCSRFCheck: false },
   session: {
     expiresIn: 30 * DAY_SECONDS,
     updateAge: DAY_SECONDS,
