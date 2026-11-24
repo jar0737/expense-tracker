@@ -3,6 +3,7 @@ import { addMonths, daysInMonth, elapsedDays, monthOf, monthsUpTo, TIME_ZONE } f
 import { prisma } from "@/server/db";
 import { categoryChange, weekdayAverages } from "@/server/domain/analytics";
 import { budgetForMonth } from "@/server/domain/budget";
+import { computeRollover } from "@/server/domain/rollover";
 
 type MonthSums = Map<string, { incomeCents: number; expenseCents: number }>;
 
@@ -93,10 +94,11 @@ export async function getMonthSeries(userId: string, count: number, now = new Da
       expenseCents,
       budgetCents,
       balanceCents: incomeCents - expenseCents,
-      // The running month has no rollover yet.
+      // The running month has no rollover yet, and a month without bookings hands nothing over.
       rolloverCents: isCurrent
         ? null
-        : (closedRollover.get(month) ?? Math.max(0, budgetCents - expenseCents)),
+        : (closedRollover.get(month) ??
+          (sums.has(month) ? computeRollover(budgetCents, expenseCents) : 0)),
     };
   });
 
