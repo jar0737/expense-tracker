@@ -1,6 +1,37 @@
+import { z } from "zod";
 import { toResponse } from "@/lib/errors";
+import { parseBody } from "@/lib/validation";
+import { auth } from "@/server/auth/auth";
 import { requireUser } from "@/server/auth/require-user";
-import { getProfile } from "@/server/services/profile";
+import { authed } from "@/server/auth/route";
+import { deleteAccount } from "@/server/services/account";
+import { getProfile, updateProfile } from "@/server/services/profile";
+import { enforceRateLimit, rateLimitKey } from "@/server/services/rate-limit";
+
+const DELETE_LIMIT = { limit: 5, windowMs: 15 * 60 * 1000 };
+
+/** Text that counts as missing when it is empty. */
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .nullable()
+    .transform((value) => value || null)
+    .optional();
+
+const profileSchema = z
+  .strictObject({
+    firstName: optionalText(60),
+    lastName: optionalText(60),
+    accountNotes: optionalText(2000),
+  })
+  .refine((input) => Object.keys(input).length > 0);
+
+const deleteSchema = z.object({
+  confirm: z.literal("LÖSCHEN"),
+  password: z.string().min(1).max(128),
+});
 
 export async function GET(request: Request) {
   try {
@@ -10,3 +41,20 @@ export async function GET(request: Request) {
     return toResponse(error);
   }
 }
+
+export const PATCH = authed(async ({ request, user }) => {
+  const input = await parseBody(request, profileSchema);
+  return Response.json(await updateProfile(user.id, input));
+});
+
+export const DELETE = authed(async ({ request, user }) => {
+  const { password } = await parseBody(request, deleteSchema);
+  await enforceRateLimit(rateLimitKey("delete-account", user.id), DELETE_LIMIT);
+  await deleteAccount(user.id, password);
+
+  // The session went with the account; this only clears the cookies in the browser.
+  const signedOut = await auth.api.signOut({ headers: request.headers, asResponse: true });
+  const headers = new Headers();
+  for (const cookie of signedOut.headers.getSetCookie()) headers.append("set-cookie", cookie);
+  return new Response(null, { status: 204, headers });
+});

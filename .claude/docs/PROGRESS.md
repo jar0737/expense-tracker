@@ -16,7 +16,7 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 | 10 | Prognose und Empfehlungen | fertig, ein Kriterium abweichend (siehe unten) |
 | 11 | Warnungen | fertig |
 | 12 | Export | fertig, Excel noch von Hand prüfen |
-| 13 | Konto und Datenschutz | offen |
+| 13 | Konto und Datenschutz | fertig |
 | 14 | Härtung und Abnahme (Haltepunkt) | offen |
 | 15 | Frontend-Grundgerüst | offen |
 | 16 | Übersicht (Haltepunkt) | offen |
@@ -172,3 +172,13 @@ Antwortzeit: Median 33 ms, Kaltstart 185 ms (siehe `DECISIONS.md`).
 - [x] „=SUMME(A1)“ erscheint in der CSV als Text
 - [x] Ohne Login: 401
 - [x] Nach 10 Exporten pro Stunde antwortet der Endpunkt mit 429, nur für diesen Nutzer
+
+## Schritt 13
+
+**Abnahme** (Endpunkt-Tests gegen Datenbank und Speicher)
+
+- [x] Nach dem Löschen des Demo-Nutzers kommt seine ID in keiner Spalte irgendeiner Tabelle mehr vor, im Bucket liegt nichts mehr unter seinem Präfix
+- [x] Löschen ohne Bestätigungswort oder Passwort: 400, mit falschem Passwort: 401
+- [x] JSON-Export enthält alle 22 Oktober-Buchungen und keine Felder `password`, `token`, `secret`
+- [x] Theme und `showHelp` werden gespeichert und von `/api/me` zurückgegeben
+- [x] Passwortänderung beendet alle anderen Sessions

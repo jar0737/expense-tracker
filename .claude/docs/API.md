@@ -23,10 +23,10 @@ Die Antworten sind auf das Mockup zugeschnitten: jede Ansicht soll mit einem ein
 |---|---|---|
 | * | `/api/auth/*` | Registrieren, Anmelden, Abmelden, E-Mail bestätigen, Passwort zurücksetzen (Better Auth) |
 | GET | `/api/me` | Profil und Einstellungen |
-| PATCH | `/api/me` | `firstName`, `lastName`, `accountNotes` |
+| PATCH | `/api/me` | `firstName`, `lastName`, `accountNotes`; leerer Text löscht den Wert |
 | PATCH | `/api/me/settings` | `theme`, `showHelp`, `warnThresholdPct`, Anomalie-Einstellungen, `monthlyTotalCents` |
-| POST | `/api/me/export` | DSGVO-Datenexport als JSON-Datei |
-| DELETE | `/api/me` | Konto löschen; Body `{ "confirm": "LÖSCHEN" }` |
+| POST | `/api/me/export` | DSGVO-Datenexport als JSON-Datei, Belege als Links (24 Stunden); höchstens 5 pro Stunde |
+| DELETE | `/api/me` | Konto löschen; Body `{ "confirm": "LÖSCHEN", "password": "…" }` |
 
 ## Kategorien und Budgets
 
@@ -150,4 +150,5 @@ Die Antwort enthält die Buchung und gleich die Wirkung auf das Budget. Damit ka
 |---|---|---|
 | POST | `/api/cron/recurring` | Fällige wiederkehrende Buchungen erzeugen; Header `Authorization: Bearer $CRON_SECRET` |
 | POST | `/api/cron/month-close` | Abgeschlossene Monate für alle Nutzer abschließen; idempotent |
+| POST | `/api/cron/cleanup` | Dateien gelöschter Konten, altes Protokoll, abgelaufene Sessions und Links entfernen |
 | GET | `/api/health` | Prüft Datenbank und Speicher |

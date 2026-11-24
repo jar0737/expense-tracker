@@ -36,6 +36,11 @@ enum Theme {
   SYSTEM
 }
 
+enum AuditAction {
+  ACCOUNT_DELETED
+  DATA_EXPORTED
+}
+
 enum TransferSource {
   ROLLOVER
   MANUAL
@@ -310,4 +315,21 @@ model RecommendationDismissal {
   until      String
 
   @@unique([userId, categoryId])
+}
+
+// Files of deleted accounts that still have to be removed from the bucket.
+model PendingStorageDeletion {
+  id        String   @id @default(cuid())
+  prefix    String   @unique
+  createdAt DateTime @default(now())
+}
+
+// What happened, without personal data: the user is only a keyed hash. Kept for 90 days.
+model AuditLog {
+  id       String      @id @default(cuid())
+  at       DateTime    @default(now())
+  action   AuditAction
+  userHash String
+
+  @@index([at])
 }

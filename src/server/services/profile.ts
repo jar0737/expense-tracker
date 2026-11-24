@@ -28,3 +28,18 @@ export async function updateSettings(
   await prisma.userSettings.update({ where: { userId }, data: input });
   return getProfile(userId);
 }
+
+export type ProfileUpdate = {
+  firstName?: string | null;
+  lastName?: string | null;
+  accountNotes?: string | null;
+};
+
+export async function updateProfile(userId: string, input: ProfileUpdate) {
+  await prisma.user.update({
+    where: { id: userId },
+    // Mails greet with the account name, so it follows the first name.
+    data: { ...input, name: input.firstName ?? undefined },
+  });
+  return getProfile(userId);
+}
