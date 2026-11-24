@@ -5,7 +5,8 @@ import { prisma } from "@/server/db";
 import { utilizationPct } from "@/server/domain/budget";
 import { scaleShares, sharesWithNewGoal } from "@/server/domain/shares";
 import { goalProjections } from "./forecast";
-import { activeGoalsWithBalance, lockGoals, type GoalWithBalance } from "./goal-balances";
+import { activeGoalsWithBalance, type GoalWithBalance } from "./goal-balances";
+import { lockUser } from "./user-lock";
 
 type Db = Prisma.TransactionClient;
 
@@ -73,7 +74,7 @@ export async function createGoal(userId: string, input: GoalInput, now = new Dat
   assertFutureTarget(input.targetDate, now);
 
   const id = await prisma.$transaction(async (tx) => {
-    await lockGoals(tx, userId);
+    await lockUser(tx, userId);
     const goals = await activeGoalsWithBalance(userId, tx);
     if (goals.length >= MAX_ACTIVE_GOALS) {
       throw new AppError(
@@ -130,7 +131,7 @@ export async function updateGoal(
 /** Keeps the goal and its transfers for the history and passes its share on to the others. */
 export async function archiveGoal(userId: string, goalId: string, now = new Date()) {
   await prisma.$transaction(async (tx) => {
-    await lockGoals(tx, userId);
+    await lockUser(tx, userId);
     const goals = await activeGoalsWithBalance(userId, tx);
     if (!goals.some((goal) => goal.id === goalId)) throw notFound();
 
@@ -153,7 +154,7 @@ export async function archiveGoal(userId: string, goalId: string, now = new Date
 /** Sets the shares of all active goals at once. They have to add up to 100. */
 export async function setShares(userId: string, shares: { goalId: string; sharePct: number }[]) {
   await prisma.$transaction(async (tx) => {
-    await lockGoals(tx, userId);
+    await lockUser(tx, userId);
     const active = new Set((await activeGoalsWithBalance(userId, tx)).map((goal) => goal.id));
     const given = new Set(shares.map((share) => share.goalId));
 

@@ -10,7 +10,7 @@ import { env } from "@/lib/env";
 import { prisma } from "@/server/db";
 import { closeMonth } from "@/server/jobs/month-close";
 import { setMailTransport } from "@/server/mail/send";
-import { lockGoals } from "@/server/services/goal-balances";
+import { lockUser } from "@/server/services/user-lock";
 import { getTransfers } from "@/server/services/goals";
 import { captureMails, createVerifiedSession } from "../../helpers/auth";
 import { resetDb } from "../../helpers/db";
@@ -126,7 +126,7 @@ describe("savings goal endpoints", () => {
 
     it("waits for a running change of the shares, so the sum stays at 100", async () => {
       const second = await prisma.$transaction(async (tx) => {
-        await lockGoals(tx, userA);
+        await lockUser(tx, userA);
         const pending = create(newGoal("Zweites"));
         // Long enough for the request to reach the lock and to finish without one.
         await new Promise((resolve) => setTimeout(resolve, 400));

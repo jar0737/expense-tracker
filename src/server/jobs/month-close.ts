@@ -4,7 +4,8 @@ import { prisma } from "@/server/db";
 import { computeRollover, distribute } from "@/server/domain/rollover";
 import { materializeDueForUser } from "@/server/jobs/recurring";
 import { budgetTotals, monthlySums } from "@/server/services/analytics";
-import { activeGoalsWithBalance, lockGoals } from "@/server/services/goal-balances";
+import { activeGoalsWithBalance } from "@/server/services/goal-balances";
+import { lockUser } from "@/server/services/user-lock";
 
 function isUniqueViolation(error: unknown): boolean {
   return typeof error === "object" && error !== null && "code" in error && error.code === "P2002";
@@ -12,7 +13,7 @@ function isUniqueViolation(error: unknown): boolean {
 
 async function writeClose(tx: Prisma.TransactionClient, userId: string, month: string) {
   // Balances and shares must not move between reading them and handing out the rollover.
-  await lockGoals(tx, userId);
+  await lockUser(tx, userId);
   const sums = await monthlySums(userId, [month], tx);
   const budgets = await budgetTotals(userId, [month], tx);
   const goals = await activeGoalsWithBalance(userId, tx);

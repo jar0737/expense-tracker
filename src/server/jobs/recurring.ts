@@ -29,7 +29,7 @@ export async function materializeRule(rule: RecurringRule, now: Date): Promise<n
     });
     for (const row of rows) {
       created += 1;
-      await afterTransactionWrite(rule.userId, row);
+      await afterTransactionWrite(rule.userId, [row], now);
     }
   }
 

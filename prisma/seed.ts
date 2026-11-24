@@ -571,7 +571,14 @@ export async function seedDemoData(): Promise<string> {
         kind: "ANOMALY",
         month: CURRENT_MONTH,
         transactionIds: ANOMALY_BOOKINGS.map((name) => octoberIds.get(name)!.id),
-        payload: { count: 4, totalCents: 28960, from: "2026-10-09", to: "2026-10-11" },
+        payload: {
+          count: 4,
+          totalCents: 28960,
+          from: "2026-10-09",
+          to: "2026-10-11",
+          minCents: 5000,
+          spanHours: 72,
+        },
         createdAt: lastAnomaly.bookedAt,
       },
       {
@@ -579,7 +586,7 @@ export async function seedDemoData(): Promise<string> {
         kind: "BUDGET_EXCEEDED",
         month: CURRENT_MONTH,
         categoryId: categoryId("Freizeit"),
-        payload: { spentCents: 23150, budgetCents: 20000, pct: 116 },
+        payload: { spentCents: 23150, budgetCents: 20000, pct: 116, thresholdPct: 80 },
         createdAt: octoberIds.get("Kino und Abendessen")!.bookedAt,
       },
       {
@@ -587,7 +594,7 @@ export async function seedDemoData(): Promise<string> {
         kind: "BUDGET_THRESHOLD",
         month: CURRENT_MONTH,
         categoryId: categoryId("Abos & Verträge"),
-        payload: { spentCents: 9497, budgetCents: 11000, pct: 86 },
+        payload: { spentCents: 9497, budgetCents: 11000, pct: 86, thresholdPct: 80 },
         createdAt: atBerlinTime("2026-10-05"),
       },
     ],
