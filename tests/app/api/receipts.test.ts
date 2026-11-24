@@ -31,7 +31,7 @@ function uploadRequest(
   if (transactionId) form.set("transactionId", transactionId);
   return new Request(`${BASE_URL}/api/receipts`, {
     method: "POST",
-    headers: cookie ? { cookie } : {},
+    headers: { origin: BASE_URL, ...(cookie ? { cookie } : {}) },
     body: form,
   });
 }
@@ -144,6 +144,7 @@ describe("receipt endpoints", () => {
       const request = new Request(`${BASE_URL}/api/receipts`, {
         method: "POST",
         headers: {
+          origin: BASE_URL,
           cookie: cookieA,
           "content-length": String(50 * 1024 * 1024),
           "content-type": "multipart/form-data; boundary=x",
@@ -164,7 +165,7 @@ describe("receipt endpoints", () => {
     it("answers 400 without a file", async () => {
       const request = new Request(`${BASE_URL}/api/receipts`, {
         method: "POST",
-        headers: { cookie: cookieA },
+        headers: { origin: BASE_URL, cookie: cookieA },
         body: new FormData(),
       });
       expect((await uploadRoute(request, NO_PARAMS)).status).toBe(400);

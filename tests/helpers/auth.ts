@@ -37,14 +37,14 @@ export function linkIn(mail: MailMessage): string {
 export function authPostRequest(
   path: string,
   body: unknown,
-  options: { cookie?: string; ip?: string } = {},
+  options: { cookie?: string; ip?: string; origin?: string } = {},
 ): Promise<Response> {
   return authPost(
     new Request(`${BASE_URL}/api/auth${path}`, {
       method: "POST",
       headers: {
         "content-type": "application/json",
-        origin: BASE_URL,
+        origin: options.origin ?? BASE_URL,
         "x-forwarded-for": options.ip ?? "203.0.113.10",
         ...(options.cookie ? { cookie: options.cookie } : {}),
       },

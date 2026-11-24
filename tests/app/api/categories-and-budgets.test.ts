@@ -300,7 +300,7 @@ describe("category and budget endpoints", () => {
     it("answers 400 for a body that is no JSON", async () => {
       const request = new Request("http://localhost:3000/api/categories", {
         method: "POST",
-        headers: { cookie: cookieA },
+        headers: { origin: "http://localhost:3000", cookie: cookieA },
         body: "{kaputt",
       });
       expect((await createRoute(request, NO_PARAMS)).status).toBe(400);
