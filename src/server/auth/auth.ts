@@ -19,7 +19,13 @@ const RATE_LIMITED_PATHS = new Set([
   "/sign-up/email",
   "/request-password-reset",
   "/send-verification-email",
+  // Sends a mail to any address, or checks the current password.
+  "/change-email",
+  "/change-password",
 ]);
+
+/** A success proves the attempt was legitimate, so only failures add up. */
+const CLEARED_ON_SUCCESS = new Set(["/sign-in/email", "/change-password"]);
 
 const PASSWORD_FIELD_BY_PATH: Record<string, "password" | "newPassword"> = {
   "/sign-up/email": "password",
@@ -65,6 +71,10 @@ export const auth = betterAuth({
       sendMailInBackground(passwordResetMail(user.email, user.name, url));
     },
   },
+  user: {
+    // The verification mail goes to the new address; until then the old one stays.
+    changeEmail: { enabled: true },
+  },
   emailVerification: {
     expiresIn: DAY_SECONDS,
     sendVerificationEmail: async ({ user, url }) => {
@@ -97,10 +107,14 @@ export const auth = betterAuth({
           message: WEAK_PASSWORD_MESSAGE,
         });
       }
+
+      // Whoever else is signed in must not stay signed in, whatever the client asks for.
+      if (ctx.path === "/change-password") {
+        return { context: { ...ctx, body: { ...ctx.body, revokeOtherSessions: true } } };
+      }
     }),
     after: createAuthMiddleware(async (ctx) => {
-      // A successful login frees the counter, so only failed attempts add up.
-      if (ctx.request && ctx.path === "/sign-in/email" && ctx.context.newSession) {
+      if (ctx.request && CLEARED_ON_SUCCESS.has(ctx.path) && ctx.context.newSession) {
         await clearRateLimit(attemptKey(ctx.path, ctx.headers, ctx.body?.email));
       }
     }),

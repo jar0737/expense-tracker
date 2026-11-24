@@ -8,6 +8,7 @@ const GERMAN_MESSAGES: Record<string, string> = {
   INVALID_TOKEN: "Der Link ist ungültig oder abgelaufen. Bitte fordere einen neuen an.",
   TOKEN_EXPIRED: "Der Link ist ungültig oder abgelaufen. Bitte fordere einen neuen an.",
   INVALID_EMAIL: "Bitte gib eine gültige E-Mail-Adresse ein.",
+  INVALID_PASSWORD: "Das aktuelle Passwort stimmt nicht.",
   PASSWORD_TOO_SHORT: WEAK_PASSWORD_MESSAGE,
   PASSWORD_TOO_LONG: "Das Passwort ist zu lang.",
   WEAK_PASSWORD: WEAK_PASSWORD_MESSAGE,
