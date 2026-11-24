@@ -28,3 +28,10 @@ test-results/
 *.iml
 *.log
 .DS_Store
+
+# keys and database dumps
+*.pem
+*.key
+*.p12
+*.pfx
+*.dump
