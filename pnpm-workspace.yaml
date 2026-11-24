@@ -4,3 +4,6 @@ allowBuilds:
   prisma: true
   "@prisma/engines": true
   esbuild: true
+overrides:
+  # @prisma/config 7.10.1 pins 3.20.0, which has a ReDoS (GHSA-7589-6fvf-x4pw). Remove with Prisma 8.
+  "@prisma/config>effect": 3.22.4
