@@ -103,6 +103,11 @@ export function isAtMostOneYearAhead(date: Date, now: Date): boolean {
   return date.getTime() <= addYears(now, 1).getTime();
 }
 
+/** Whether a "YYYY-MM-DD" day lies at most 50 years ahead. */
+export function isAtMostFiftyYearsAhead(day: string, now: Date): boolean {
+  return day <= berlinDay(addYears(now, 50));
+}
+
 /** How many days of a month have started by now: all of a past month, none of a future one. */
 export function elapsedDays(month: string, now: Date): number {
   const current = monthOf(now);

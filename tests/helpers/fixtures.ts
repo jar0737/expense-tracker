@@ -55,3 +55,35 @@ export function apiRequest(
 export function routeParams<P>(params: P): { params: Promise<P> } {
   return { params: Promise.resolve(params) };
 }
+
+export async function addBudget(categoryId: string, amountCents: number, effectiveFrom: string) {
+  return prisma.categoryBudget.create({ data: { categoryId, amountCents, effectiveFrom } });
+}
+
+/** A savings goal. Its start amount becomes a START transfer, as in the app. */
+export async function addGoal(
+  userId: string,
+  name: string,
+  options: {
+    sharePct?: number;
+    targetCents?: number;
+    startCents?: number;
+    targetDate?: string;
+  } = {},
+): Promise<string> {
+  const { id } = await prisma.savingsGoal.create({
+    data: {
+      userId,
+      name,
+      targetCents: options.targetCents ?? 500000,
+      targetDate: atBerlinTime(options.targetDate ?? "2027-06-30"),
+      sharePct: options.sharePct ?? 100,
+    },
+  });
+  if (options.startCents) {
+    await prisma.savingsTransfer.create({
+      data: { goalId: id, month: "2026-01", amountCents: options.startCents, source: "START" },
+    });
+  }
+  return id;
+}

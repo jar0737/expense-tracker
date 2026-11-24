@@ -10,6 +10,7 @@ import {
   daysInMonth,
   elapsedDays,
   endOfBerlinDay,
+  isAtMostFiftyYearsAhead,
   isAtMostOneYearAhead,
   isClosedMonth,
   monthOf,
@@ -196,5 +197,16 @@ describe("month lists and weekdays", () => {
 
   it("builds a day string", () => {
     expect(dayInMonth("2026-10", 3)).toBe("2026-10-03");
+  });
+});
+
+describe("isAtMostFiftyYearsAhead", () => {
+  const now = atBerlinTime("2026-10-12");
+  it.each([
+    ["2026-10-13", true],
+    ["2076-10-12", true],
+    ["2076-10-13", false],
+  ])("%s: %s", (day, expected) => {
+    expect(isAtMostFiftyYearsAhead(day, now)).toBe(expected);
   });
 });

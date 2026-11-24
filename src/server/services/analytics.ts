@@ -1,3 +1,4 @@
+import type { Prisma } from "@/generated/prisma/client";
 import { addMonths, daysInMonth, elapsedDays, monthOf, monthsUpTo, TIME_ZONE } from "@/lib/dates";
 import { prisma } from "@/server/db";
 import { categoryChange, weekdayAverages } from "@/server/domain/analytics";
@@ -5,8 +6,12 @@ import { budgetForMonth } from "@/server/domain/budget";
 
 type MonthSums = Map<string, { incomeCents: number; expenseCents: number }>;
 
-export async function monthlySums(userId: string, months: string[]): Promise<MonthSums> {
-  const rows = await prisma.transaction.groupBy({
+export async function monthlySums(
+  userId: string,
+  months: string[],
+  db: Prisma.TransactionClient = prisma,
+): Promise<MonthSums> {
+  const rows = await db.transaction.groupBy({
     by: ["month", "type"],
     where: { userId, month: { in: months } },
     _sum: { amountCents: true },
@@ -23,8 +28,12 @@ export async function monthlySums(userId: string, months: string[]): Promise<Mon
 }
 
 /** The total budget per month, summed over all categories. */
-export async function budgetTotals(userId: string, months: string[]): Promise<Map<string, number>> {
-  const budgets = await prisma.categoryBudget.findMany({ where: { category: { userId } } });
+export async function budgetTotals(
+  userId: string,
+  months: string[],
+  db: Prisma.TransactionClient = prisma,
+): Promise<Map<string, number>> {
+  const budgets = await db.categoryBudget.findMany({ where: { category: { userId } } });
   return new Map(
     months.map((month) => [
       month,
