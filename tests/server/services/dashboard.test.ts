@@ -11,7 +11,7 @@ import { getDashboard } from "@/server/services/dashboard";
 import { createRecurringRule } from "@/server/services/recurring";
 import { seedDemoData } from "../../../prisma/seed";
 import { resetDb } from "../../helpers/db";
-import { addExpense, categoryIdOf, createUser } from "../../helpers/fixtures";
+import { addBudget, addExpense, categoryIdOf, createUser } from "../../helpers/fixtures";
 
 const OCTOBER_NOW = atBerlinTime("2026-10-12");
 
@@ -293,5 +293,23 @@ describe("dashboard and analytics", () => {
       expect(days[10]).toBe(900);
       expect(days[9]).toBe(0);
     });
+  });
+
+  it("expects no rollover from a month without bookings, like the month close", async () => {
+    await resetDb();
+    const userId = await createUser();
+    const categoryId = await categoryIdOf(userId, "Freizeit");
+    await addBudget(categoryId, 10000, "2026-01");
+    await addExpense(userId, categoryId, 4000, "2026-07-02");
+    await addExpense(userId, categoryId, 4000, "2026-09-02");
+
+    const { months } = await getMonthSeries(userId, 4, OCTOBER_NOW);
+
+    expect(months.map((entry) => [entry.month, entry.rolloverCents])).toEqual([
+      ["2026-07", 6000],
+      ["2026-08", 0],
+      ["2026-09", 6000],
+      ["2026-10", null],
+    ]);
   });
 });
