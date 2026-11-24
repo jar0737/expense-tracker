@@ -357,6 +357,17 @@ export async function listTransactions(userId: string, filter: TransactionFilter
   };
 }
 
+/** All bookings of the given months, oldest first. */
+export async function listTransactionsOf(userId: string, months: string[]) {
+  const rows = await prisma.transaction.findMany({
+    where: { userId, month: { in: months } },
+    orderBy: [{ bookedAt: "asc" }, { id: "asc" }],
+    include: withRelations,
+  });
+  const flagged = await flaggedTransactionIds(userId);
+  return rows.map((row) => toDto(row, flagged));
+}
+
 export async function getTransactionSummary(userId: string, month: string, now = new Date()) {
   const rows = await prisma.transaction.findMany({
     where: { userId, month },
