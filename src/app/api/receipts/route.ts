@@ -1,6 +1,7 @@
 import { AppError } from "@/lib/errors";
 import { authed } from "@/server/auth/route";
 import { MAX_RECEIPT_BYTES } from "@/server/domain/receipts";
+import { limitAction } from "@/server/rate-limits";
 import { tooLargeError, uploadReceipt } from "@/server/services/receipts";
 
 // Room for the multipart boundaries and field headers around the file.
@@ -36,6 +37,7 @@ async function readForm(request: Request): Promise<FormData> {
 }
 
 export const POST = authed(async ({ request, user }) => {
+  await limitAction(request, "upload", user.id);
   const form = await readForm(request);
 
   const file = form.get("file");

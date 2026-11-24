@@ -12,8 +12,15 @@ export class AppError extends Error {
   }
 }
 
+function retryAfter(details: unknown): HeadersInit | undefined {
+  if (typeof details !== "object" || details === null) return undefined;
+  if (!("retryAfterSeconds" in details)) return undefined;
+  return { "retry-after": String(details.retryAfterSeconds) };
+}
+
 function errorResponse(status: number, code: string, message: string, details?: unknown) {
-  return Response.json({ error: { code, message, details } }, { status });
+  const headers = retryAfter(details);
+  return Response.json({ error: { code, message, details } }, { status, headers });
 }
 
 /** Turns any thrown value into the API error format. Unknown errors reveal nothing to the client. */
