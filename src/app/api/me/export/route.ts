@@ -1,12 +1,10 @@
 import { berlinDay } from "@/lib/dates";
 import { authed } from "@/server/auth/route";
+import { limitAction } from "@/server/rate-limits";
 import { exportUserData } from "@/server/services/account";
-import { enforceRateLimit, rateLimitKey } from "@/server/services/rate-limit";
 
-const DATA_EXPORT_LIMIT = { limit: 5, windowMs: 60 * 60 * 1000 };
-
-export const POST = authed(async ({ user }) => {
-  await enforceRateLimit(rateLimitKey("data-export", user.id), DATA_EXPORT_LIMIT);
+export const POST = authed(async ({ request, user }) => {
+  await limitAction(request, "data-export", user.id);
 
   const data = await exportUserData(user.id);
   return new Response(JSON.stringify(data, null, 2), {

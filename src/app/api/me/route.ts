@@ -4,11 +4,9 @@ import { parseBody } from "@/lib/validation";
 import { auth } from "@/server/auth/auth";
 import { requireUser } from "@/server/auth/require-user";
 import { authed } from "@/server/auth/route";
+import { limitAction } from "@/server/rate-limits";
 import { deleteAccount } from "@/server/services/account";
 import { getProfile, updateProfile } from "@/server/services/profile";
-import { enforceRateLimit, rateLimitKey } from "@/server/services/rate-limit";
-
-const DELETE_LIMIT = { limit: 5, windowMs: 15 * 60 * 1000 };
 
 /** Text that counts as missing when it is empty. */
 const optionalText = (max: number) =>
@@ -49,7 +47,7 @@ export const PATCH = authed(async ({ request, user }) => {
 
 export const DELETE = authed(async ({ request, user }) => {
   const { password } = await parseBody(request, deleteSchema);
-  await enforceRateLimit(rateLimitKey("delete-account", user.id), DELETE_LIMIT);
+  await limitAction(request, "delete-account", user.id);
   await deleteAccount(user.id, password);
 
   // The session went with the account; this only clears the cookies in the browser.

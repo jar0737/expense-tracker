@@ -323,8 +323,9 @@ describe("account and login", () => {
     it("stores no e-mail addresses in the counter table", async () => {
       await signIn(EMAIL, "Falsches-Passwort-1");
       const rows = await prisma.rateLimit.findMany();
-      expect(rows).toHaveLength(1);
-      expect(rows[0]!.key).not.toContain("anna");
+      // One counter for the account and one for the address, both as hashes.
+      expect(rows).toHaveLength(2);
+      for (const { key } of rows) expect(key).toMatch(/^[0-9a-f]{64}$/);
     });
   });
 

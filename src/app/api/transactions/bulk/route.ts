@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { parseBody } from "@/lib/validation";
 import { authed } from "@/server/auth/route";
+import { limitAction } from "@/server/rate-limits";
 import { bulkError, createTransactionsBulk } from "@/server/services/transactions";
 import { MAX_BULK_ITEMS, transactionInputSchema } from "../schemas";
 
@@ -22,5 +23,6 @@ export const POST = authed(async ({ request, user }) => {
   if (problems.length > 0) throw bulkError(problems);
 
   const valid = results.flatMap((result) => (result.success ? [result.data] : []));
+  await limitAction(request, "bulk", user.id);
   return Response.json(await createTransactionsBulk(user.id, valid), { status: 201 });
 });
