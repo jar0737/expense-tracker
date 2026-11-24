@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Klickbares Mockup des Expenses Trackers: Einnahmen, Ausgaben, Budgets, Prognose und Sparziele.">
+<title>Expenses Tracker</title>
+<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/parts.css">
+</head>
+<body>
+<noscript><p style="padding:24px">Dieses Mockup braucht JavaScript. Bitte schalte es im Browser ein.</p></noscript>
+<div class="shell">
+  <div class="side">
+    <a class="mark js-mark" href="#uebersicht" aria-label="Expenses Tracker, zur Übersicht"></a>
+    <a class="btn p js-cap" href="#erfassen"></a>
+    <nav class="nav" aria-label="Hauptnavigation"></nav>
+    <div class="side-foot"><span class="ava" aria-hidden="true">J</span><div><div style="font-weight:600;line-height:1.2">Jaro</div><a href="#anmelden">Abmelden</a></div><button type="button" class="ib js-tb"></button></div>
+  </div>
+  <main tabindex="-1"></main>
+  <nav class="bottom" aria-label="Hauptnavigation"></nav>
+</div>
+<div class="js-auth" tabindex="-1" style="outline:none" hidden></div>
+<dialog class="drawer js-quick" aria-label="Buchung erfassen"><div><div class="grip"></div><div class="hl"><h2 tabindex="-1" autofocus>Neue Buchung</h2><button type="button" class="ib" data-close aria-label="Schließen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="js-qb"></div></div></dialog>
+<dialog class="drawer js-moredlg" aria-label="Weitere Bereiche"><div><div class="grip"></div><div class="hl"><h2 tabindex="-1" autofocus>Mehr</h2><button type="button" class="ib" data-close aria-label="Schließen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="more js-ml"></div></div></dialog>
+<div class="toasts" aria-live="polite"></div>
+<div class="tip" role="tooltip"></div>
+<script>
+/* the mark is the product in small: a tank, its line, and the part above it */
+window.MARK = '<svg viewBox="0 0 34 34" aria-hidden="true"><path d="M4 3h26v22a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z" style="fill:color-mix(in oklab, currentColor 22%, transparent)"/><path d="M4 14c4.5-3 8.500-3 13 0s8.500 3 13 0v11a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z" style="fill:currentColor"/><path d="M4 9.500h26" style="stroke:var(--alert);stroke-width:2.500;fill:none"/></svg>';
+</script>
+<script src="js/icons.js"></script>
+<script src="js/core.js"></script>
+<script src="js/tank.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/pages-a.js"></script>
+<script src="js/pages-b.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
