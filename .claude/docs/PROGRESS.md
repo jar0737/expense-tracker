@@ -11,8 +11,8 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 | 05 | Buchungen | fertig |
 | 06 | Wiederkehrende Buchungen und Vorlagen | fertig |
 | 07 | Belege | fertig |
-| 08 | Übersicht und Auswertung (Haltepunkt) | fertig, wartet auf OK |
-| 09 | Monatsabschluss und Sparziele | offen |
+| 08 | Übersicht und Auswertung (Haltepunkt) | fertig |
+| 09 | Monatsabschluss und Sparziele | fertig |
 | 10 | Prognose und Empfehlungen | offen |
 | 11 | Warnungen | offen |
 | 12 | Export | offen |
@@ -32,6 +32,7 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 - Die Erfolgsmeldung von `/request-password-reset` ist noch englisch. Das Frontend zeigt in Schritt 15 einen eigenen deutschen Text.
 - HEIC-Belege behalten ihre Metadaten, auch GPS (siehe `DECISIONS.md`). Bei Bedarf später umwandeln.
 - Vitest brach einmal mit „Failed to start forks worker“ ab (Exit-Code 1, Lauf 170 s statt 45 s); drei Wiederholungen waren grün. Beobachten, falls es wiederkommt.
+- Monate ganz ohne Buchungen übertragen nichts auf die Sparziele, auch wenn ein Budget gesetzt war (siehe `DECISIONS.md`). SPEC 3.4 würde wörtlich das ganze Budget übertragen. Bitte bestätigen.
 
 ## Schritt 01: Plan
 
@@ -126,3 +127,14 @@ Außerdem: `/api/health` prüft jetzt auch den Speicher, wie in `API.md`.
 - [x] Wochentag- und Tageswerte für September summieren sich zu den variablen Ausgaben (64.973 Cent)
 
 Antwortzeit: Median 33 ms, Kaltstart 185 ms (siehe `DECISIONS.md`).
+
+## Schritt 09
+
+**Abnahme** (per Domain-, Job- und Endpunkt-Tests)
+
+- [x] September 2026 mit 312,40 € und 70/30 ergibt 218,68 € und 93,72 €
+- [x] Ein zweiter Lauf ändert nichts; auch zwei parallele Läufe schließen nur einmal ab
+- [x] Budget überschritten: Übertrag 0, Grund `OVER_BUDGET` (wie Juli 2026)
+- [x] Ein erreichtes Ziel bekommt nichts mehr, die Summe wird trotzdem vollständig verteilt
+- [x] Anteile, die nicht 100 ergeben, werden mit 400 abgelehnt
+- [x] Nutzer B kann Ziele von A nicht sehen, ändern, archivieren oder verteilen

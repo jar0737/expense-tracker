@@ -125,12 +125,12 @@ Die Antwort enthält die Buchung und gleich die Wirkung auf das Budget. Damit ka
 
 | Methode | Pfad | Zweck |
 |---|---|---|
-| GET | `/api/goals` | Ziele mit Stand, Prozent, Prognose zum Zieldatum, erwartetem Erreichen und Status (`ON_TRACK`, `TIGHT`, `LATE`) |
+| GET | `/api/goals` | Ziele mit Stand, Prozent, Prognose zum Zieldatum, erwartetem Erreichen und Status (`ON_TRACK`, `TIGHT`, `LATE`); dazu `totalCents` über alle aktiven Ziele |
 | POST | `/api/goals` | `{ name, targetCents, targetDate, startCents? }`; Anteile werden neu verteilt, siehe Schritt 09 |
 | PATCH | `/api/goals/:id` | Name, Ziel oder Datum ändern |
 | DELETE | `/api/goals/:id` | Archivieren |
 | PUT | `/api/goals/shares` | `{ shares: [{ goalId, sharePct }] }`; Summe muss 100 sein |
-| GET | `/api/goals/transfers?months=6` | Überträge je Monat und Ziel |
+| GET | `/api/goals/transfers?months=6` | Überträge je abgeschlossenem Monat und Ziel; `reason` bei leeren Monaten: `OVER_BUDGET`, `NOTHING_LEFT`, `NO_BOOKINGS`, `NO_OPEN_GOAL` |
 
 ## Prognose, Empfehlungen, Warnungen, Export
 

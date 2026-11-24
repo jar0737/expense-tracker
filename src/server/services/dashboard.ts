@@ -21,7 +21,7 @@ import {
 } from "@/server/domain/analytics";
 import { utilizationPct } from "@/server/domain/budget";
 import { occurrences } from "@/server/domain/recurrence";
-import { materializeDueForUser } from "@/server/jobs/recurring";
+import { closeDueMonthsForUser } from "@/server/jobs/month-close";
 import { budgetTotals, expensesByDay, monthlySums } from "./analytics";
 import { getBudgetMonth } from "./budgets";
 import { listTransactions } from "./transactions";
@@ -100,8 +100,8 @@ async function mainGoal(userId: string) {
 }
 
 export async function getDashboard(userId: string, month: string, now = new Date()) {
-  // Keeps the figures right even if the nightly job did not run.
-  await materializeDueForUser(userId, now);
+  // Keeps the figures right even if the nightly jobs did not run.
+  await closeDueMonthsForUser(userId, now);
 
   const today = elapsedDays(month, now);
   const days = daysInMonth(month);
