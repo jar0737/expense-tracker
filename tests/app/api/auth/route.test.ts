@@ -322,7 +322,7 @@ describe("account and login", () => {
 
     it("stores no e-mail addresses in the counter table", async () => {
       await signIn(EMAIL, "Falsches-Passwort-1");
-      const rows = await prisma.authRateLimit.findMany();
+      const rows = await prisma.rateLimit.findMany();
       expect(rows).toHaveLength(1);
       expect(rows[0]!.key).not.toContain("anna");
     });

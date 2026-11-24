@@ -121,13 +121,13 @@ model Verification {
   @@map("verification")
 }
 
-// Failed attempts on login, registration and reset. The key is a hash of path, IP and e-mail.
-model AuthRateLimit {
-  key         String   @id
-  count       Int
-  windowStart DateTime
+// Attempts per limited action. The key is a hash, so no address or id is stored.
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
 
-  @@index([windowStart])
+  @@index([resetAt])
 }
 
 model UserSettings {
