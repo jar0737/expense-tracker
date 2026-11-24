@@ -4,34 +4,16 @@ import { AppError } from "@/lib/errors";
 import { prisma } from "@/server/db";
 import { utilizationPct } from "@/server/domain/budget";
 import { scaleShares, sharesWithNewGoal } from "@/server/domain/shares";
+import { goalProjections } from "./forecast";
+import { activeGoalsWithBalance, lockGoals, type GoalWithBalance } from "./goal-balances";
 
 type Db = Prisma.TransactionClient;
 
 const MAX_ACTIVE_GOALS = 20;
 
-/** Serializes everything that reads and rewrites a user's shares or balances. */
-export async function lockGoals(tx: Db, userId: string): Promise<void> {
-  await tx.$queryRaw`SELECT "id" FROM "user" WHERE "id" = ${userId} FOR UPDATE`;
-}
+type GoalProjection = ReturnType<Awaited<ReturnType<typeof goalProjections>>>;
 
-/** The goals that take part in rollovers, oldest first, with their balance. */
-export async function activeGoalsWithBalance(userId: string, db: Db = prisma) {
-  const goals = await db.savingsGoal.findMany({
-    where: { userId, archivedAt: null },
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-  });
-  const balances = await db.savingsTransfer.groupBy({
-    by: ["goalId"],
-    where: { goalId: { in: goals.map((goal) => goal.id) } },
-    _sum: { amountCents: true },
-  });
-  const balanceOf = new Map(balances.map((row) => [row.goalId, row._sum.amountCents ?? 0]));
-  return goals.map((goal) => ({ ...goal, currentCents: balanceOf.get(goal.id) ?? 0 }));
-}
-
-type GoalRow = Awaited<ReturnType<typeof activeGoalsWithBalance>>[number];
-
-function toDto(goal: GoalRow) {
+function toDto(goal: GoalWithBalance, projection: GoalProjection) {
   return {
     id: goal.id,
     name: goal.name,
@@ -40,10 +22,9 @@ function toDto(goal: GoalRow) {
     sharePct: goal.sharePct,
     currentCents: goal.currentCents,
     pct: utilizationPct(goal.currentCents, goal.targetCents),
-    // These come with the forecast in step 10.
-    projectedAtTargetDateCents: null,
-    projectedReachMonth: null,
-    status: null,
+    projectedAtTargetDateCents: projection.projectedAtTargetDateCents,
+    projectedReachMonth: projection.projectedReachMonth,
+    status: projection.status,
   };
 }
 
@@ -51,19 +32,21 @@ function notFound() {
   return new AppError("NOT_FOUND", 404, "Sparziel nicht gefunden.");
 }
 
-export async function listGoals(userId: string) {
+export async function listGoals(userId: string, now = new Date()) {
   const goals = await activeGoalsWithBalance(userId);
+  const projectionOf = await goalProjections(userId, goals, now);
   return {
-    items: goals.map(toDto),
+    items: goals.map((goal) => toDto(goal, projectionOf(goal.id))),
     nextCursor: null,
     totalCents: goals.reduce((sum, goal) => sum + goal.currentCents, 0),
   };
 }
 
-async function goalDto(userId: string, goalId: string) {
-  const goal = (await activeGoalsWithBalance(userId)).find(({ id }) => id === goalId);
+async function goalDto(userId: string, goalId: string, now: Date) {
+  const { items } = await listGoals(userId, now);
+  const goal = items.find(({ id }) => id === goalId);
   if (!goal) throw notFound();
-  return toDto(goal);
+  return goal;
 }
 
 async function writeShares(tx: Db, shares: { id: string; sharePct: number }[]) {
@@ -120,7 +103,7 @@ export async function createGoal(userId: string, input: GoalInput, now = new Dat
     });
     return goal.id;
   });
-  return goalDto(userId, id);
+  return goalDto(userId, id, now);
 }
 
 export type GoalUpdate = { name?: string; targetCents?: number; targetDate?: string };
@@ -141,7 +124,7 @@ export async function updateGoal(
     },
   });
   if (count === 0) throw notFound();
-  return goalDto(userId, goalId);
+  return goalDto(userId, goalId, now);
 }
 
 /** Keeps the goal and its transfers for the history and passes its share on to the others. */
