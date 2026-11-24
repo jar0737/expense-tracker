@@ -3,11 +3,6 @@ import { prisma } from "@/server/db";
 
 type Db = Prisma.TransactionClient;
 
-/** Serializes everything that reads and rewrites a user's shares or balances. */
-export async function lockGoals(tx: Db, userId: string): Promise<void> {
-  await tx.$queryRaw`SELECT "id" FROM "user" WHERE "id" = ${userId} FOR UPDATE`;
-}
-
 /** The goals that take part in rollovers, oldest first, with their balance. */
 export async function activeGoalsWithBalance(userId: string, db: Db = prisma) {
   const goals = await db.savingsGoal.findMany({

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AppError } from "@/lib/errors";
-import { formatEUR, parseEUR } from "@/lib/money";
+import { formatEUR, formatShortEUR, parseEUR } from "@/lib/money";
 
 describe("formatEUR", () => {
   it.each([
@@ -62,5 +62,16 @@ describe("parseEUR", () => {
     "99999999999999999999",
   ])("rejects %j", (input) => {
     expect(() => parseEUR(input)).toThrow(AppError);
+  });
+});
+
+describe("formatShortEUR", () => {
+  it.each([
+    [5000, "50\u00a0€"],
+    [23150, "231,50\u00a0€"],
+    [100000000, "1.000.000\u00a0€"],
+    [100, "1\u00a0€"],
+  ])("%i is %s", (cents, expected) => {
+    expect(formatShortEUR(cents)).toBe(expected);
   });
 });

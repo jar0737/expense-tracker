@@ -1,3 +1,4 @@
+import type { Prisma } from "@/generated/prisma/client";
 import { AppError } from "@/lib/errors";
 import { prisma } from "@/server/db";
 
@@ -18,4 +19,12 @@ export async function getProfile(userId: string) {
 
   const { settings, ...profile } = user;
   return { user: profile, settings };
+}
+
+export async function updateSettings(
+  userId: string,
+  input: Omit<Prisma.UserSettingsUncheckedUpdateInput, "userId">,
+) {
+  await prisma.userSettings.update({ where: { userId }, data: input });
+  return getProfile(userId);
 }

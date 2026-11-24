@@ -14,7 +14,7 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 | 08 | Übersicht und Auswertung (Haltepunkt) | fertig |
 | 09 | Monatsabschluss und Sparziele | fertig |
 | 10 | Prognose und Empfehlungen | fertig, ein Kriterium abweichend (siehe unten) |
-| 11 | Warnungen | offen |
+| 11 | Warnungen | fertig |
 | 12 | Export | offen |
 | 13 | Konto und Datenschutz | offen |
 | 14 | Härtung und Abnahme (Haltepunkt) | offen |
@@ -34,6 +34,7 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 - Vitest brach einmal mit „Failed to start forks worker“ ab (Exit-Code 1, Lauf 170 s statt 45 s); drei Wiederholungen waren grün. Beobachten, falls es wiederkommt.
 - Monate ganz ohne Buchungen übertragen nichts auf die Sparziele, auch wenn ein Budget gesetzt war (siehe `DECISIONS.md`). SPEC 3.4 würde wörtlich das ganze Budget übertragen. Bitte bestätigen.
 - Das Mockup nennt Oktober 2027 als Monat, in dem der Notgroschen erreicht ist. Nach SPEC 3.5 mit den Monatssummen aus SPEC 4 ist das Ziel nach 12 Monaten noch nicht erreicht (4.605,97 €), die Antwort ist deshalb `null`. Soll die Prognose über 12 Monate hinaus suchen?
+- Warnungen weichen in drei Punkten vom Wortlaut von SPEC 3.7 ab (siehe `DECISIONS.md`): Fixkosten lösen keine Anomalie aus, vergangene Monate lösen keine Warnungen aus, und ein Sprung über beide Grenzen ergibt nur `BUDGET_EXCEEDED`. Bitte bestätigen.
 
 ## Schritt 01: Plan
 
@@ -150,3 +151,14 @@ Antwortzeit: Median 33 ms, Kaltstart 185 ms (siehe `DECISIONS.md`).
 - [x] Nach `dismiss` erscheint Freizeit 3 Monate lang nicht mehr
 - [x] Jede Prognose-Antwort enthält den Disclaimer
 - [x] Nutzer B sieht keine Prognose von A und kann Empfehlungen von A weder übernehmen noch ignorieren
+
+## Schritt 11
+
+**Abnahme** (Oktober in zeitlicher Reihenfolge eingespielt, Systemzeit 12.10.2026)
+
+- [x] Mit „Aldi Süd“ entsteht genau ein `ANOMALY`-Alert (4 Buchungen, 28.960 Cent); „REWE Wocheneinkauf“ erweitert ihn auf 5 Buchungen und 35.390 Cent
+- [x] `BUDGET_EXCEEDED` für Freizeit, `BUDGET_THRESHOLD` für Abos & Verträge
+- [x] Eine weitere Ausgabe in Freizeit erzeugt keinen zweiten `BUDGET_EXCEEDED`, auch nicht bei gleichzeitigen Buchungen
+- [x] Mit `anomalyEnabled = false` entstehen keine Anomalie-Alerts
+- [x] Es werden keine Mails verschickt
+- [x] Nutzer B kann Warnungen von A nicht sehen und nicht bestätigen

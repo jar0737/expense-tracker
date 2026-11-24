@@ -15,6 +15,11 @@ export function formatEUR(cents: number): string {
   return `${cents < 0 ? "-" : ""}${euros},${rest} €`;
 }
 
+/** Like formatEUR, without the cents of a whole amount: "50 €". */
+export function formatShortEUR(cents: number): string {
+  return formatEUR(cents).replace(",00", "");
+}
+
 /** Parses user input into cents without floating point. Negative amounts are rejected. */
 export function parseEUR(input: string): number {
   const text = input.trim();

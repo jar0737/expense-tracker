@@ -12,6 +12,7 @@ import { prisma } from "@/server/db";
 import { monthTotals, percentDelta, sparkline } from "@/server/domain/analytics";
 import { utilizationPct } from "@/server/domain/budget";
 import { closeDueMonthsForUser } from "@/server/jobs/month-close";
+import { openAlertsFor } from "./alerts";
 import { monthlySums } from "./analytics";
 import { getBudgetMonth } from "./budgets";
 import { goalProjections } from "./forecast";
@@ -104,8 +105,7 @@ export async function getDashboard(userId: string, month: string, now = new Date
     })),
     recent: recent.items,
     goal,
-    // Filled from step 11 on.
-    alerts: [],
+    alerts: await openAlertsFor(userId, month),
   };
 }
 

@@ -140,8 +140,8 @@ Die Antwort enthält die Buchung und gleich die Wirkung auf das Budget. Damit ka
 | GET | `/api/recommendations` | `items` je Kategorie mit Begründung, `balance` mit Verschiebungen und Netto-Wirkung, `reason` wenn die Historie nicht reicht |
 | POST | `/api/recommendations/apply` | `{ items: [{ categoryId, amountCents }] }`, gilt ab dem nächsten Monat |
 | POST | `/api/recommendations/dismiss` | `{ categoryId }`, 3 Monate lang nicht mehr vorschlagen; Antwort `{ categoryId, until }` |
-| GET | `/api/alerts?open=true` | Offene Warnungen |
-| POST | `/api/alerts/:id/ack` | „Das war ich“ oder „Gesehen“ |
+| GET | `/api/alerts?open=true&cursor=&limit=` | Warnungen mit fertiger deutscher `message`, neueste zuerst; `open=true` nur offene |
+| POST | `/api/alerts/:id/ack` | „Das war ich“ oder „Gesehen“; Antwort ist die Warnung |
 | POST | `/api/export` | `{ format: "pdf" | "csv", include: { forecastMonths, budgets, transactions, goals } }`, Antwort ist die Datei |
 
 ## Jobs

@@ -18,7 +18,9 @@ const OCTOBER_NOW = atBerlinTime("2026-10-12");
 /** Replaces random ids and keeps everything else, so the snapshot stays stable across seed runs. */
 function withoutIds(value: unknown): unknown {
   return JSON.parse(
-    JSON.stringify(value, (key, entry) => (key === "id" || key === "categoryId" ? "<id>" : entry)),
+    JSON.stringify(value, (key, entry) =>
+      ["id", "categoryId", "transactionIds"].includes(key) ? "<id>" : entry,
+    ),
   );
 }
 
@@ -107,7 +109,11 @@ describe("dashboard and analytics", () => {
         targetDate: "2027-06-30",
         lastTransferCents: 21868,
       });
-      expect(dashboard.alerts).toEqual([]);
+      expect(dashboard.alerts.map((alert) => alert.kind)).toEqual([
+        "ANOMALY",
+        "BUDGET_EXCEEDED",
+        "BUDGET_THRESHOLD",
+      ]);
     });
 
     it("stays the same as a whole", async () => {

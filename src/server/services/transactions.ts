@@ -9,11 +9,18 @@ import {
   monthOf,
   parseBookingDate,
 } from "@/lib/dates";
+import { decodeCursor, encodeCursor } from "@/lib/cursor";
 import { AppError } from "@/lib/errors";
 import { parseEUR } from "@/lib/money";
 import { prisma } from "@/server/db";
 import { budgetForMonth, categoryStatus, utilizationPct } from "@/server/domain/budget";
 import { nextOccurrenceAfter } from "@/server/domain/recurrence";
+import {
+  createAlerts,
+  flaggedTransactionIds,
+  type AlertDto,
+  type WrittenTransaction,
+} from "./alerts";
 
 type Db = Prisma.TransactionClient;
 
@@ -34,7 +41,7 @@ const withRelations = {
 
 type TransactionRow = Prisma.TransactionGetPayload<{ include: typeof withRelations }>;
 
-function toDto(row: TransactionRow) {
+function toDto(row: TransactionRow, flagged: Set<string>) {
   return {
     id: row.id,
     type: row.type,
@@ -47,8 +54,7 @@ function toDto(row: TransactionRow) {
     category: row.category,
     isRecurring: row.recurringRuleId !== null,
     hasReceipt: row.receipt !== null,
-    // Set from step 11 on, when anomalies exist.
-    flagged: false,
+    flagged: flagged.has(row.id),
   };
 }
 
@@ -111,12 +117,19 @@ async function budgetImpact(db: Db, userId: string, categoryId: string, month: s
   };
 }
 
-/** Runs after every saved booking. Step 11 creates the alerts here. */
+/** Runs after bookings were saved. They count, even if checking for alerts fails. */
 export async function afterTransactionWrite(
-  _userId: string,
-  _transaction: { id: string; categoryId: string; month: string },
-): Promise<unknown[]> {
-  return [];
+  userId: string,
+  written: WrittenTransaction[],
+  now = new Date(),
+): Promise<AlertDto[]> {
+  try {
+    return await createAlerts(userId, written, now);
+  } catch (error) {
+    // Only the name: messages from database errors can contain user data.
+    console.error("Creating alerts failed:", error instanceof Error ? error.name : typeof error);
+    return [];
+  }
 }
 
 async function insertTransaction(db: Db, userId: string, input: TransactionInput) {
@@ -154,23 +167,28 @@ async function insertTransaction(db: Db, userId: string, input: TransactionInput
   });
 }
 
-async function writeResult(userId: string, row: TransactionRow) {
+async function writeResult(userId: string, row: TransactionRow, now: Date) {
+  const alerts = await afterTransactionWrite(userId, [row], now);
   return {
-    transaction: toDto(row),
+    transaction: toDto(row, await flaggedTransactionIds(userId)),
     budgetImpact:
       row.type === "EXPENSE" ? await budgetImpact(prisma, userId, row.categoryId, row.month) : null,
-    alerts: await afterTransactionWrite(userId, row),
+    alerts,
   };
 }
 
-export async function createTransaction(userId: string, input: TransactionInput) {
+export async function createTransaction(userId: string, input: TransactionInput, now = new Date()) {
   await assertUsableCategory(prisma, userId, input.categoryId, input.type);
   const row = await prisma.$transaction((tx) => insertTransaction(tx, userId, input));
-  return writeResult(userId, row);
+  return writeResult(userId, row, now);
 }
 
 /** All or nothing. A wrong category answers 400 with index and field of every bad entry. */
-export async function createTransactionsBulk(userId: string, items: TransactionInput[]) {
+export async function createTransactionsBulk(
+  userId: string,
+  items: TransactionInput[],
+  now = new Date(),
+) {
   const problems = [];
   for (const [index, item] of items.entries()) {
     const problem = await categoryProblem(prisma, userId, item.categoryId, item.type);
@@ -183,8 +201,9 @@ export async function createTransactionsBulk(userId: string, items: TransactionI
     for (const item of items) created.push(await insertTransaction(tx, userId, item));
     return created;
   });
-  for (const row of rows) await afterTransactionWrite(userId, row);
-  return { count: rows.length, items: rows.map(toDto) };
+  const alerts = await afterTransactionWrite(userId, rows, now);
+  const flagged = await flaggedTransactionIds(userId);
+  return { count: rows.length, items: rows.map((row) => toDto(row, flagged)), alerts };
 }
 
 export function bulkError(items: { index: number; field: string; message: string }[]) {
@@ -239,7 +258,10 @@ export async function updateTransaction(
     });
 
   const closed = isClosedMonth(existing.month, now) || isClosedMonth(month, now);
-  return { ...(await writeResult(userId, row)), ...(closed ? { warning: "MONTH_CLOSED" } : {}) };
+  return {
+    ...(await writeResult(userId, row, now)),
+    ...(closed ? { warning: "MONTH_CLOSED" } : {}),
+  };
 }
 
 export async function deleteTransaction(
@@ -262,20 +284,6 @@ export type TransactionFilter = {
   cursor?: string;
   limit: number;
 };
-
-function encodeCursor(row: { bookedAt: Date; id: string }): string {
-  return Buffer.from(`${row.bookedAt.toISOString()}|${row.id}`).toString("base64url");
-}
-
-/** The cursor holds position values, not a row reference, so deleted rows cannot break paging. */
-function decodeCursor(cursor: string): { bookedAt: Date; id: string } {
-  const [timestamp = "", id = ""] = Buffer.from(cursor, "base64url").toString().split("|");
-  const bookedAt = new Date(timestamp);
-  if (Number.isNaN(bookedAt.getTime()) || id === "") {
-    throw new AppError("VALIDATION_ERROR", 400, "Die Eingabe ist ungültig.");
-  }
-  return { bookedAt, id };
-}
 
 function amountFromQuery(q: string): number | null {
   try {
@@ -328,10 +336,7 @@ export async function listTransactions(userId: string, filter: TransactionFilter
         ...(after
           ? [
               {
-                OR: [
-                  { bookedAt: { lt: after.bookedAt } },
-                  { bookedAt: after.bookedAt, id: { lt: after.id } },
-                ],
+                OR: [{ bookedAt: { lt: after.at } }, { bookedAt: after.at, id: { lt: after.id } }],
               },
             ]
           : []),
@@ -344,9 +349,11 @@ export async function listTransactions(userId: string, filter: TransactionFilter
 
   const page = rows.slice(0, filter.limit);
   const last = page.at(-1);
+  const flagged = await flaggedTransactionIds(userId);
   return {
-    items: page.map(toDto),
-    nextCursor: rows.length > filter.limit && last ? encodeCursor(last) : null,
+    items: page.map((row) => toDto(row, flagged)),
+    nextCursor:
+      rows.length > filter.limit && last ? encodeCursor({ at: last.bookedAt, id: last.id }) : null,
   };
 }
 
