@@ -4,7 +4,7 @@ import { prisma } from "@/server/db";
 import { computeRollover, distribute } from "@/server/domain/rollover";
 import { materializeDueForUser } from "@/server/jobs/recurring";
 import { budgetTotals, monthlySums } from "@/server/services/analytics";
-import { activeGoalsWithBalance, lockGoals } from "@/server/services/goals";
+import { activeGoalsWithBalance, lockGoals } from "@/server/services/goal-balances";
 
 function isUniqueViolation(error: unknown): boolean {
   return typeof error === "object" && error !== null && "code" in error && error.code === "P2002";

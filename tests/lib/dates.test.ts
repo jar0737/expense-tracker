@@ -15,6 +15,7 @@ import {
   isClosedMonth,
   monthOf,
   monthRange,
+  monthsBetween,
   monthsUpTo,
   parseBookingDate,
   sameDayInMonth,
@@ -208,5 +209,15 @@ describe("isAtMostFiftyYearsAhead", () => {
     ["2076-10-13", false],
   ])("%s: %s", (day, expected) => {
     expect(isAtMostFiftyYearsAhead(day, now)).toBe(expected);
+  });
+});
+
+describe("monthsBetween", () => {
+  it.each([
+    ["2026-10", "2026-10", 0],
+    ["2026-11", "2027-02", 3],
+    ["2027-02", "2026-11", -3],
+  ])("from %s to %s are %i", (from, to, expected) => {
+    expect(monthsBetween(from, to)).toBe(expected);
   });
 });

@@ -136,10 +136,10 @@ Die Antwort enthält die Buchung und gleich die Wirkung auf das Budget. Damit ka
 
 | Methode | Pfad | Zweck |
 |---|---|---|
-| GET | `/api/forecast?months=12` | Monate mit `expectedCents`, `lowCents`, `highCents` und `over`; Zielverlauf je Sparziel; Disclaimer |
-| GET | `/api/recommendations` | Empfehlungen je Kategorie mit Begründung und Netto-Wirkung |
+| GET | `/api/forecast?months=12` | `months` (3, 6 oder 12) mit `expectedCents`, `lowCents`, `highCents`, `budgetCents`, `over`, `rolloverCents`; `summary`; `categories` mit Differenz zum Budget; `goals` mit Verlauf; `basedOnMonths`; `disclaimer` |
+| GET | `/api/recommendations` | `items` je Kategorie mit Begründung, `balance` mit Verschiebungen und Netto-Wirkung, `reason` wenn die Historie nicht reicht |
 | POST | `/api/recommendations/apply` | `{ items: [{ categoryId, amountCents }] }`, gilt ab dem nächsten Monat |
-| POST | `/api/recommendations/dismiss` | `{ categoryId }`, 3 Monate lang nicht mehr vorschlagen |
+| POST | `/api/recommendations/dismiss` | `{ categoryId }`, 3 Monate lang nicht mehr vorschlagen; Antwort `{ categoryId, until }` |
 | GET | `/api/alerts?open=true` | Offene Warnungen |
 | POST | `/api/alerts/:id/ack` | „Das war ich“ oder „Gesehen“ |
 | POST | `/api/export` | `{ format: "pdf" | "csv", include: { forecastMonths, budgets, transactions, goals } }`, Antwort ist die Datei |

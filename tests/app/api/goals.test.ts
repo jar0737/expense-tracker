@@ -10,7 +10,8 @@ import { env } from "@/lib/env";
 import { prisma } from "@/server/db";
 import { closeMonth } from "@/server/jobs/month-close";
 import { setMailTransport } from "@/server/mail/send";
-import { getTransfers, lockGoals } from "@/server/services/goals";
+import { lockGoals } from "@/server/services/goal-balances";
+import { getTransfers } from "@/server/services/goals";
 import { captureMails, createVerifiedSession } from "../../helpers/auth";
 import { resetDb } from "../../helpers/db";
 import {

@@ -49,6 +49,13 @@ export function addMonths(month: string, n: number): string {
   return toMonth(Math.floor(total / 12), (((total % 12) + 12) % 12) + 1);
 }
 
+/** How many months lie from one month to another; negative when the second is earlier. */
+export function monthsBetween(from: string, to: string): number {
+  const a = parseMonth(from);
+  const b = parseMonth(to);
+  return (b.year - a.year) * 12 + (b.monthNumber - a.monthNumber);
+}
+
 export function daysInMonth(month: string): number {
   const { year, monthNumber } = parseMonth(month);
   return new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
