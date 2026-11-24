@@ -6,14 +6,13 @@ import { PASSWORD_MIN_LENGTH, passwordSchema, WEAK_PASSWORD_MESSAGE } from "@/li
 import { prisma } from "@/server/db";
 import { sendMailInBackground } from "@/server/mail/send";
 import { passwordResetMail, verificationMail } from "@/server/mail/templates";
-import {
-  authAttemptKey,
-  clearAuthAttempts,
-  consumeAuthAttempt,
-} from "@/server/services/auth-rate-limit";
+import { clearRateLimit, consumeRateLimit, rateLimitKey } from "@/server/services/rate-limit";
 import { createStarterData } from "@/server/services/user-setup";
 
 const DAY_SECONDS = 24 * 60 * 60;
+
+/** Failed attempts per path, address and e-mail. */
+const AUTH_LIMIT = { limit: 5, windowMs: 15 * 60 * 1000 };
 
 const RATE_LIMITED_PATHS = new Set([
   "/sign-in/email",
@@ -35,6 +34,17 @@ const PASSWORD_FIELD_BY_PATH: Record<string, "password" | "newPassword"> = {
 function clientIp(headers: Headers | undefined): string {
   const forwarded = headers?.get("x-forwarded-for");
   return forwarded?.split(",").at(-1)?.trim() || "unknown";
+}
+
+function attemptKey(path: string, headers: Headers | undefined, email: unknown): string {
+  return rateLimitKey(
+    "auth",
+    path,
+    clientIp(headers),
+    String(email ?? "")
+      .trim()
+      .toLowerCase(),
+  );
 }
 
 export const auth = betterAuth({
@@ -74,8 +84,8 @@ export const auth = betterAuth({
     before: createAuthMiddleware(async (ctx) => {
       // Only requests from outside have a request object; server-side calls are not limited.
       if (ctx.request && RATE_LIMITED_PATHS.has(ctx.path)) {
-        const key = authAttemptKey(ctx.path, clientIp(ctx.headers), String(ctx.body?.email ?? ""));
-        if (!(await consumeAuthAttempt(key))) {
+        const key = attemptKey(ctx.path, ctx.headers, ctx.body?.email);
+        if (!(await consumeRateLimit(key, AUTH_LIMIT)).allowed) {
           throw new APIError("TOO_MANY_REQUESTS", { code: "TOO_MANY_REQUESTS" });
         }
       }
@@ -91,8 +101,7 @@ export const auth = betterAuth({
     after: createAuthMiddleware(async (ctx) => {
       // A successful login frees the counter, so only failed attempts add up.
       if (ctx.request && ctx.path === "/sign-in/email" && ctx.context.newSession) {
-        const email = String(ctx.body?.email ?? "");
-        await clearAuthAttempts(authAttemptKey(ctx.path, clientIp(ctx.headers), email));
+        await clearRateLimit(attemptKey(ctx.path, ctx.headers, ctx.body?.email));
       }
     }),
   },
