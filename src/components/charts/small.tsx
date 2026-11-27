@@ -26,55 +26,63 @@ const EASE = [0.2, 0.7, 0.2, 1] as const;
 export function BulletBar({
   spentCents,
   budgetCents,
-  thresholdPct,
+  thresholdPct = null,
   label,
   animate = true,
   delay = 0,
+  thin = false,
   className,
 }: {
   spentCents: number;
   budgetCents: number;
-  thresholdPct: number;
+  /** Mark of the warning threshold; null leaves it out, as on the overview. */
+  thresholdPct?: number | null;
   /** aria-label, such as „Freizeit: 116 Prozent des Budgets“. */
   label: string;
   animate?: boolean;
   /** Seconds, for staggered bars. */
   delay?: number;
+  /** 8 px instead of 14 px, as on the phone. */
+  thin?: boolean;
   className?: string;
 }) {
-  const bar = bulletLayout(spentCents, budgetCents, thresholdPct);
-  const grow = (width: number, extraDelay = 0) => ({
+  const bar = bulletLayout(spentCents, budgetCents, thresholdPct ?? 0);
+  // Grows from the left on the first load; later changes of the width glide.
+  const grow = (extraDelay = 0) => ({
     initial: animate ? { scaleX: 0 } : false,
     animate: { scaleX: 1 },
     transition: { duration: 0.8, delay: delay + extraDelay, ease: EASE },
-    style: { width: `${width}%`, transformOrigin: "0 50%" },
   });
+  const glide = "transition-[width,left] duration-[450ms] ease-app";
   return (
     <div
       role="img"
       aria-label={label}
-      className={cn("relative h-2.5 w-full rounded-control bg-raised", className)}
+      className={cn("relative w-full rounded-control bg-raised", thin ? "h-2" : "h-3.5", className)}
     >
       <motion.span
         aria-hidden="true"
         className={cn(
           "absolute inset-y-0 left-0 rounded-l-control",
+          glide,
           bar.beyondPct === 0 && "rounded-r-control",
         )}
-        {...grow(bar.withinPct)}
+        {...grow()}
         style={{
-          ...grow(bar.withinPct).style,
+          width: `${bar.withinPct}%`,
+          transformOrigin: "0 50%",
           background: bar.beyondPct > 0 ? "var(--over)" : "var(--data)",
         }}
       />
       {bar.beyondPct > 0 && (
         <motion.span
           aria-hidden="true"
-          className="absolute inset-y-0 rounded-r-control"
-          {...grow(bar.beyondPct, 0.35)}
+          className={cn("absolute inset-y-0 rounded-r-control", glide)}
+          {...grow(0.35)}
           style={{
-            ...grow(bar.beyondPct).style,
+            width: `${bar.beyondPct}%`,
             left: `${bar.budgetPct}%`,
+            transformOrigin: "0 50%",
             background:
               "repeating-linear-gradient(135deg, var(--over) 0 3px, color-mix(in srgb, var(--over) 35%, transparent) 3px 6px)",
           }}
@@ -85,11 +93,13 @@ export function BulletBar({
         className="absolute -inset-y-1 w-0.5 rounded-full bg-budget transition-[left] duration-[450ms] ease-app"
         style={{ left: `${bar.budgetPct}%` }}
       />
-      <span
-        aria-hidden="true"
-        className="absolute -inset-y-0.5 w-px bg-warn transition-[left] duration-[450ms] ease-app"
-        style={{ left: `${bar.thresholdPct}%` }}
-      />
+      {thresholdPct !== null && (
+        <span
+          aria-hidden="true"
+          className="absolute -inset-y-0.5 w-px bg-warn transition-[left] duration-[450ms] ease-app"
+          style={{ left: `${bar.thresholdPct}%` }}
+        />
+      )}
     </div>
   );
 }
