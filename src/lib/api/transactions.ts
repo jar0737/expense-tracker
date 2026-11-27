@@ -51,11 +51,10 @@ export const transactionListQuerySchema = z.object({
     .enum(["true", "false"])
     .transform((value) => value === "true")
     .optional(),
-  q: z
-    .string()
-    .max(120)
-    .optional()
-    .meta({ description: "Sucht in Beschreibung, Notiz und Kategorie, nach Betrag („64,30“) und Tag („12.10.2026“)" }),
+  q: z.string().max(120).optional().meta({
+    description:
+      "Sucht in Beschreibung, Notiz und Kategorie, nach Betrag („64,30“) und Tag („12.10.2026“)",
+  }),
   cursor: z.string().max(200).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(50),
 });
@@ -92,7 +91,9 @@ export const transactionWritten = z
   .strictObject({
     transaction,
     budgetImpact: budgetImpact.nullable().meta({ description: "Nur bei Ausgaben" }),
-    alerts: z.array(alert).meta({ description: "Warnungen, die durch diese Buchung entstanden sind" }),
+    alerts: z
+      .array(alert)
+      .meta({ description: "Warnungen, die durch diese Buchung entstanden sind" }),
   })
   .meta({ id: "TransactionWritten" });
 

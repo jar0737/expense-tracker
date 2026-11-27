@@ -53,7 +53,10 @@ function toOpenApi(operation: Operation): ZodOpenApiOperationObject {
         : response.contentType
           ? {
               content: Object.fromEntries(
-                response.contentType.map((type) => [type, { schema: { type: "string", format: "binary" } }]),
+                response.contentType.map((type) => [
+                  type,
+                  { schema: { type: "string", format: "binary" } },
+                ]),
               ),
             }
           : {}),
@@ -118,7 +121,7 @@ export function createOpenApiDocument() {
           "- Beträge sind ganze Cent, Monate `YYYY-MM`, Tage `YYYY-MM-DD`, beides in Europe/Berlin; Zeitpunkte in UTC.",
           "- Ändernde Anfragen brauchen den eigenen `Origin`.",
           "- Jede Antwort trägt den Header `x-request-id`; er steht auch im Log.",
-          "- Fehler: `{ \"error\": { \"code\", \"message\", \"details\"? } }`, Meldungen auf Deutsch. Unbekannte Pfade unter `/api` antworten mit 404 in diesem Format.",
+          '- Fehler: `{ "error": { "code", "message", "details"? } }`, Meldungen auf Deutsch. Unbekannte Pfade unter `/api` antworten mit 404 in diesem Format.',
         ].join("\n"),
       },
       servers: [{ url: "http://localhost:3000", description: "Lokal" }],

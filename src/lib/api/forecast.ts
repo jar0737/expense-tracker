@@ -25,7 +25,10 @@ const range = { expectedCents: cents, lowCents: cents, highCents: cents };
 
 export const forecast = z
   .strictObject({
-    basedOnMonths: z.number().int().meta({ description: "Abgeschlossene Monate mit Buchungen, höchstens 6" }),
+    basedOnMonths: z
+      .number()
+      .int()
+      .meta({ description: "Abgeschlossene Monate mit Buchungen, höchstens 6" }),
     months: z.array(
       z.strictObject({
         month,
@@ -88,9 +91,7 @@ export const recommendations = z
       missingCents: cents,
       freedCents: cents,
       netCents: cents,
-      moves: z.array(
-        z.strictObject({ fromCategoryId: id, toCategoryId: id, amountCents: cents }),
-      ),
+      moves: z.array(z.strictObject({ fromCategoryId: id, toCategoryId: id, amountCents: cents })),
       items: z
         .array(z.strictObject({ categoryId: id, amountCents: cents }))
         .meta({ description: "Fertige Werte für POST /api/recommendations/apply" }),

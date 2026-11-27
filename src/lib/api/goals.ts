@@ -61,7 +61,9 @@ export const goal = z
     currentCents: cents,
     pct,
     projectedAtTargetDateCents: cents.nullable(),
-    projectedReachMonth: month.nullable().meta({ description: "null, wenn nicht in den nächsten 12 Monaten" }),
+    projectedReachMonth: month
+      .nullable()
+      .meta({ description: "null, wenn nicht in den nächsten 12 Monaten" }),
     status: goalStatus,
   })
   .meta({ id: "Goal" });

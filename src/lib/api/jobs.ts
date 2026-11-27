@@ -11,7 +11,13 @@ export const monthCloseRun = z.strictObject({
 });
 
 export const cleanupRun = z.strictObject({
-  storageDeleted: z.number().int().meta({ description: "Gelöschte Dateibereiche gelöschter Konten" }),
-  storagePending: z.number().int().meta({ description: "Noch offen, beim nächsten Lauf neu versucht" }),
+  storageDeleted: z
+    .number()
+    .int()
+    .meta({ description: "Gelöschte Dateibereiche gelöschter Konten" }),
+  storagePending: z
+    .number()
+    .int()
+    .meta({ description: "Noch offen, beim nächsten Lauf neu versucht" }),
   auditDeleted: z.number().int().meta({ description: "Protokolleinträge älter als 90 Tage" }),
 });

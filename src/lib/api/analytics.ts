@@ -15,10 +15,9 @@ export const monthCountQuerySchema = z.object({
 
 // --- Responses -----------------------------------------------------------------------------------
 
-const changePct = z
-  .number()
-  .nullable()
-  .meta({ description: "Veränderung zum Vormonat mit einer Nachkommastelle; null, wenn der Vormonat 0 war" });
+const changePct = z.number().nullable().meta({
+  description: "Veränderung zum Vormonat mit einer Nachkommastelle; null, wenn der Vormonat 0 war",
+});
 
 export const dashboard = z
   .strictObject({
@@ -40,7 +39,9 @@ export const dashboard = z
       balance: z.array(cents),
     }),
     burn: z.strictObject({
-      cumulative: z.array(cents).meta({ description: "Ausgaben bis einschließlich Tag 1, 2, … bis heute" }),
+      cumulative: z
+        .array(cents)
+        .meta({ description: "Ausgaben bis einschließlich Tag 1, 2, … bis heute" }),
       planStartCents: cents.meta({ description: "Fixkosten vom 1., Start des Plan-Tempos" }),
       projectedEndCents: cents,
       projectedOverCents: cents,
@@ -78,7 +79,9 @@ export const monthSeries = z.strictObject({
       expenseCents: cents,
       budgetCents: cents,
       balanceCents: cents,
-      rolloverCents: cents.nullable().meta({ description: "Übertrag des abgeschlossenen Monats; null sonst" }),
+      rolloverCents: cents
+        .nullable()
+        .meta({ description: "Übertrag des abgeschlossenen Monats; null sonst" }),
     }),
   ),
   averageExpenseCents: cents,
