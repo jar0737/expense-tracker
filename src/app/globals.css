@@ -1,0 +1,166 @@
+@import "tailwindcss";
+
+/*
+ * Tokens from .claude/docs/DESIGN.md. Every colour is written once as light-dark(light, dark);
+ * data-theme on <html> sets the colour scheme: dark (default), light, or system.
+ */
+:root {
+  color-scheme: dark;
+
+  --bg: light-dark(#f4f6fb, #050811);
+  --nav: light-dark(#ffffff, #070c1a);
+  --panel: light-dark(#ffffff, #0b1226);
+  --raised: light-dark(#ebeff7, #131c38);
+  --glass: light-dark(rgba(255, 255, 255, 0.78), rgba(10, 16, 34, 0.72));
+  --line: light-dark(rgba(20, 35, 80, 0.12), rgba(150, 175, 230, 0.14));
+  --line-strong: light-dark(rgba(20, 35, 80, 0.24), rgba(150, 175, 230, 0.28));
+  --text: light-dark(#0b1220, #f2f5ff);
+  --text-2: light-dark(#3a4767, #c3cbe4);
+  --muted: light-dark(#5b6786, #93a0c2);
+  --primary: #5df0a8;
+  --primary-hover: #34d38e;
+  --primary-ink: #03201a;
+  --data: light-dark(#0b8a5f, #5df0a8);
+  --data-2: light-dark(#4f63a3, #8fa3d6);
+  --forecast: light-dark(#0e9f6e, #7ff7bf);
+  --budget: light-dark(#0b1220, #f2f5ff);
+  --ceiling: light-dark(rgba(11, 18, 32, 0.06), rgba(242, 245, 255, 0.07));
+  --over: light-dark(#c2410c, #ff9a6b);
+  --over-wash: light-dark(rgba(194, 65, 12, 0.1), rgba(255, 154, 107, 0.14));
+  --warn: light-dark(#a16207, #fab219);
+  --ok: light-dark(#15803d, #5df0a8);
+  --error: light-dark(#b42318, #ff8f80);
+  --danger: light-dark(#b91c1c, #c93c3c);
+  --focus: light-dark(#0b8a5f, #9df7ca);
+
+  --radius-panel: 22px;
+  --radius-cell: 14px;
+  --radius-input: 12px;
+  --radius-control: 999px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-reveal: cubic-bezier(0.45, 0, 0.2, 1);
+  --shadow-float: 0 30px 80px -30px rgba(0, 0, 0, 0.75);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+[data-theme="system"] {
+  color-scheme: light dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-nav: var(--nav);
+  --color-panel: var(--panel);
+  --color-raised: var(--raised);
+  --color-glass: var(--glass);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-text: var(--text);
+  --color-text-2: var(--text-2);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-ink: var(--primary-ink);
+  --color-data: var(--data);
+  --color-data-2: var(--data-2);
+  --color-forecast: var(--forecast);
+  --color-budget: var(--budget);
+  --color-ceiling: var(--ceiling);
+  --color-over: var(--over);
+  --color-over-wash: var(--over-wash);
+  --color-warn: var(--warn);
+  --color-ok: var(--ok);
+  --color-error: var(--error);
+  --color-danger: var(--danger);
+  --color-focus: var(--focus);
+
+  --radius-panel: var(--radius-panel);
+  --radius-cell: var(--radius-cell);
+  --radius-input: var(--radius-input);
+  --radius-control: var(--radius-control);
+
+  --font-sans: var(--font-satoshi), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --ease-app: var(--ease);
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    scrollbar-color: var(--muted) var(--bg);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    caret-color: var(--primary);
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--primary) 22%, transparent);
+    color: var(--text);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    margin: 0;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  p {
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  a {
+    color: inherit;
+    text-underline-offset: 0.2em;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+}
+
+@layer components {
+  /* Amounts, days and percentages: the measurements the tracker is about. */
+  .fig {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

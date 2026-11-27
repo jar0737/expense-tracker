@@ -35,3 +35,6 @@ test-results/
 *.p12
 *.pfx
 *.dump
+
+# fonts under a license that forbids redistribution; fetched by `pnpm fonts`
+src/app/fonts/Satoshi-*.woff2
