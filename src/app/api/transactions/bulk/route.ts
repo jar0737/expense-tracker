@@ -1,14 +1,11 @@
-import { z } from "zod";
+import { transactionBulkSchema, transactionInputSchema } from "@/lib/api/transactions";
 import { parseBody } from "@/lib/validation";
 import { authed } from "@/server/auth/route";
 import { limitAction } from "@/server/rate-limits";
 import { bulkError, createTransactionsBulk } from "@/server/services/transactions";
-import { MAX_BULK_ITEMS, transactionInputSchema } from "../schemas";
-
-const bulkSchema = z.object({ items: z.array(z.unknown()).min(1).max(MAX_BULK_ITEMS) });
 
 export const POST = authed(async ({ request, user }) => {
-  const { items } = await parseBody(request, bulkSchema);
+  const { items } = await parseBody(request, transactionBulkSchema);
 
   const results = items.map((item) => transactionInputSchema.safeParse(item));
   const problems = results.flatMap((result, index) =>

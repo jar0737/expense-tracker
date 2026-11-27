@@ -1,19 +1,10 @@
-import { z } from "zod";
+import { goalUpdateSchema } from "@/lib/api/goals";
 import { parseBody } from "@/lib/validation";
 import { authed } from "@/server/auth/route";
 import { archiveGoal, updateGoal } from "@/server/services/goals";
-import { goalNameSchema, targetCentsSchema, targetDateSchema } from "../schemas";
-
-const updateSchema = z
-  .strictObject({
-    name: goalNameSchema.optional(),
-    targetCents: targetCentsSchema.optional(),
-    targetDate: targetDateSchema.optional(),
-  })
-  .refine((input) => Object.keys(input).length > 0);
 
 export const PATCH = authed<{ id: string }>(async ({ request, user, params }) => {
-  const input = await parseBody(request, updateSchema);
+  const input = await parseBody(request, goalUpdateSchema);
   return Response.json(await updateGoal(user.id, params.id, input));
 });
 

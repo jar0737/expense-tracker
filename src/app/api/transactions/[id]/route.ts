@@ -1,15 +1,10 @@
+import { transactionUpdateSchema } from "@/lib/api/transactions";
 import { parseBody } from "@/lib/validation";
 import { authed } from "@/server/auth/route";
 import { deleteTransaction, updateTransaction } from "@/server/services/transactions";
-import { transactionInputSchema } from "../schemas";
-
-const updateSchema = transactionInputSchema
-  .omit({ recurring: true })
-  .partial()
-  .refine((input) => Object.keys(input).length > 0);
 
 export const PATCH = authed<{ id: string }>(async ({ request, user, params }) => {
-  const input = await parseBody(request, updateSchema);
+  const input = await parseBody(request, transactionUpdateSchema);
   return Response.json(await updateTransaction(user.id, params.id, input));
 });
 

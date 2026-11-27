@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { accountDeleteSchema, profileUpdateSchema } from "@/lib/api/account";
 import { toResponse } from "@/server/error-response";
 import { parseBody } from "@/lib/validation";
 import { auth } from "@/server/auth/auth";
@@ -8,29 +8,6 @@ import { limitAction } from "@/server/rate-limits";
 import { withRequestLog } from "@/server/request-log";
 import { deleteAccount } from "@/server/services/account";
 import { getProfile, updateProfile } from "@/server/services/profile";
-
-/** Text that counts as missing when it is empty. */
-const optionalText = (max: number) =>
-  z
-    .string()
-    .trim()
-    .max(max)
-    .nullable()
-    .transform((value) => value || null)
-    .optional();
-
-const profileSchema = z
-  .strictObject({
-    firstName: optionalText(60),
-    lastName: optionalText(60),
-    accountNotes: optionalText(2000),
-  })
-  .refine((input) => Object.keys(input).length > 0);
-
-const deleteSchema = z.object({
-  confirm: z.literal("LÖSCHEN"),
-  password: z.string().min(1).max(128),
-});
 
 export function GET(request: Request) {
   return withRequestLog(request, async () => {
@@ -44,12 +21,12 @@ export function GET(request: Request) {
 }
 
 export const PATCH = authed(async ({ request, user }) => {
-  const input = await parseBody(request, profileSchema);
+  const input = await parseBody(request, profileUpdateSchema);
   return Response.json(await updateProfile(user.id, input));
 });
 
 export const DELETE = authed(async ({ request, user }) => {
-  const { password } = await parseBody(request, deleteSchema);
+  const { password } = await parseBody(request, accountDeleteSchema);
   await limitAction(request, "delete-account", user.id);
   await deleteAccount(user.id, password);
 

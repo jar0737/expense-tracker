@@ -1,0 +1,5352 @@
+openapi: 3.1.0
+info:
+  title: Expenses Tracker API
+  version: 1.0.0
+  description: |-
+    REST-API des Expenses Trackers. Erzeugt aus den Zod-Schemas in `src/lib/api/` mit `pnpm openapi`; nicht von Hand ändern.
+
+    - Beträge sind ganze Cent, Monate `YYYY-MM`, Tage `YYYY-MM-DD`, beides in Europe/Berlin; Zeitpunkte in UTC.
+    - Ändernde Anfragen brauchen den eigenen `Origin`.
+    - Jede Antwort trägt den Header `x-request-id`; er steht auch im Log.
+    - Fehler: `{ "error": { "code", "message", "details"? } }`, Meldungen auf Deutsch. Unbekannte Pfade unter `/api` antworten mit 404 in diesem Format.
+servers:
+  - url: http://localhost:3000
+    description: Lokal
+tags:
+  - name: Konto
+  - name: Kategorien und Budgets
+  - name: Buchungen
+  - name: Wiederkehrend und Vorlagen
+  - name: Belege
+  - name: Übersicht und Auswertung
+  - name: Sparziele
+  - name: Prognose und Empfehlungen
+  - name: Warnungen
+  - name: Export
+  - name: Betrieb
+paths:
+  /api/auth/{path}:
+    get:
+      operationId: getAuthPath
+      tags:
+        - Konto
+      summary: Better Auth (lesend)
+      description: Endpunkte von Better Auth, etwa `get-session` und `verify-email?token=…` (Link aus der Bestätigungsmail). Fehler kommen im API-Fehlerformat mit deutschen Meldungen.
+      security: []
+      parameters:
+        - in: path
+          name: path
+          schema:
+            type: string
+            description: Pfad unter /api/auth, etwa get-session
+          required: true
+          description: Pfad unter /api/auth, etwa get-session
+      responses:
+        "200":
+          description: Antwort von Better Auth
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    post:
+      operationId: postAuthPath
+      tags:
+        - Konto
+      summary: Better Auth (ändernd)
+      description: |-
+        Endpunkte von Better Auth, unter anderem:
+        - `sign-up/email` `{ name, email, password }`: Registrieren, schickt die Bestätigungsmail
+        - `sign-in/email` `{ email, password }`: Anmelden, setzt das Session-Cookie
+        - `sign-out`: Abmelden
+        - `request-password-reset` `{ email, redirectTo }` und `reset-password` `{ token, newPassword }`
+        - `change-password` `{ currentPassword, newPassword }`: beendet alle anderen Sessions
+        - `change-email` `{ newEmail }`: Bestätigung an die neue Adresse
+
+        Passwörter: mindestens 12 Zeichen, Groß- und Kleinbuchstaben und eine Zahl. Anmelden, Registrieren, Reset und Änderungen: 5 Versuche je IP-Adresse und E-Mail in 15 Minuten (beim Anmelden und beim Passwortändern zählen nur Fehlversuche), 50 je IP-Adresse.
+      security: []
+      parameters:
+        - in: path
+          name: path
+          schema:
+            type: string
+            description: Pfad unter /api/auth, etwa sign-in/email
+          required: true
+          description: Pfad unter /api/auth, etwa sign-in/email
+      responses:
+        "200":
+          description: Antwort von Better Auth
+        "400":
+          description: Ungültige Eingabe; `details` nennt die Felder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: Zu viele Anfragen; der Header `Retry-After` nennt die Wartezeit in Sekunden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/me:
+    get:
+      operationId: getMe
+      tags:
+        - Konto
+      summary: Profil und Einstellungen
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Profil und Einstellungen
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    patch:
+      operationId: patchMe
+      tags:
+        - Konto
+      summary: Profil ändern
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                firstName:
+                  description: Leerer Text oder null löscht den Wert
+                  anyOf:
+                    - type: string
+                      maxLength: 60
+                    - type: "null"
+                lastName:
+                  description: Leerer Text oder null löscht den Wert
+                  anyOf:
+                    - type: string
+                      maxLength: 60
+                    - type: "null"
+                accountNotes:
+                  description: Leerer Text oder null löscht den Wert
+                  anyOf:
+                    - type: string
+                      maxLength: 2000
+                    - type: "null"
+              additionalProperties: false
+      responses:
+        "200":
+          description: Profil und Einstellungen
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+        "400":
+          description: Ungültige Eingabe; `details` nennt die Felder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      operationId: deleteMe
+      tags:
+        - Konto
+      summary: Konto löschen
+      description: Löscht das Konto mit allen Daten und Belegen endgültig. 5 Versuche in 15 Minuten.
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                confirm:
+                  type: string
+                  const: LÖSCHEN
+                password:
+                  type: string
+                  minLength: 1
+                  maxLength: 128
+              required:
+                - confirm
+                - password
+      responses:
+        "204":
+          description: Gelöscht; das Session-Cookie wird entfernt
+        "400":
+          description: Ungültige Eingabe; `details` nennt die Felder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: Zu viele Anfragen; der Header `Retry-After` nennt die Wartezeit in Sekunden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/me/settings:
+    patch:
+      operationId: patchMeSettings
+      tags:
+        - Konto
+      summary: Einstellungen ändern
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                theme:
+                  type: string
+                  enum:
+                    - DARK
+                    - LIGHT
+                    - SYSTEM
+                showHelp:
+                  type: boolean
+                warnThresholdPct:
+                  type: integer
+                  minimum: 50
+                  maximum: 100
+                  multipleOf: 5
+                monthlyTotalCents:
+                  description: Gesamtziel für alle Budgets; null ohne Gesamtziel
+                  anyOf:
+                    - type: integer
+                      minimum: 0
+                      maximum: 2147483647
+                    - type: "null"
+                anomalyEnabled:
+                  type: boolean
+                anomalyCount:
+                  type: integer
+                  minimum: 2
+                  maximum: 20
+                anomalyMinCents:
+                  type: integer
+                  minimum: 1000
+                  maximum: 100000
+                anomalyWindowHours:
+                  type: number
+                  enum:
+                    - 24
+                    - 72
+                    - 168
+              additionalProperties: false
+      responses:
+        "200":
+          description: Profil und Einstellungen
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+        "400":
+          description: Ungültige Eingabe; `details` nennt die Felder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/me/export:
+    post:
+      operationId: postMeExport
+      tags:
+        - Konto
+      summary: Datenexport (DSGVO)
+      description: Alle gespeicherten Daten als JSON-Datei. Höchstens 5 pro Stunde.
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Datei `meine-daten-YYYY-MM-DD.json`
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  exportedAt:
+                    type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                  profile:
+                    type: object
+                    propertyNames:
+                      type: string
+                    additionalProperties: {}
+                  settings:
+                    type: object
+                    propertyNames:
+                      type: string
+                    additionalProperties: {}
+                  categories:
+                    type: array
+                    items:
+                      type: object
+                      propertyNames:
+                        type: string
+                      additionalProperties: {}
+                  budgets:
+                    type: array
+                    items:
+                      type: object
+                      propertyNames:
+                        type: string
+                      additionalProperties: {}
+                  transactions:
+                    type: array
+                    items:
+                      type: object
+                      propertyNames:
+                        type: string
+                      additionalProperties: {}
+                  recurringRules:
+                    type: array
+                    items:
+                      type: object
+                      propertyNames:
+                        type: string
+                      additionalProperties: {}
+                  templates:
+                    type: array
+                    items:
+                      type: object
+                      propertyNames:
+                        type: string
+                      additionalProperties: {}
+                  goals:
+                    type: array
+                    items:
+                      type: object
+                      propertyNames:
+                        type: string
+                      additionalProperties: {}
+                  savingsTransfers:
+                    type: array
+                    items:
+                      type: object
+                      propertyNames:
+                        type: string
+                      additionalProperties: {}
+                  monthCloses:
+                    type: array
+                    items:
+                      type: object
+                      propertyNames:
+                        type: string
+                      additionalProperties: {}
+                  alerts:
+                    type: array
+                    items:
+                      type: object
+                      propertyNames:
+                        type: string
+                      additionalProperties: {}
+                  recommendationDismissals:
+                    type: array
+                    items:
+                      type: object
+                      propertyNames:
+                        type: string
+                      additionalProperties: {}
+                  receipts:
+                    type: array
+                    items:
+                      type: object
+                      propertyNames:
+                        type: string
+                      additionalProperties: {}
+                    description: Mit `url` zum Herunterladen, 24 Stunden gültig
+                required:
+                  - exportedAt
+                  - profile
+                  - settings
+                  - categories
+                  - budgets
+                  - transactions
+                  - recurringRules
+                  - templates
+                  - goals
+                  - savingsTransfers
+                  - monthCloses
+                  - alerts
+                  - recommendationDismissals
+                  - receipts
+                additionalProperties: false
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: Zu viele Anfragen; der Header `Retry-After` nennt die Wartezeit in Sekunden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/categories:
+    get:
+      operationId: getCategories
+      tags:
+        - Kategorien und Budgets
+      summary: Kategorien mit dem aktuellen Budget
+      description: Ohne archivierte Kategorien.
+      security:
+        - session: []
+      parameters:
+        - in: query
+          name: kind
+          schema:
+            type: string
+            enum:
+              - EXPENSE
+              - INCOME
+      responses:
+        "200":
+          description: Kategorien
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Category"
+                  nextCursor:
+                    description: Für die nächste Seite; null am Ende
+                    type:
+                      - string
+                      - "null"
+                required:
+                  - items
+                  - nextCursor
+                additionalProperties: false
+        "400":
+          description: Ungültige Eingabe; `details` nennt die Felder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    post:
+      operationId: postCategories
+      tags:
+        - Kategorien und Budgets
+      summary: Kategorie anlegen
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 50
+                kind:
+                  type: string
+                  enum:
+                    - EXPENSE
+                    - INCOME
+                color:
+                  description: Ohne Angabe die nächste freie Farbe
+                  type: string
+                  enum:
+                    - "#3987E5"
+                    - "#D95926"
+                    - "#199E70"
+                    - "#C98500"
+                    - "#D55181"
+                    - "#008300"
+                    - "#9085E9"
+                    - "#7AA8FF"
+                budgetCents:
+                  description: Nur für Ausgaben; gilt ab diesem Monat
+                  type: integer
+                  minimum: 0
+                  maximum: 2147483647
+              required:
+                - name
+                - kind
+      responses:
+        "201":
+          description: Neue Kategorie
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+        "400":
+          description: Ungültige Eingabe; `details` nennt die Felder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Konflikt mit vorhandenen Daten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/categories/{id}:
+    patch:
+      operationId: patchCategoriesId
+      tags:
+        - Kategorien und Budgets
+      summary: Kategorie ändern
+      security:
+        - session: []
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 64
+            description: ID des Objekts
+          required: true
+          description: ID des Objekts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 50
+                color:
+                  type: string
+                  enum:
+                    - "#3987E5"
+                    - "#D95926"
+                    - "#199E70"
+                    - "#C98500"
+                    - "#D55181"
+                    - "#008300"
+                    - "#9085E9"
+                    - "#7AA8FF"
+                sortOrder:
+                  type: integer
+                  minimum: 0
+                  maximum: 10000
+      responses:
+        "200":
+          description: Geänderte Kategorie
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    description: ID eines Objekts
+                    example: cmwz4srti0002sojm3yyemnjf
+                  name:
+                    type: string
+                  color:
+                    type: string
+                    example: "#C98500"
+                  kind:
+                    type: string
+                    enum:
+                      - EXPENSE
+                      - INCOME
+                  sortOrder:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                  archivedAt:
+                    anyOf:
+                      - type: string
+                        format: date-time
+                        pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+                        description: Zeitpunkt in UTC
+                        example: 2026-10-12T08:00:00.000Z
+                      - type: "null"
+                required:
+                  - id
+                  - name
+                  - color
+                  - kind
+                  - sortOrder
+                  - archivedAt
+                additionalProperties: false
+        "400":
+          description: Ungültige Eingabe; `details` nennt die Felder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Nicht gefunden, auch bei Daten anderer Nutzer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Konflikt mit vorhandenen Daten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      operationId: deleteCategoriesId
+      tags:
+        - Kategorien und Budgets
+      summary: Kategorie löschen
+      description: Mit Buchungen, Regeln oder Vorlagen ist `moveTo` Pflicht, sonst 409 `CATEGORY_IN_USE` mit `details.transactionCount`, `ruleCount` und `templateCount`.
+      security:
+        - session: []
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 64
+            description: ID des Objekts
+          required: true
+          description: ID des Objekts
+        - in: query
+          name: moveTo
+          schema:
+            description: Kategorie, in die Buchungen, Regeln und Vorlagen umziehen; Pflicht, wenn es welche gibt
+            type: string
+            minLength: 1
+            maxLength: 64
+          description: Kategorie, in die Buchungen, Regeln und Vorlagen umziehen; Pflicht, wenn es welche gibt
+      responses:
+        "204":
+          description: Gelöscht
+        "400":
+          description: Ungültige Eingabe; `details` nennt die Felder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Nicht gefunden, auch bei Daten anderer Nutzer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Konflikt mit vorhandenen Daten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/budgets/{month}:
+    get:
+      operationId: getBudgetsMonth
+      tags:
+        - Kategorien und Budgets
+      summary: Budgets eines Monats
+      description: Budget, Ausgaben, Auslastung und Status je Kategorie.
+      security:
+        - session: []
+      parameters:
+        - in: path
+          name: month
+          schema:
+            type: string
+            pattern: ^\d{4}-(0[1-9]|1[0-2])$
+            description: Monat als YYYY-MM
+          required: true
+          description: Monat als YYYY-MM
+      responses:
+        "200":
+          description: Budgets des Monats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BudgetMonth"
+        "400":
+          description: Ungültige Eingabe; `details` nennt die Felder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    put:
+      operationId: putBudgetsMonth
+      tags:
+        - Kategorien und Budgets
+      summary: Budgets setzen
+      description: Gilt ab diesem Monat, bis ein späterer Monat etwas anderes setzt.
+      security:
+        - session: []
+      parameters:
+        - in: path
+          name: month
+          schema:
+            type: string
+            pattern: ^\d{4}-(0[1-9]|1[0-2])$
+            description: Monat als YYYY-MM
+          required: true
+          description: Monat als YYYY-MM
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                items:
+                  maxItems: 200
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      categoryId:
+                        type: string
+                        minLength: 1
+                        maxLength: 64
+                      amountCents:
+                        type: integer
+                        minimum: 0
+                        maximum: 2147483647
+                    required:
+                      - categoryId
+                      - amountCents
+              required:
+                - items
+      responses:
+        "200":
+          description: Budgets des Monats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BudgetMonth"
+        "400":
+          description: Ungültige Eingabe; `details` nennt die Felder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/budgets/history:
+    get:
+      operationId: getBudgetsHistory
+      tags:
+        - Kategorien und Budgets
+      summary: Auslastung je Kategorie und Monat
+      description: Die Monate vor dem laufenden.
+      security:
+        - session: []
+      parameters:
+        - in: query
+          name: months
+          schema:
+            default: 6
+            type: integer
+            minimum: 1
+            maximum: 24
+      responses:
+        "200":
+          description: Auslastung
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  months:
+                    type: array
+                    items:
+                      type: string
+                      pattern: ^\d{4}-(0[1-9]|1[0-2])$
+                      description: Monat als YYYY-MM, in Europe/Berlin
+                      example: 2026-10
+                  categories:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          description: ID eines Objekts
+                          example: cmwz4srti0002sojm3yyemnjf
+                        name:
+                          type: string
+                        color:
+                          type: string
+                          example: "#C98500"
+                        utilizationPct:
+                          type: array
+                          items:
+                            anyOf:
+                              - type: integer
+                                minimum: -9007199254740991
+                                maximum: 9007199254740991
+                                description: Prozent, ganzzahlig gerundet
+                                example: 84
+                              - type: "null"
+                          description: Je Monat; null, wenn in dem Monat kein Budget galt
+                      required:
+                        - id
+                        - name
+                        - color
+                        - utilizationPct
+                      additionalProperties: false
+                required:
+                  - months
+                  - categories
+                additionalProperties: false
+        "400":
+          description: Ungültige Eingabe; `details` nennt die Felder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/transactions:
+    get:
+      operationId: getTransactions
+      tags:
+        - Buchungen
+      summary: Buchungen suchen und filtern
+      description: Neueste zuerst, seitenweise.
+      security:
+        - session: []
+      parameters:
+        - in: query
+          name: month
+          schema:
+            type: string
+            pattern: ^\d{4}-(0[1-9]|1[0-2])$
+        - in: query
+          name: categoryId
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 64
+        - in: query
+          name: type
+          schema:
+            type: string
+            enum:
+              - EXPENSE
+              - INCOME
+        - in: query
+          name: recurring
+          schema:
+            type: string
+            enum:
+              - "true"
+              - "false"
+        - in: query
+          name: q
+          schema:
+            description: Sucht in Beschreibung, Notiz und Kategorie, nach Betrag („64,30“) und Tag („12.10.2026“)
+            type: string
+            maxLength: 120
+          description: Sucht in Beschreibung, Notiz und Kategorie, nach Betrag („64,30“) und Tag („12.10.2026“)
+        - in: query
+          name: cursor
+          schema:
+            type: string
+            maxLength: 200
+        - in: query
+          name: limit
+          schema:
+            default: 50
+            type: integer
+            minimum: 1
+            maximum: 100
+      responses:
+        "200":
+          description: Buchungen
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Transaction"
+                  nextCursor:
+                    description: Für die nächste Seite; null am Ende
+                    type:
+                      - string
+                      - "null"
+                required:
+                  - items
+                  - nextCursor
+                additionalProperties: false
+        "400":
+          description: Ungültige Eingabe; `details` nennt die Felder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    post:
+      operationId: postTransactions
+      tags:
+        - Buchungen
+      summary: Buchung anlegen
+      description: Antwortet mit der Wirkung auf das Budget und den entstandenen Warnungen.
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransactionInput"
+      responses:
+        "201":
+          description: Angelegt
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionWritten"
+        "400":
+          description: Ungültige Eingabe; `details` nennt die Felder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Nicht gefunden, auch bei Daten anderer Nutzer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/transactions/{id}:
+    patch:
+      operationId: patchTransactionsId
+      tags:
+        - Buchungen
+      summary: Buchung ändern
+      security:
+        - session: []
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 64
+            description: ID des Objekts
+          required: true
+          description: ID des Objekts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransactionUpdate"
+      responses:
+        "200":
+          description: Geändert
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionUpdated"
+        "400":
+          description: Ungültige Eingabe; `details` nennt die Felder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Nicht gefunden, auch bei Daten anderer Nutzer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Konflikt mit vorhandenen Daten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      operationId: deleteTransactionsId
+      tags:
+        - Buchungen
+      summary: Buchung löschen
+      security:
+        - session: []
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 64
+            description: ID des Objekts
+          required: true
+          description: ID des Objekts
+      responses:
+        "200":
+          description: Gelöscht
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  warning:
+                    description: Der Monat ist abgeschlossen; sein Übertrag bleibt unverändert
+                    type: string
+                    const: MONTH_CLOSED
+                additionalProperties: false
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Nicht gefunden, auch bei Daten anderer Nutzer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/transactions/bulk:
+    post:
+      operationId: postTransactionsBulk
+      tags:
+        - Buchungen
+      summary: Monatserfassung
+      description: Bis zu 100 Buchungen, ganz oder gar nicht. Fehlerhafte Einträge stehen mit Index und Feld in `details.items`, auch eine fremde oder unbekannte Kategorie. Höchstens 30 pro Stunde.
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                items:
+                  minItems: 1
+                  maxItems: 100
+                  type: array
+                  items: {}
+                  description: Bis zu 100 Einträge wie bei POST /api/transactions
+              required:
+                - items
+      responses:
+        "201":
+          description: Angelegt
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Transaction"
+                  alerts:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Alert"
+                required:
+                  - count
+                  - items
+                  - alerts
+                additionalProperties: false
+        "400":
+          description: Ungültige Eingabe; `details` nennt die Felder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: Zu viele Anfragen; der Header `Retry-After` nennt die Wartezeit in Sekunden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/transactions/summary:
+    get:
+      operationId: getTransactionsSummary
+      tags:
+        - Buchungen
+      summary: Kopfzahlen der Buchungsliste
+      security:
+        - session: []
+      parameters:
+        - in: query
+          name: month
+          schema:
+            type: string
+            pattern: ^\d{4}-(0[1-9]|1[0-2])$
+          required: true
+      responses:
+        "200":
+          description: Summen des Monats
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  month:
+                    type: string
+                    pattern: ^\d{4}-(0[1-9]|1[0-2])$
+                    description: Monat als YYYY-MM, in Europe/Berlin
+                    example: 2026-10
+                  count:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                  incomeCents:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                    description: Betrag in Cent
+                    example: 2450
+                  expenseCents:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                    description: Betrag in Cent
+                    example: 2450
+                  balanceCents:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                    description: Betrag in Cent
+                    example: 2450
+                  expensePerDayCents:
+                    type: array
+                    items:
+                      type: integer
+                      minimum: -9007199254740991
+                      maximum: 9007199254740991
+                      description: Betrag in Cent
+                      example: 2450
+                    description: Ein Eintrag je Tag des Monats
+                  averageDailyVariableCents:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                    description: Ohne Fixkosten, bis heute
+                    example: 2450
+                required:
+                  - month
+                  - count
+                  - incomeCents
+                  - expenseCents
+                  - balanceCents
+                  - expensePerDayCents
+                  - averageDailyVariableCents
+                additionalProperties: false
+        "400":
+          description: Ungültige Eingabe; `details` nennt die Felder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/recurring:
+    get:
+      operationId: getRecurring
+      tags:
+        - Wiederkehrend und Vorlagen
+      summary: Wiederkehrende Buchungen
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Regeln
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/RecurringRule"
+                  nextCursor:
+                    description: Für die nächste Seite; null am Ende
+                    type:
+                      - string
+                      - "null"
+                required:
+                  - items
+                  - nextCursor
+                additionalProperties: false
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    post:
+      operationId: postRecurring
+      tags:
+        - Wiederkehrend und Vorlagen
+      summary: Wiederkehrende Buchung anlegen
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                type:
+                  type: string
+                  enum:
+                    - EXPENSE
+                    - INCOME
+                amountCents:
+                  type: integer
+                  exclusiveMinimum: 0
+                  maximum: 100000000
+                description:
+                  type: string
+                  minLength: 1
+                  maxLength: 120
+                categoryId:
+                  type: string
+                  minLength: 1
+                  maxLength: 64
+                frequency:
+                  type: string
+                  enum:
+                    - WEEKLY
+                    - MONTHLY
+                    - QUARTERLY
+                    - YEARLY
+                startDate:
+                  anyOf:
+                    - type: string
+                      format: date
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                    - type: string
+                      format: date-time
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+                endDate:
+                  anyOf:
+                    - type: string
+                      format: date
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                    - type: "null"
+              required:
+                - type
+                - amountCents
+                - description
+                - categoryId
+                - frequency
+                - startDate
+      responses:
+        "201":
+          description: Neue Regel
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecurringRule"
+        "400":
+          description: Ungültige Eingabe; `details` nennt die Felder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Nicht gefunden, auch bei Daten anderer Nutzer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/recurring/{id}:
+    patch:
+      operationId: patchRecurringId
+      tags:
+        - Wiederkehrend und Vorlagen
+      summary: Wiederkehrende Buchung ändern oder pausieren
+      security:
+        - session: []
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 64
+            description: ID des Objekts
+          required: true
+          description: ID des Objekts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                amountCents:
+                  type: integer
+                  exclusiveMinimum: 0
+                  maximum: 100000000
+                description:
+                  type: string
+                  minLength: 1
+                  maxLength: 120
+                categoryId:
+                  type: string
+                  minLength: 1
+                  maxLength: 64
+                frequency:
+                  type: string
+                  enum:
+                    - WEEKLY
+                    - MONTHLY
+                    - QUARTERLY
+                    - YEARLY
+                endDate:
+                  anyOf:
+                    - type: string
+                      format: date
+                      pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                    - type: "null"
+                paused:
+                  description: Pausieren oder fortsetzen; verpasste Termine werden nicht nachgeholt
+                  type: boolean
+      responses:
+        "200":
+          description: Geänderte Regel
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecurringRule"
+        "400":
+          description: Ungültige Eingabe; `details` nennt die Felder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Nicht gefunden, auch bei Daten anderer Nutzer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      operationId: deleteRecurringId
+      tags:
+        - Wiederkehrend und Vorlagen
+      summary: Wiederkehrende Buchung löschen
+      description: Bereits erzeugte Buchungen bleiben.
+      security:
+        - session: []
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 64
+            description: ID des Objekts
+          required: true
+          description: ID des Objekts
+      responses:
+        "204":
+          description: Gelöscht
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Nicht gefunden, auch bei Daten anderer Nutzer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/templates:
+    get:
+      operationId: getTemplates
+      tags:
+        - Wiederkehrend und Vorlagen
+      summary: Vorlagen
+      description: Die meistgenutzten zuerst.
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Vorlagen
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Template"
+                  nextCursor:
+                    description: Für die nächste Seite; null am Ende
+                    type:
+                      - string
+                      - "null"
+                required:
+                  - items
+                  - nextCursor
+                additionalProperties: false
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    post:
+      operationId: postTemplates
+      tags:
+        - Wiederkehrend und Vorlagen
+      summary: Vorlage anlegen
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 60
+                type:
+                  type: string
+                  enum:
+                    - EXPENSE
+                    - INCOME
+                amountCents:
+                  type: integer
+                  exclusiveMinimum: 0
+                  maximum: 100000000
+                categoryId:
+                  type: string
+                  minLength: 1
+                  maxLength: 64
+                description:
+                  description: Ohne Angabe der Name
+                  type: string
+                  minLength: 1
+                  maxLength: 120
+              required:
+                - name
+                - type
+                - amountCents
+                - categoryId
+      responses:
+        "201":
+          description: Neue Vorlage
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Template"
+        "400":
+          description: Ungültige Eingabe; `details` nennt die Felder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Nicht gefunden, auch bei Daten anderer Nutzer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/templates/{id}:
+    patch:
+      operationId: patchTemplatesId
+      tags:
+        - Wiederkehrend und Vorlagen
+      summary: Vorlage ändern
+      security:
+        - session: []
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 64
+            description: ID des Objekts
+          required: true
+          description: ID des Objekts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 60
+                amountCents:
+                  type: integer
+                  exclusiveMinimum: 0
+                  maximum: 100000000
+                categoryId:
+                  type: string
+                  minLength: 1
+                  maxLength: 64
+                description:
+                  type: string
+                  minLength: 1
+                  maxLength: 120
+      responses:
+        "200":
+          description: Geänderte Vorlage
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Template"
+        "400":
+          description: Ungültige Eingabe; `details` nennt die Felder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Nicht gefunden, auch bei Daten anderer Nutzer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      operationId: deleteTemplatesId
+      tags:
+        - Wiederkehrend und Vorlagen
+      summary: Vorlage löschen
+      security:
+        - session: []
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 64
+            description: ID des Objekts
+          required: true
+          description: ID des Objekts
+      responses:
+        "204":
+          description: Gelöscht
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Nicht gefunden, auch bei Daten anderer Nutzer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/templates/{id}/apply:
+    post:
+      operationId: postTemplatesIdApply
+      tags:
+        - Wiederkehrend und Vorlagen
+      summary: Buchung aus Vorlage
+      description: Legt eine Buchung mit Datum heute an und erhöht `useCount`.
+      security:
+        - session: []
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 64
+            description: ID des Objekts
+          required: true
+          description: ID des Objekts
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                amountCents:
+                  description: Anderer Betrag als in der Vorlage; der Body darf auch fehlen
+                  type: integer
+                  exclusiveMinimum: 0
+                  maximum: 100000000
+      responses:
+        "201":
+          description: Angelegt
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionWritten"
+        "400":
+          description: Ungültige Eingabe; `details` nennt die Felder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Nicht gefunden, auch bei Daten anderer Nutzer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/receipts:
+    post:
+      operationId: postReceipts
+      tags:
+        - Belege
+      summary: Beleg hochladen
+      description: Höchstens 60 pro Stunde.
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: JPG, PNG, WebP, HEIC/HEIF oder PDF, höchstens 10 MB; JPG, PNG und WebP werden ohne Metadaten gespeichert
+                transactionId:
+                  description: Gleich mit einer Buchung verknüpfen
+                  type: string
+                  example: cmwz4srti0002sojm3yyemnjf
+              required:
+                - file
+      responses:
+        "201":
+          description: Gespeicherter Beleg
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Receipt"
+        "400":
+          description: Ungültige Eingabe; `details` nennt die Felder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Nicht gefunden, auch bei Daten anderer Nutzer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Konflikt mit vorhandenen Daten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "413":
+          description: Datei zu groß
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: Zu viele Anfragen; der Header `Retry-After` nennt die Wartezeit in Sekunden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/receipts/{id}:
+    patch:
+      operationId: patchReceiptsId
+      tags:
+        - Belege
+      summary: Beleg mit Buchung verknüpfen
+      security:
+        - session: []
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 64
+            description: ID des Objekts
+          required: true
+          description: ID des Objekts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                transactionId:
+                  anyOf:
+                    - type: string
+                      minLength: 1
+                      maxLength: 64
+                    - type: "null"
+                  description: null löst die Verknüpfung
+              required:
+                - transactionId
+      responses:
+        "200":
+          description: Beleg
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Receipt"
+        "400":
+          description: Ungültige Eingabe; `details` nennt die Felder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Nicht gefunden, auch bei Daten anderer Nutzer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Konflikt mit vorhandenen Daten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      operationId: deleteReceiptsId
+      tags:
+        - Belege
+      summary: Beleg löschen
+      description: Löscht Datei und Datensatz.
+      security:
+        - session: []
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 64
+            description: ID des Objekts
+          required: true
+          description: ID des Objekts
+      responses:
+        "204":
+          description: Gelöscht
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Nicht gefunden, auch bei Daten anderer Nutzer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/receipts/{id}/url:
+    get:
+      operationId: getReceiptsIdUrl
+      tags:
+        - Belege
+      summary: Link zum Beleg
+      description: Signierte Adresse, 5 Minuten gültig.
+      security:
+        - session: []
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 64
+            description: ID des Objekts
+          required: true
+          description: ID des Objekts
+      responses:
+        "200":
+          description: Link
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  url:
+                    type: string
+                    format: uri
+                    description: Signierte Adresse zum Abrufen der Datei
+                  expiresInSeconds:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                    example: 300
+                required:
+                  - url
+                  - expiresInSeconds
+                additionalProperties: false
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Nicht gefunden, auch bei Daten anderer Nutzer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/dashboard:
+    get:
+      operationId: getDashboard
+      tags:
+        - Übersicht und Auswertung
+      summary: Alles für die Übersicht
+      description: Holt vorher fällige Monatsabschlüsse und wiederkehrende Buchungen nach.
+      security:
+        - session: []
+      parameters:
+        - in: query
+          name: month
+          schema:
+            description: Ohne Angabe der laufende Monat
+            type: string
+            pattern: ^\d{4}-(0[1-9]|1[0-2])$
+          description: Ohne Angabe der laufende Monat
+      responses:
+        "200":
+          description: Übersicht
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dashboard"
+        "400":
+          description: Ungültige Eingabe; `details` nennt die Felder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/analytics/months:
+    get:
+      operationId: getAnalyticsMonths
+      tags:
+        - Übersicht und Auswertung
+      summary: Monatsreihe
+      security:
+        - session: []
+      parameters:
+        - in: query
+          name: count
+          schema:
+            default: 6
+            type: integer
+            minimum: 1
+            maximum: 24
+      responses:
+        "200":
+          description: Monate
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  requestedCount:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                  availableCount:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                  months:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        month:
+                          type: string
+                          pattern: ^\d{4}-(0[1-9]|1[0-2])$
+                          description: Monat als YYYY-MM, in Europe/Berlin
+                          example: 2026-10
+                        isCurrent:
+                          type: boolean
+                        hasData:
+                          type: boolean
+                        incomeCents:
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                          description: Betrag in Cent
+                          example: 2450
+                        expenseCents:
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                          description: Betrag in Cent
+                          example: 2450
+                        budgetCents:
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                          description: Betrag in Cent
+                          example: 2450
+                        balanceCents:
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                          description: Betrag in Cent
+                          example: 2450
+                        rolloverCents:
+                          anyOf:
+                            - type: integer
+                              minimum: -9007199254740991
+                              maximum: 9007199254740991
+                              description: Betrag in Cent
+                              example: 2450
+                            - type: "null"
+                          description: Übertrag des abgeschlossenen Monats; null sonst
+                      required:
+                        - month
+                        - isCurrent
+                        - hasData
+                        - incomeCents
+                        - expenseCents
+                        - budgetCents
+                        - balanceCents
+                        - rolloverCents
+                      additionalProperties: false
+                  averageExpenseCents:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                    description: Betrag in Cent
+                    example: 2450
+                  highestExpenseMonth:
+                    anyOf:
+                      - type: object
+                        properties:
+                          month:
+                            type: string
+                            pattern: ^\d{4}-(0[1-9]|1[0-2])$
+                            description: Monat als YYYY-MM, in Europe/Berlin
+                            example: 2026-10
+                          expenseCents:
+                            type: integer
+                            minimum: -9007199254740991
+                            maximum: 9007199254740991
+                            description: Betrag in Cent
+                            example: 2450
+                        required:
+                          - month
+                          - expenseCents
+                        additionalProperties: false
+                      - type: "null"
+                  rolloverTotalCents:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                    description: Betrag in Cent
+                    example: 2450
+                required:
+                  - requestedCount
+                  - availableCount
+                  - months
+                  - averageExpenseCents
+                  - highestExpenseMonth
+                  - rolloverTotalCents
+                additionalProperties: false
+        "400":
+          description: Ungültige Eingabe; `details` nennt die Felder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/analytics/daily:
+    get:
+      operationId: getAnalyticsDaily
+      tags:
+        - Übersicht und Auswertung
+      summary: Ausgaben pro Tag ohne Fixkosten
+      security:
+        - session: []
+      parameters:
+        - in: query
+          name: month
+          schema:
+            type: string
+            pattern: ^\d{4}-(0[1-9]|1[0-2])$
+          required: true
+      responses:
+        "200":
+          description: Tage
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  month:
+                    type: string
+                    pattern: ^\d{4}-(0[1-9]|1[0-2])$
+                    description: Monat als YYYY-MM, in Europe/Berlin
+                    example: 2026-10
+                  days:
+                    type: array
+                    items:
+                      type: integer
+                      minimum: -9007199254740991
+                      maximum: 9007199254740991
+                      description: Betrag in Cent
+                      example: 2450
+                    description: Ausgaben ohne Fixkosten, ein Eintrag je Tag
+                  totalCents:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                    description: Betrag in Cent
+                    example: 2450
+                required:
+                  - month
+                  - days
+                  - totalCents
+                additionalProperties: false
+        "400":
+          description: Ungültige Eingabe; `details` nennt die Felder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/analytics/weekdays:
+    get:
+      operationId: getAnalyticsWeekdays
+      tags:
+        - Übersicht und Auswertung
+      summary: Durchschnitt je Wochentag ohne Fixkosten
+      security:
+        - session: []
+      parameters:
+        - in: query
+          name: month
+          schema:
+            type: string
+            pattern: ^\d{4}-(0[1-9]|1[0-2])$
+          required: true
+      responses:
+        "200":
+          description: Wochentage
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  month:
+                    type: string
+                    pattern: ^\d{4}-(0[1-9]|1[0-2])$
+                    description: Monat als YYYY-MM, in Europe/Berlin
+                    example: 2026-10
+                  weekdays:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        weekday:
+                          type: string
+                          enum:
+                            - Mo
+                            - Di
+                            - Mi
+                            - Do
+                            - Fr
+                            - Sa
+                            - So
+                        totalCents:
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                          description: Betrag in Cent
+                          example: 2450
+                        dayCount:
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                        averageCents:
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                          description: Betrag in Cent
+                          example: 2450
+                      required:
+                        - weekday
+                        - totalCents
+                        - dayCount
+                        - averageCents
+                      additionalProperties: false
+                required:
+                  - month
+                  - weekdays
+                additionalProperties: false
+        "400":
+          description: Ungültige Eingabe; `details` nennt die Felder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/analytics/category-change:
+    get:
+      operationId: getAnalyticsCategoryChange
+      tags:
+        - Übersicht und Auswertung
+      summary: Veränderung je Kategorie zum Vormonat
+      security:
+        - session: []
+      parameters:
+        - in: query
+          name: month
+          schema:
+            type: string
+            pattern: ^\d{4}-(0[1-9]|1[0-2])$
+          required: true
+      responses:
+        "200":
+          description: Kategorien
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  month:
+                    type: string
+                    pattern: ^\d{4}-(0[1-9]|1[0-2])$
+                    description: Monat als YYYY-MM, in Europe/Berlin
+                    example: 2026-10
+                  previousMonth:
+                    type: string
+                    pattern: ^\d{4}-(0[1-9]|1[0-2])$
+                    description: Monat als YYYY-MM, in Europe/Berlin
+                    example: 2026-10
+                  categories:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          description: ID eines Objekts
+                          example: cmwz4srti0002sojm3yyemnjf
+                        name:
+                          type: string
+                        color:
+                          type: string
+                          example: "#C98500"
+                        currentCents:
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                          description: Betrag in Cent
+                          example: 2450
+                        previousCents:
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                          description: Betrag in Cent
+                          example: 2450
+                        changePct:
+                          anyOf:
+                            - type: integer
+                              minimum: -9007199254740991
+                              maximum: 9007199254740991
+                              description: Prozent, ganzzahlig gerundet
+                              example: 84
+                            - type: "null"
+                          description: null, wenn der Vormonat 0 war
+                      required:
+                        - id
+                        - name
+                        - color
+                        - currentCents
+                        - previousCents
+                        - changePct
+                      additionalProperties: false
+                required:
+                  - month
+                  - previousMonth
+                  - categories
+                additionalProperties: false
+        "400":
+          description: Ungültige Eingabe; `details` nennt die Felder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/goals:
+    get:
+      operationId: getGoals
+      tags:
+        - Sparziele
+      summary: Aktive Sparziele mit Prognose
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Sparziele
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Goal"
+                  nextCursor:
+                    description: Für die nächste Seite; null am Ende
+                    type:
+                      - string
+                      - "null"
+                  totalCents:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                    description: Stand aller aktiven Ziele
+                    example: 2450
+                required:
+                  - items
+                  - nextCursor
+                  - totalCents
+                additionalProperties: false
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    post:
+      operationId: postGoals
+      tags:
+        - Sparziele
+      summary: Sparziel anlegen
+      description: Die Anteile aller Ziele werden neu verteilt. Höchstens 20 aktive Ziele.
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 60
+                targetCents:
+                  type: integer
+                  exclusiveMinimum: 0
+                  maximum: 100000000
+                targetDate:
+                  type: string
+                  format: date
+                  pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                  description: In der Zukunft, höchstens 50 Jahre voraus
+                startCents:
+                  description: Was schon angespart ist
+                  anyOf:
+                    - type: integer
+                      exclusiveMinimum: 0
+                      maximum: 100000000
+                    - type: number
+                      const: 0
+              required:
+                - name
+                - targetCents
+                - targetDate
+              additionalProperties: false
+      responses:
+        "201":
+          description: Neues Sparziel
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Goal"
+        "400":
+          description: Ungültige Eingabe; `details` nennt die Felder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Konflikt mit vorhandenen Daten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/goals/{id}:
+    patch:
+      operationId: patchGoalsId
+      tags:
+        - Sparziele
+      summary: Sparziel ändern
+      security:
+        - session: []
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 64
+            description: ID des Objekts
+          required: true
+          description: ID des Objekts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 60
+                targetCents:
+                  type: integer
+                  exclusiveMinimum: 0
+                  maximum: 100000000
+                targetDate:
+                  type: string
+                  format: date
+                  pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                  description: In der Zukunft, höchstens 50 Jahre voraus
+              additionalProperties: false
+      responses:
+        "200":
+          description: Sparziel
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Goal"
+        "400":
+          description: Ungültige Eingabe; `details` nennt die Felder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Nicht gefunden, auch bei Daten anderer Nutzer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      operationId: deleteGoalsId
+      tags:
+        - Sparziele
+      summary: Sparziel archivieren
+      description: Ziel und Überträge bleiben für die Historie; sein Anteil geht an die anderen Ziele.
+      security:
+        - session: []
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 64
+            description: ID des Objekts
+          required: true
+          description: ID des Objekts
+      responses:
+        "204":
+          description: Archiviert
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Nicht gefunden, auch bei Daten anderer Nutzer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/goals/shares:
+    put:
+      operationId: putGoalsShares
+      tags:
+        - Sparziele
+      summary: Anteile verteilen
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                shares:
+                  minItems: 1
+                  maxItems: 20
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      goalId:
+                        type: string
+                        minLength: 1
+                        maxLength: 64
+                      sharePct:
+                        type: integer
+                        minimum: 0
+                        maximum: 100
+                    required:
+                      - goalId
+                      - sharePct
+                  description: Jedes aktive Ziel genau einmal; zusammen 100
+              required:
+                - shares
+      responses:
+        "200":
+          description: Sparziele
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Goal"
+                  nextCursor:
+                    description: Für die nächste Seite; null am Ende
+                    type:
+                      - string
+                      - "null"
+                  totalCents:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                    description: Stand aller aktiven Ziele
+                    example: 2450
+                required:
+                  - items
+                  - nextCursor
+                  - totalCents
+                additionalProperties: false
+        "400":
+          description: Ungültige Eingabe; `details` nennt die Felder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Nicht gefunden, auch bei Daten anderer Nutzer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/goals/transfers:
+    get:
+      operationId: getGoalsTransfers
+      tags:
+        - Sparziele
+      summary: Überträge je abgeschlossenem Monat
+      security:
+        - session: []
+      parameters:
+        - in: query
+          name: months
+          schema:
+            default: 6
+            type: integer
+            minimum: 1
+            maximum: 24
+      responses:
+        "200":
+          description: Überträge
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  months:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        month:
+                          type: string
+                          pattern: ^\d{4}-(0[1-9]|1[0-2])$
+                          description: Monat als YYYY-MM, in Europe/Berlin
+                          example: 2026-10
+                        rolloverCents:
+                          type: integer
+                          minimum: -9007199254740991
+                          maximum: 9007199254740991
+                          description: Betrag in Cent
+                          example: 2450
+                        reason:
+                          anyOf:
+                            - type: string
+                              enum:
+                                - OVER_BUDGET
+                                - NOTHING_LEFT
+                                - NO_BOOKINGS
+                                - NO_OPEN_GOAL
+                            - type: "null"
+                          description: Warum der Monat nichts verteilt hat; null, wenn er verteilt hat
+                        goals:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              goalId:
+                                type: string
+                                description: ID eines Objekts
+                                example: cmwz4srti0002sojm3yyemnjf
+                              name:
+                                type: string
+                              amountCents:
+                                type: integer
+                                minimum: -9007199254740991
+                                maximum: 9007199254740991
+                                description: Betrag in Cent
+                                example: 2450
+                            required:
+                              - goalId
+                              - name
+                              - amountCents
+                            additionalProperties: false
+                      required:
+                        - month
+                        - rolloverCents
+                        - reason
+                        - goals
+                      additionalProperties: false
+                required:
+                  - months
+                additionalProperties: false
+        "400":
+          description: Ungültige Eingabe; `details` nennt die Felder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/forecast:
+    get:
+      operationId: getForecast
+      tags:
+        - Prognose und Empfehlungen
+      summary: Prognose
+      description: Aus den 6 Monaten vor dem laufenden, soweit sie Buchungen haben.
+      security:
+        - session: []
+      parameters:
+        - in: query
+          name: months
+          schema:
+            default: "12"
+            type: string
+            enum:
+              - "3"
+              - "6"
+              - "12"
+      responses:
+        "200":
+          description: Prognose
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Forecast"
+        "400":
+          description: Ungültige Eingabe; `details` nennt die Felder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/recommendations:
+    get:
+      operationId: getRecommendations
+      tags:
+        - Prognose und Empfehlungen
+      summary: Budget-Empfehlungen
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Empfehlungen
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Recommendations"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/recommendations/apply:
+    post:
+      operationId: postRecommendationsApply
+      tags:
+        - Prognose und Empfehlungen
+      summary: Empfehlungen übernehmen
+      description: Setzt die Budgets ab dem nächsten Monat.
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                items:
+                  minItems: 1
+                  maxItems: 100
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      categoryId:
+                        type: string
+                        minLength: 1
+                        maxLength: 64
+                      amountCents:
+                        type: integer
+                        minimum: 0
+                        maximum: 2147483647
+                    required:
+                      - categoryId
+                      - amountCents
+              required:
+                - items
+      responses:
+        "200":
+          description: Budgets des nächsten Monats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BudgetMonth"
+        "400":
+          description: Ungültige Eingabe; `details` nennt die Felder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Nicht gefunden, auch bei Daten anderer Nutzer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/recommendations/dismiss:
+    post:
+      operationId: postRecommendationsDismiss
+      tags:
+        - Prognose und Empfehlungen
+      summary: Empfehlung ausblenden
+      description: 3 Monate lang nicht mehr vorschlagen.
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                categoryId:
+                  type: string
+                  minLength: 1
+                  maxLength: 64
+              required:
+                - categoryId
+      responses:
+        "200":
+          description: Ausgeblendet
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  categoryId:
+                    type: string
+                    description: ID eines Objekts
+                    example: cmwz4srti0002sojm3yyemnjf
+                  until:
+                    type: string
+                    pattern: ^\d{4}-(0[1-9]|1[0-2])$
+                    description: Ab diesem Monat wird wieder vorgeschlagen
+                    example: 2026-10
+                required:
+                  - categoryId
+                  - until
+                additionalProperties: false
+        "400":
+          description: Ungültige Eingabe; `details` nennt die Felder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Nicht gefunden, auch bei Daten anderer Nutzer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/alerts:
+    get:
+      operationId: getAlerts
+      tags:
+        - Warnungen
+      summary: Warnungen
+      description: Neueste zuerst.
+      security:
+        - session: []
+      parameters:
+        - in: query
+          name: open
+          schema:
+            description: "true: nur offene Warnungen"
+            default: "false"
+            type: string
+            enum:
+              - "true"
+              - "false"
+          description: "true: nur offene Warnungen"
+        - in: query
+          name: cursor
+          schema:
+            type: string
+            maxLength: 200
+        - in: query
+          name: limit
+          schema:
+            default: 50
+            type: integer
+            minimum: 1
+            maximum: 100
+      responses:
+        "200":
+          description: Warnungen
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Alert"
+                  nextCursor:
+                    description: Für die nächste Seite; null am Ende
+                    type:
+                      - string
+                      - "null"
+                required:
+                  - items
+                  - nextCursor
+                additionalProperties: false
+        "400":
+          description: Ungültige Eingabe; `details` nennt die Felder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/alerts/{id}/ack:
+    post:
+      operationId: postAlertsIdAck
+      tags:
+        - Warnungen
+      summary: Warnung bestätigen
+      description: „Das war ich“ oder „Gesehen“.
+      security:
+        - session: []
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 64
+            description: ID des Objekts
+          required: true
+          description: ID des Objekts
+      responses:
+        "200":
+          description: Die Warnung
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Alert"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Nicht gefunden, auch bei Daten anderer Nutzer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/export:
+    post:
+      operationId: postExport
+      tags:
+        - Export
+      summary: Finanzübersicht als PDF oder CSV
+      description: Höchstens 10 pro Stunde.
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                format:
+                  type: string
+                  enum:
+                    - pdf
+                    - csv
+                include:
+                  description: Nicht genannte Teile sind abgewählt
+                  default: {}
+                  type: object
+                  properties:
+                    forecastMonths:
+                      default: null
+                      description: Prognose über so viele Monate; null ohne Prognose
+                      anyOf:
+                        - type: number
+                          enum:
+                            - 3
+                            - 6
+                            - 12
+                        - type: "null"
+                    budgets:
+                      default: false
+                      type: boolean
+                    transactions:
+                      default: false
+                      description: Einzelbuchungen der 12 abgeschlossenen Monate
+                      type: boolean
+                    goals:
+                      default: false
+                      type: boolean
+                  additionalProperties: false
+              required:
+                - format
+      responses:
+        "200":
+          description: Die Datei
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+            text/csv:
+              schema:
+                type: string
+                format: binary
+        "400":
+          description: Ungültige Eingabe; `details` nennt die Felder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: E-Mail-Adresse nicht bestätigt (`EMAIL_NOT_VERIFIED`) oder Anfrage von fremder Seite (`FORBIDDEN_ORIGIN`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: Zu viele Anfragen; der Header `Retry-After` nennt die Wartezeit in Sekunden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/health:
+    get:
+      operationId: getHealth
+      tags:
+        - Betrieb
+      summary: Datenbank und Speicher erreichbar
+      security: []
+      responses:
+        "200":
+          description: Alles erreichbar
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    const: true
+                required:
+                  - ok
+                additionalProperties: false
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: Datenbank oder Speicher nicht erreichbar
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/cron/recurring:
+    post:
+      operationId: postCronRecurring
+      tags:
+        - Betrieb
+      summary: Fällige wiederkehrende Buchungen anlegen
+      security:
+        - cron: []
+      responses:
+        "200":
+          description: Ergebnis
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  created:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                    description: Neu angelegte Buchungen
+                required:
+                  - created
+                additionalProperties: false
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/cron/month-close:
+    post:
+      operationId: postCronMonthClose
+      tags:
+        - Betrieb
+      summary: Abgeschlossene Monate abschließen
+      description: Für alle Nutzer; ein zweiter Lauf ändert nichts.
+      security:
+        - cron: []
+      responses:
+        "200":
+          description: Ergebnis
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  closed:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                    description: Neu abgeschlossene Monate über alle Nutzer
+                required:
+                  - closed
+                additionalProperties: false
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/cron/cleanup:
+    post:
+      operationId: postCronCleanup
+      tags:
+        - Betrieb
+      summary: Aufräumen
+      description: Dateien gelöschter Konten, Protokoll älter als 90 Tage, abgelaufene Sessions und Links.
+      security:
+        - cron: []
+      responses:
+        "200":
+          description: Ergebnis
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  storageDeleted:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                    description: Gelöschte Dateibereiche gelöschter Konten
+                  storagePending:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                    description: Noch offen, beim nächsten Lauf neu versucht
+                  auditDeleted:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                    description: Protokolleinträge älter als 90 Tage
+                required:
+                  - storageDeleted
+                  - storagePending
+                  - auditDeleted
+                additionalProperties: false
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Unerwarteter Fehler, ohne Einzelheiten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  schemas:
+    TransactionInput:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+            - EXPENSE
+            - INCOME
+        amountCents:
+          type: integer
+          exclusiveMinimum: 0
+          maximum: 100000000
+        date:
+          anyOf:
+            - type: string
+              format: date
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+            - type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+          description: Tag (YYYY-MM-DD) oder Zeitpunkt mit Zeitzone, höchstens 1 Jahr voraus
+        description:
+          type: string
+          minLength: 1
+          maxLength: 120
+        categoryId:
+          type: string
+          minLength: 1
+          maxLength: 64
+        note:
+          anyOf:
+            - type: string
+              maxLength: 1000
+            - type: "null"
+        recurring:
+          description: "Gesetzt: Es entsteht eine wiederkehrende Buchung, die erste sofort"
+          anyOf:
+            - type: object
+              properties:
+                frequency:
+                  type: string
+                  enum:
+                    - WEEKLY
+                    - MONTHLY
+                    - QUARTERLY
+                    - YEARLY
+              required:
+                - frequency
+            - type: "null"
+      required:
+        - type
+        - amountCents
+        - date
+        - description
+        - categoryId
+    TransactionUpdate:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+            - EXPENSE
+            - INCOME
+        amountCents:
+          type: integer
+          exclusiveMinimum: 0
+          maximum: 100000000
+        date:
+          anyOf:
+            - type: string
+              format: date
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+            - type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+          description: Tag (YYYY-MM-DD) oder Zeitpunkt mit Zeitzone, höchstens 1 Jahr voraus
+        description:
+          type: string
+          minLength: 1
+          maxLength: 120
+        categoryId:
+          type: string
+          minLength: 1
+          maxLength: 64
+        note:
+          anyOf:
+            - type: string
+              maxLength: 1000
+            - type: "null"
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              example: NOT_FOUND
+            message:
+              type: string
+              description: Für Nutzer, auf Deutsch
+              example: Buchung nicht gefunden.
+            details:
+              description: Je nach Fehler, etwa die Felder einer ungültigen Eingabe
+          required:
+            - code
+            - message
+          additionalProperties: false
+      required:
+        - error
+      additionalProperties: false
+    Profile:
+      type: object
+      properties:
+        user:
+          type: object
+          properties:
+            id:
+              type: string
+              description: ID eines Objekts
+              example: cmwz4srti0002sojm3yyemnjf
+            email:
+              type: string
+              format: email
+              pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+            name:
+              type: string
+            firstName:
+              type:
+                - string
+                - "null"
+            lastName:
+              type:
+                - string
+                - "null"
+            accountNotes:
+              type:
+                - string
+                - "null"
+          required:
+            - id
+            - email
+            - name
+            - firstName
+            - lastName
+            - accountNotes
+          additionalProperties: false
+        settings:
+          type: object
+          properties:
+            theme:
+              type: string
+              enum:
+                - DARK
+                - LIGHT
+                - SYSTEM
+            showHelp:
+              type: boolean
+            warnThresholdPct:
+              type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+              description: Prozent, ganzzahlig gerundet
+              example: 84
+            anomalyEnabled:
+              type: boolean
+            anomalyCount:
+              type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+            anomalyMinCents:
+              type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+              description: Betrag in Cent
+              example: 2450
+            anomalyWindowHours:
+              type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+            monthlyTotalCents:
+              anyOf:
+                - type: integer
+                  minimum: -9007199254740991
+                  maximum: 9007199254740991
+                  description: Betrag in Cent
+                  example: 2450
+                - type: "null"
+          required:
+            - theme
+            - showHelp
+            - warnThresholdPct
+            - anomalyEnabled
+            - anomalyCount
+            - anomalyMinCents
+            - anomalyWindowHours
+            - monthlyTotalCents
+          additionalProperties: false
+      required:
+        - user
+        - settings
+      additionalProperties: false
+    Category:
+      type: object
+      properties:
+        id:
+          type: string
+          description: ID eines Objekts
+          example: cmwz4srti0002sojm3yyemnjf
+        name:
+          type: string
+        color:
+          type: string
+          example: "#C98500"
+        kind:
+          type: string
+          enum:
+            - EXPENSE
+            - INCOME
+        sortOrder:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+        archivedAt:
+          anyOf:
+            - type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+              description: Zeitpunkt in UTC
+              example: 2026-10-12T08:00:00.000Z
+            - type: "null"
+        budgetCents:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+          description: Budget des laufenden Monats, 0 ohne Budget
+          example: 2450
+      required:
+        - id
+        - name
+        - color
+        - kind
+        - sortOrder
+        - archivedAt
+        - budgetCents
+      additionalProperties: false
+    BudgetMonth:
+      type: object
+      properties:
+        month:
+          type: string
+          pattern: ^\d{4}-(0[1-9]|1[0-2])$
+          description: Monat als YYYY-MM, in Europe/Berlin
+          example: 2026-10
+        totalCents:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+          description: Gesamtziel, ohne Gesamtziel die Summe der Budgets
+          example: 2450
+        assignedCents:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+          description: Betrag in Cent
+          example: 2450
+        freeCents:
+          anyOf:
+            - type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+              description: Betrag in Cent
+              example: 2450
+            - type: "null"
+          description: Gesamtziel minus verteilte Budgets; null ohne Gesamtziel
+        spentCents:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+          description: Betrag in Cent
+          example: 2450
+        warnThresholdPct:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+          description: Prozent, ganzzahlig gerundet
+          example: 84
+        categories:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                description: ID eines Objekts
+                example: cmwz4srti0002sojm3yyemnjf
+              name:
+                type: string
+              color:
+                type: string
+                example: "#C98500"
+              budgetCents:
+                type: integer
+                minimum: -9007199254740991
+                maximum: 9007199254740991
+                description: Betrag in Cent
+                example: 2450
+              spentCents:
+                type: integer
+                minimum: -9007199254740991
+                maximum: 9007199254740991
+                description: Betrag in Cent
+                example: 2450
+              utilizationPct:
+                type: integer
+                minimum: -9007199254740991
+                maximum: 9007199254740991
+                description: Prozent, ganzzahlig gerundet
+                example: 84
+              status:
+                $ref: "#/components/schemas/BudgetStatus"
+              budgetSharePct:
+                type: integer
+                minimum: -9007199254740991
+                maximum: 9007199254740991
+                description: Anteil am verteilten Budget
+                example: 84
+            required:
+              - id
+              - name
+              - color
+              - budgetCents
+              - spentCents
+              - utilizationPct
+              - status
+              - budgetSharePct
+            additionalProperties: false
+      required:
+        - month
+        - totalCents
+        - assignedCents
+        - freeCents
+        - spentCents
+        - warnThresholdPct
+        - categories
+      additionalProperties: false
+    BudgetStatus:
+      type: string
+      enum:
+        - OK
+        - WARN
+        - FULL
+        - OVER
+      description: OK, WARN ab der Warnschwelle, FULL genau ausgeschöpft, OVER überschritten
+    Transaction:
+      type: object
+      properties:
+        id:
+          type: string
+          description: ID eines Objekts
+          example: cmwz4srti0002sojm3yyemnjf
+        type:
+          type: string
+          enum:
+            - EXPENSE
+            - INCOME
+        amountCents:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+          description: Betrag in Cent
+          example: 2450
+        date:
+          type: string
+          format: date
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+          description: Tag als YYYY-MM-DD, in Europe/Berlin
+          example: 2026-10-12
+        bookedAt:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+          description: Zeitpunkt in UTC
+          example: 2026-10-12T08:00:00.000Z
+        month:
+          type: string
+          pattern: ^\d{4}-(0[1-9]|1[0-2])$
+          description: Monat als YYYY-MM, in Europe/Berlin
+          example: 2026-10
+        description:
+          type: string
+        note:
+          type:
+            - string
+            - "null"
+        category:
+          $ref: "#/components/schemas/CategoryRef"
+        isRecurring:
+          type: boolean
+        hasReceipt:
+          type: boolean
+        flagged:
+          type: boolean
+          description: Teil einer offenen Warnung zu ungewöhnlichen Ausgaben
+      required:
+        - id
+        - type
+        - amountCents
+        - date
+        - bookedAt
+        - month
+        - description
+        - note
+        - category
+        - isRecurring
+        - hasReceipt
+        - flagged
+      additionalProperties: false
+    CategoryRef:
+      type: object
+      properties:
+        id:
+          type: string
+          description: ID eines Objekts
+          example: cmwz4srti0002sojm3yyemnjf
+        name:
+          type: string
+        color:
+          type: string
+          example: "#C98500"
+      required:
+        - id
+        - name
+        - color
+      additionalProperties: false
+    TransactionWritten:
+      type: object
+      properties:
+        transaction:
+          $ref: "#/components/schemas/Transaction"
+        budgetImpact:
+          anyOf:
+            - $ref: "#/components/schemas/BudgetImpact"
+            - type: "null"
+          description: Nur bei Ausgaben
+        alerts:
+          type: array
+          items:
+            $ref: "#/components/schemas/Alert"
+          description: Warnungen, die durch diese Buchung entstanden sind
+      required:
+        - transaction
+        - budgetImpact
+        - alerts
+      additionalProperties: false
+    BudgetImpact:
+      type: object
+      properties:
+        categoryId:
+          type: string
+          description: ID eines Objekts
+          example: cmwz4srti0002sojm3yyemnjf
+        spentCents:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+          description: Betrag in Cent
+          example: 2450
+        budgetCents:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+          description: Betrag in Cent
+          example: 2450
+        utilizationPct:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+          description: Prozent, ganzzahlig gerundet
+          example: 84
+        status:
+          $ref: "#/components/schemas/BudgetStatus"
+      required:
+        - categoryId
+        - spentCents
+        - budgetCents
+        - utilizationPct
+        - status
+      additionalProperties: false
+    Alert:
+      type: object
+      properties:
+        id:
+          type: string
+          description: ID eines Objekts
+          example: cmwz4srti0002sojm3yyemnjf
+        kind:
+          type: string
+          enum:
+            - BUDGET_THRESHOLD
+            - BUDGET_EXCEEDED
+            - ANOMALY
+        month:
+          type: string
+          pattern: ^\d{4}-(0[1-9]|1[0-2])$
+          description: Monat als YYYY-MM, in Europe/Berlin
+          example: 2026-10
+        categoryId:
+          anyOf:
+            - type: string
+              description: ID eines Objekts
+              example: cmwz4srti0002sojm3yyemnjf
+            - type: "null"
+        transactionIds:
+          type: array
+          items:
+            type: string
+            description: ID eines Objekts
+            example: cmwz4srti0002sojm3yyemnjf
+        message:
+          type: string
+          description: Fertiger Text auf Deutsch
+        createdAt:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+          description: Zeitpunkt in UTC
+          example: 2026-10-12T08:00:00.000Z
+        acknowledged:
+          type: boolean
+      required:
+        - id
+        - kind
+        - month
+        - categoryId
+        - transactionIds
+        - message
+        - createdAt
+        - acknowledged
+      additionalProperties: false
+    TransactionUpdated:
+      type: object
+      properties:
+        transaction:
+          $ref: "#/components/schemas/Transaction"
+        budgetImpact:
+          anyOf:
+            - $ref: "#/components/schemas/BudgetImpact"
+            - type: "null"
+          description: Nur bei Ausgaben
+        alerts:
+          type: array
+          items:
+            $ref: "#/components/schemas/Alert"
+          description: Warnungen, die durch diese Buchung entstanden sind
+        warning:
+          description: Der Monat ist abgeschlossen; sein Übertrag bleibt unverändert
+          type: string
+          const: MONTH_CLOSED
+      required:
+        - transaction
+        - budgetImpact
+        - alerts
+      additionalProperties: false
+    RecurringRule:
+      type: object
+      properties:
+        id:
+          type: string
+          description: ID eines Objekts
+          example: cmwz4srti0002sojm3yyemnjf
+        type:
+          type: string
+          enum:
+            - EXPENSE
+            - INCOME
+        amountCents:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+          description: Betrag in Cent
+          example: 2450
+        description:
+          type: string
+        frequency:
+          type: string
+          enum:
+            - WEEKLY
+            - MONTHLY
+            - QUARTERLY
+            - YEARLY
+        startDate:
+          type: string
+          format: date
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+          description: Tag als YYYY-MM-DD, in Europe/Berlin
+          example: 2026-10-12
+        endDate:
+          anyOf:
+            - type: string
+              format: date
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+              description: Tag als YYYY-MM-DD, in Europe/Berlin
+              example: 2026-10-12
+            - type: "null"
+        nextRunDate:
+          type: string
+          format: date
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+          description: Tag als YYYY-MM-DD, in Europe/Berlin
+          example: 2026-10-12
+        paused:
+          type: boolean
+        category:
+          $ref: "#/components/schemas/CategoryRef"
+      required:
+        - id
+        - type
+        - amountCents
+        - description
+        - frequency
+        - startDate
+        - endDate
+        - nextRunDate
+        - paused
+        - category
+      additionalProperties: false
+    Template:
+      type: object
+      properties:
+        id:
+          type: string
+          description: ID eines Objekts
+          example: cmwz4srti0002sojm3yyemnjf
+        name:
+          type: string
+        type:
+          type: string
+          enum:
+            - EXPENSE
+            - INCOME
+        amountCents:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+          description: Betrag in Cent
+          example: 2450
+        description:
+          type: string
+        useCount:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+        category:
+          $ref: "#/components/schemas/CategoryRef"
+      required:
+        - id
+        - name
+        - type
+        - amountCents
+        - description
+        - useCount
+        - category
+      additionalProperties: false
+    Receipt:
+      type: object
+      properties:
+        id:
+          type: string
+          description: ID eines Objekts
+          example: cmwz4srti0002sojm3yyemnjf
+        transactionId:
+          anyOf:
+            - type: string
+              description: ID eines Objekts
+              example: cmwz4srti0002sojm3yyemnjf
+            - type: "null"
+        fileName:
+          type: string
+        mimeType:
+          type: string
+        sizeBytes:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+        uploadedAt:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+          description: Zeitpunkt in UTC
+          example: 2026-10-12T08:00:00.000Z
+      required:
+        - id
+        - transactionId
+        - fileName
+        - mimeType
+        - sizeBytes
+        - uploadedAt
+      additionalProperties: false
+    Dashboard:
+      type: object
+      properties:
+        month:
+          type: string
+          pattern: ^\d{4}-(0[1-9]|1[0-2])$
+          description: Monat als YYYY-MM, in Europe/Berlin
+          example: 2026-10
+        today:
+          type: string
+          format: date
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+          description: Tag als YYYY-MM-DD, in Europe/Berlin
+          example: 2026-10-12
+        isCurrent:
+          type: boolean
+        daysInMonth:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+        totals:
+          type: object
+          properties:
+            incomeCents:
+              type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+              description: Betrag in Cent
+              example: 2450
+            expenseCents:
+              type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+              description: Betrag in Cent
+              example: 2450
+            budgetCents:
+              type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+              description: Betrag in Cent
+              example: 2450
+            remainingCents:
+              type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+              description: Betrag in Cent
+              example: 2450
+            utilizationPct:
+              type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+              description: Prozent, ganzzahlig gerundet
+              example: 84
+          required:
+            - incomeCents
+            - expenseCents
+            - budgetCents
+            - remainingCents
+            - utilizationPct
+          additionalProperties: false
+        deltas:
+          type: object
+          properties:
+            incomePct:
+              description: Veränderung zum Vormonat mit einer Nachkommastelle; null, wenn der Vormonat 0 war
+              type:
+                - number
+                - "null"
+            expensePct:
+              description: Veränderung zum Vormonat mit einer Nachkommastelle; null, wenn der Vormonat 0 war
+              type:
+                - number
+                - "null"
+            balancePct:
+              description: Veränderung zum Vormonat mit einer Nachkommastelle; null, wenn der Vormonat 0 war
+              type:
+                - number
+                - "null"
+          required:
+            - incomePct
+            - expensePct
+            - balancePct
+          additionalProperties: false
+        sparklines:
+          type: object
+          properties:
+            income:
+              type: array
+              items:
+                type: integer
+                minimum: -9007199254740991
+                maximum: 9007199254740991
+                description: Betrag in Cent
+                example: 2450
+            expense:
+              type: array
+              items:
+                type: integer
+                minimum: -9007199254740991
+                maximum: 9007199254740991
+                description: Betrag in Cent
+                example: 2450
+            balance:
+              type: array
+              items:
+                type: integer
+                minimum: -9007199254740991
+                maximum: 9007199254740991
+                description: Betrag in Cent
+                example: 2450
+          required:
+            - income
+            - expense
+            - balance
+          additionalProperties: false
+        burn:
+          type: object
+          properties:
+            cumulative:
+              type: array
+              items:
+                type: integer
+                minimum: -9007199254740991
+                maximum: 9007199254740991
+                description: Betrag in Cent
+                example: 2450
+              description: Ausgaben bis einschließlich Tag 1, 2, … bis heute
+            planStartCents:
+              type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+              description: Fixkosten vom 1., Start des Plan-Tempos
+              example: 2450
+            projectedEndCents:
+              type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+              description: Betrag in Cent
+              example: 2450
+            projectedOverCents:
+              type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+              description: Betrag in Cent
+              example: 2450
+            dailyPaceCents:
+              type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+              description: Betrag in Cent
+              example: 2450
+          required:
+            - cumulative
+            - planStartCents
+            - projectedEndCents
+            - projectedOverCents
+            - dailyPaceCents
+          additionalProperties: false
+        categories:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                description: ID eines Objekts
+                example: cmwz4srti0002sojm3yyemnjf
+              name:
+                type: string
+              color:
+                type: string
+                example: "#C98500"
+              budgetCents:
+                type: integer
+                minimum: -9007199254740991
+                maximum: 9007199254740991
+                description: Betrag in Cent
+                example: 2450
+              spentCents:
+                type: integer
+                minimum: -9007199254740991
+                maximum: 9007199254740991
+                description: Betrag in Cent
+                example: 2450
+              utilizationPct:
+                type: integer
+                minimum: -9007199254740991
+                maximum: 9007199254740991
+                description: Prozent, ganzzahlig gerundet
+                example: 84
+              status:
+                $ref: "#/components/schemas/BudgetStatus"
+              sharePct:
+                type: integer
+                minimum: -9007199254740991
+                maximum: 9007199254740991
+                description: Anteil an allen Ausgaben des Monats
+                example: 84
+            required:
+              - id
+              - name
+              - color
+              - budgetCents
+              - spentCents
+              - utilizationPct
+              - status
+              - sharePct
+            additionalProperties: false
+        recent:
+          type: array
+          items:
+            $ref: "#/components/schemas/Transaction"
+          description: Die 6 neuesten Buchungen des Monats
+        goal:
+          anyOf:
+            - type: object
+              properties:
+                id:
+                  type: string
+                  description: ID eines Objekts
+                  example: cmwz4srti0002sojm3yyemnjf
+                name:
+                  type: string
+                currentCents:
+                  type: integer
+                  minimum: -9007199254740991
+                  maximum: 9007199254740991
+                  description: Betrag in Cent
+                  example: 2450
+                targetCents:
+                  type: integer
+                  minimum: -9007199254740991
+                  maximum: 9007199254740991
+                  description: Betrag in Cent
+                  example: 2450
+                targetDate:
+                  type: string
+                  format: date
+                  pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                  description: Tag als YYYY-MM-DD, in Europe/Berlin
+                  example: 2026-10-12
+                projectedReachMonth:
+                  anyOf:
+                    - type: string
+                      pattern: ^\d{4}-(0[1-9]|1[0-2])$
+                      description: Monat als YYYY-MM, in Europe/Berlin
+                      example: 2026-10
+                    - type: "null"
+                lastTransferCents:
+                  type: integer
+                  minimum: -9007199254740991
+                  maximum: 9007199254740991
+                  description: Betrag in Cent
+                  example: 2450
+              required:
+                - id
+                - name
+                - currentCents
+                - targetCents
+                - targetDate
+                - projectedReachMonth
+                - lastTransferCents
+              additionalProperties: false
+            - type: "null"
+          description: Das Sparziel mit dem größten Anteil; null ohne aktives Ziel
+        alerts:
+          type: array
+          items:
+            $ref: "#/components/schemas/Alert"
+          description: Offene Budget-Warnungen des Monats und alle offenen Anomalien
+      required:
+        - month
+        - today
+        - isCurrent
+        - daysInMonth
+        - totals
+        - deltas
+        - sparklines
+        - burn
+        - categories
+        - recent
+        - goal
+        - alerts
+      additionalProperties: false
+    Goal:
+      type: object
+      properties:
+        id:
+          type: string
+          description: ID eines Objekts
+          example: cmwz4srti0002sojm3yyemnjf
+        name:
+          type: string
+        targetCents:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+          description: Betrag in Cent
+          example: 2450
+        targetDate:
+          type: string
+          format: date
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+          description: Tag als YYYY-MM-DD, in Europe/Berlin
+          example: 2026-10-12
+        sharePct:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+          description: Prozent, ganzzahlig gerundet
+          example: 84
+        currentCents:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+          description: Betrag in Cent
+          example: 2450
+        pct:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+          description: Prozent, ganzzahlig gerundet
+          example: 84
+        projectedAtTargetDateCents:
+          anyOf:
+            - type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+              description: Betrag in Cent
+              example: 2450
+            - type: "null"
+        projectedReachMonth:
+          anyOf:
+            - type: string
+              pattern: ^\d{4}-(0[1-9]|1[0-2])$
+              description: Monat als YYYY-MM, in Europe/Berlin
+              example: 2026-10
+            - type: "null"
+          description: null, wenn nicht in den nächsten 12 Monaten
+        status:
+          anyOf:
+            - type: string
+              enum:
+                - ON_TRACK
+                - TIGHT
+                - LATE
+            - type: "null"
+          description: Prognose zum Zieldatum; null ohne abgeschlossenen Monat
+      required:
+        - id
+        - name
+        - targetCents
+        - targetDate
+        - sharePct
+        - currentCents
+        - pct
+        - projectedAtTargetDateCents
+        - projectedReachMonth
+        - status
+      additionalProperties: false
+    Forecast:
+      type: object
+      properties:
+        basedOnMonths:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+          description: Abgeschlossene Monate mit Buchungen, höchstens 6
+        months:
+          type: array
+          items:
+            type: object
+            properties:
+              month:
+                type: string
+                pattern: ^\d{4}-(0[1-9]|1[0-2])$
+                description: Monat als YYYY-MM, in Europe/Berlin
+                example: 2026-10
+              expectedCents:
+                type: integer
+                minimum: -9007199254740991
+                maximum: 9007199254740991
+                description: Betrag in Cent
+                example: 2450
+              lowCents:
+                type: integer
+                minimum: -9007199254740991
+                maximum: 9007199254740991
+                description: Betrag in Cent
+                example: 2450
+              highCents:
+                type: integer
+                minimum: -9007199254740991
+                maximum: 9007199254740991
+                description: Betrag in Cent
+                example: 2450
+              budgetCents:
+                type: integer
+                minimum: -9007199254740991
+                maximum: 9007199254740991
+                description: Betrag in Cent
+                example: 2450
+              over:
+                type: boolean
+              rolloverCents:
+                type: integer
+                minimum: -9007199254740991
+                maximum: 9007199254740991
+                description: Betrag in Cent
+                example: 2450
+            required:
+              - month
+              - expectedCents
+              - lowCents
+              - highCents
+              - budgetCents
+              - over
+              - rolloverCents
+            additionalProperties: false
+        summary:
+          type: object
+          properties:
+            expectedTotalCents:
+              type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+              description: Betrag in Cent
+              example: 2450
+            averageExpectedCents:
+              type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+              description: Betrag in Cent
+              example: 2450
+            overMonths:
+              type: array
+              items:
+                type: string
+                pattern: ^\d{4}-(0[1-9]|1[0-2])$
+                description: Monat als YYYY-MM, in Europe/Berlin
+                example: 2026-10
+            savingsTodayCents:
+              type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+              description: Betrag in Cent
+              example: 2450
+            savingsEndCents:
+              anyOf:
+                - type: integer
+                  minimum: -9007199254740991
+                  maximum: 9007199254740991
+                  description: Betrag in Cent
+                  example: 2450
+                - type: "null"
+          required:
+            - expectedTotalCents
+            - averageExpectedCents
+            - overMonths
+            - savingsTodayCents
+            - savingsEndCents
+          additionalProperties: false
+        categories:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                description: ID eines Objekts
+                example: cmwz4srti0002sojm3yyemnjf
+              name:
+                type: string
+              color:
+                type: string
+                example: "#C98500"
+              budgetCents:
+                type: integer
+                minimum: -9007199254740991
+                maximum: 9007199254740991
+                description: Betrag in Cent
+                example: 2450
+              expectedCents:
+                type: integer
+                minimum: -9007199254740991
+                maximum: 9007199254740991
+                description: Betrag in Cent
+                example: 2450
+              lowCents:
+                type: integer
+                minimum: -9007199254740991
+                maximum: 9007199254740991
+                description: Betrag in Cent
+                example: 2450
+              highCents:
+                type: integer
+                minimum: -9007199254740991
+                maximum: 9007199254740991
+                description: Betrag in Cent
+                example: 2450
+              differenceCents:
+                type: integer
+                minimum: -9007199254740991
+                maximum: 9007199254740991
+                description: Budget minus erwartete Ausgaben
+                example: 2450
+            required:
+              - id
+              - name
+              - color
+              - budgetCents
+              - expectedCents
+              - lowCents
+              - highCents
+              - differenceCents
+            additionalProperties: false
+        goals:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                description: ID eines Objekts
+                example: cmwz4srti0002sojm3yyemnjf
+              name:
+                type: string
+              targetCents:
+                type: integer
+                minimum: -9007199254740991
+                maximum: 9007199254740991
+                description: Betrag in Cent
+                example: 2450
+              targetDate:
+                type: string
+                format: date
+                pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                description: Tag als YYYY-MM-DD, in Europe/Berlin
+                example: 2026-10-12
+              currentCents:
+                type: integer
+                minimum: -9007199254740991
+                maximum: 9007199254740991
+                description: Betrag in Cent
+                example: 2450
+              months:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    month:
+                      type: string
+                      pattern: ^\d{4}-(0[1-9]|1[0-2])$
+                      description: Monat als YYYY-MM, in Europe/Berlin
+                      example: 2026-10
+                    expectedCents:
+                      type: integer
+                      minimum: -9007199254740991
+                      maximum: 9007199254740991
+                      description: Betrag in Cent
+                      example: 2450
+                    lowCents:
+                      type: integer
+                      minimum: -9007199254740991
+                      maximum: 9007199254740991
+                      description: Betrag in Cent
+                      example: 2450
+                    highCents:
+                      type: integer
+                      minimum: -9007199254740991
+                      maximum: 9007199254740991
+                      description: Betrag in Cent
+                      example: 2450
+                  required:
+                    - month
+                    - expectedCents
+                    - lowCents
+                    - highCents
+                  additionalProperties: false
+              projectedAtTargetDateCents:
+                anyOf:
+                  - type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                    description: Betrag in Cent
+                    example: 2450
+                  - type: "null"
+              projectedReachMonth:
+                anyOf:
+                  - type: string
+                    pattern: ^\d{4}-(0[1-9]|1[0-2])$
+                    description: Monat als YYYY-MM, in Europe/Berlin
+                    example: 2026-10
+                  - type: "null"
+              status:
+                anyOf:
+                  - type: string
+                    enum:
+                      - ON_TRACK
+                      - TIGHT
+                      - LATE
+                  - type: "null"
+                description: Prognose zum Zieldatum; null ohne abgeschlossenen Monat
+            required:
+              - id
+              - name
+              - targetCents
+              - targetDate
+              - currentCents
+              - months
+              - projectedAtTargetDateCents
+              - projectedReachMonth
+              - status
+            additionalProperties: false
+        disclaimer:
+          type: string
+      required:
+        - basedOnMonths
+        - months
+        - summary
+        - categories
+        - goals
+        - disclaimer
+      additionalProperties: false
+    Recommendations:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              categoryId:
+                type: string
+                description: ID eines Objekts
+                example: cmwz4srti0002sojm3yyemnjf
+              name:
+                type: string
+              kind:
+                type: string
+                enum:
+                  - RAISE
+                  - LOWER
+              currentCents:
+                type: integer
+                minimum: -9007199254740991
+                maximum: 9007199254740991
+                description: Betrag in Cent
+                example: 2450
+              proposedCents:
+                type: integer
+                minimum: -9007199254740991
+                maximum: 9007199254740991
+                description: Betrag in Cent
+                example: 2450
+              deltaCents:
+                type: integer
+                minimum: -9007199254740991
+                maximum: 9007199254740991
+                description: Betrag in Cent
+                example: 2450
+              reason:
+                type: string
+            required:
+              - categoryId
+              - name
+              - kind
+              - currentCents
+              - proposedCents
+              - deltaCents
+              - reason
+            additionalProperties: false
+        balance:
+          type: object
+          properties:
+            raiseCents:
+              type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+              description: Betrag in Cent
+              example: 2450
+            lowerCents:
+              type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+              description: Betrag in Cent
+              example: 2450
+            missingCents:
+              type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+              description: Betrag in Cent
+              example: 2450
+            freedCents:
+              type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+              description: Betrag in Cent
+              example: 2450
+            netCents:
+              type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+              description: Betrag in Cent
+              example: 2450
+            moves:
+              type: array
+              items:
+                type: object
+                properties:
+                  fromCategoryId:
+                    type: string
+                    description: ID eines Objekts
+                    example: cmwz4srti0002sojm3yyemnjf
+                  toCategoryId:
+                    type: string
+                    description: ID eines Objekts
+                    example: cmwz4srti0002sojm3yyemnjf
+                  amountCents:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                    description: Betrag in Cent
+                    example: 2450
+                required:
+                  - fromCategoryId
+                  - toCategoryId
+                  - amountCents
+                additionalProperties: false
+            items:
+              type: array
+              items:
+                type: object
+                properties:
+                  categoryId:
+                    type: string
+                    description: ID eines Objekts
+                    example: cmwz4srti0002sojm3yyemnjf
+                  amountCents:
+                    type: integer
+                    minimum: -9007199254740991
+                    maximum: 9007199254740991
+                    description: Betrag in Cent
+                    example: 2450
+                required:
+                  - categoryId
+                  - amountCents
+                additionalProperties: false
+              description: Fertige Werte für POST /api/recommendations/apply
+          required:
+            - raiseCents
+            - lowerCents
+            - missingCents
+            - freedCents
+            - netCents
+            - moves
+            - items
+          additionalProperties: false
+        reason:
+          description: Warum es keine Empfehlungen gibt, etwa zu wenig Historie
+          type:
+            - string
+            - "null"
+      required:
+        - items
+        - balance
+        - reason
+      additionalProperties: false
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: better-auth.session_token
+      description: Session-Cookie von Better Auth; über HTTPS mit dem Präfix `__Secure-`
+    cron:
+      type: http
+      scheme: bearer
+      description: "`CRON_SECRET` aus der Umgebung"

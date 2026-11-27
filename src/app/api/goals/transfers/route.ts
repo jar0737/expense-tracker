@@ -1,11 +1,9 @@
-import { z } from "zod";
+import { monthsQuerySchema } from "@/lib/api/goals";
 import { parseQuery } from "@/lib/validation";
 import { authed } from "@/server/auth/route";
 import { getTransfers } from "@/server/services/goals";
 
-const querySchema = z.object({ months: z.coerce.number().int().min(1).max(24).default(6) });
-
 export const GET = authed(async ({ request, user }) => {
-  const { months } = parseQuery(request, querySchema);
+  const { months } = parseQuery(request, monthsQuerySchema);
   return Response.json(await getTransfers(user.id, months));
 });

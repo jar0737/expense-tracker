@@ -1,12 +1,10 @@
-import { z } from "zod";
-import { idSchema, parseBody } from "@/lib/validation";
+import { receiptLinkSchema } from "@/lib/api/receipts";
+import { parseBody } from "@/lib/validation";
 import { authed } from "@/server/auth/route";
 import { deleteReceipt, linkReceipt } from "@/server/services/receipts";
 
-const linkSchema = z.object({ transactionId: idSchema.nullable() });
-
 export const PATCH = authed<{ id: string }>(async ({ request, user, params }) => {
-  const { transactionId } = await parseBody(request, linkSchema);
+  const { transactionId } = await parseBody(request, receiptLinkSchema);
   return Response.json(await linkReceipt(user.id, params.id, transactionId));
 });
 
