@@ -59,7 +59,7 @@ async function main() {
       const file = path.join(out, `${name}-${width}${flag("light") ? "-light" : ""}.png`);
       await page.screenshot({ path: file, fullPage: true });
       console.log(
-        `${file}  ${overflow > 0 ? `SCROLLT SEITLICH um ${overflow}px` : "kein seitliches Scrollen"}${errors.length ? `  Fehler: ${errors.join(" | ")}` : ""}`,
+        `${file}  ${overflow > 0 ? `SCROLLT SEITLICH um ${overflow}px` : "kein seitliches Scrollen"}${errors.length ? `  ${errors.length} Fehler, zuerst: ${errors[0]!.slice(0, 160)}` : ""}`,
       );
       await context.close();
     }

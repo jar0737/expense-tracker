@@ -17,6 +17,7 @@
     "bench": "tsx scripts/bench.ts",
     "openapi": "tsx scripts/openapi.ts",
     "shot": "tsx scripts/screenshot.ts",
+    "e2e": "playwright test",
     "postinstall": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "postdb:migrate": "prisma generate",

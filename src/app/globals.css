@@ -189,6 +189,29 @@
   }
 }
 
+.auth-rise {
+  animation: rise 550ms var(--ease) both;
+}
+.auth-wipe {
+  animation: wipe 1300ms var(--ease-reveal) 400ms both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
 @keyframes dialog-in {
   from {
     opacity: 0;
