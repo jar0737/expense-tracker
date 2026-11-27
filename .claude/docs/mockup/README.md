@@ -28,5 +28,6 @@ Jede Datei ist eine `.dc.html`, ein Komponentenformat des Design-Canvas. Sie lä
 | `M_Uebersicht.dc.html` | `/` auf dem Handy (unter 768 px) |
 | `M_Erfassen.dc.html` | `/erfassen` auf dem Handy |
 | `Sidebar.dc.html` | Navigation (Desktop) |
+| `landing-3d.html` | Öffentliche Startseite (normales HTML, im Browser öffnen). Abweichend von der Vorlage ohne Bewegung, siehe `DECISIONS.md` vom 27.11.2026. Die Bauanleitung steht in `PROMPT-landing-3d.md` |
 
 Übernimm Layout, Hierarchie, Texte, Farben und Diagrammformen möglichst genau. Die Zahlen im Mockup sind die Seed-Daten; im Frontend kommen sie aus der API.
