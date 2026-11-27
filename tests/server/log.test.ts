@@ -233,7 +233,7 @@ describe("every API route", async () => {
   it.each(routes.map((route) => [route.key, route] as const))(
     "%s answers with a request ID",
     async (_key, route) => {
-      const params = { id: "unbekannt", month: "2026-10", all: "unbekannt" };
+      const params = { id: "unbekannt", month: "2026-10", all: "unbekannt", path: "unbekannt" };
       const request = new Request(`${BASE_URL}${fillPath(route.path, params)}`, {
         method: route.method,
         headers: { origin: BASE_URL },

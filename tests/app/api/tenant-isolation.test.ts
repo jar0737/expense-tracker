@@ -114,6 +114,12 @@ function receiptForm(transactionId?: string): FormData {
 }
 
 const CASES: Record<string, Case[]> = {
+  "GET /api/[...path]": [exempt("answers 404 for unknown paths; no user data")],
+  "POST /api/[...path]": [exempt("answers 404 for unknown paths; no user data")],
+  "PUT /api/[...path]": [exempt("answers 404 for unknown paths; no user data")],
+  "PATCH /api/[...path]": [exempt("answers 404 for unknown paths; no user data")],
+  "DELETE /api/[...path]": [exempt("answers 404 for unknown paths; no user data")],
+
   "GET /api/alerts": [view(() => ({ query: "?open=false" }))],
   "POST /api/alerts/[id]/ack": [notFound("A's alert", ({ a }) => ({ params: { id: a.alertId } }))],
 

@@ -17,7 +17,7 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 | 11 | Warnungen | fertig |
 | 12 | Export | fertig, Excel noch von Hand prüfen |
 | 13 | Konto und Datenschutz | fertig |
-| 14 | Härtung und Abnahme (Haltepunkt) | in Arbeit, 5 von 10 Aufgaben fertig |
+| 14 | Härtung und Abnahme (Haltepunkt) | in Arbeit, 6 von 10 Aufgaben fertig |
 | 15 | Frontend-Grundgerüst | offen |
 | 16 | Übersicht (Haltepunkt) | offen |
 | 17 | Buchungen und Erfassen | offen |
@@ -198,18 +198,18 @@ Gearbeitet wird auf `develop`, jede Aufgabe auf einem eigenen Branch, zusammenge
 - [x] 1 Sicherheits-Header und CSP mit Nonce (`src/proxy.ts`, `next.config.ts`), geprüft gegen den Produktions-Build
 - [x] 2 CSRF: eigener Origin Pflicht für ändernde Anfragen
 - [x] 3 Rate Limits je Nutzer und je Adresse (`src/server/rate-limits.ts`)
-- [x] 4 Mandantentrennung: `tests/app/api/tenant-isolation.test.ts` deckt alle 55 Methoden auf 40 Routen ab (61 Tests). Geprüft: Eine Route ohne Eintrag und ein entfernter `userId`-Filter lassen den Test fehlschlagen
+- [x] 4 Mandantentrennung: `tests/app/api/tenant-isolation.test.ts` deckt alle Methoden aller Routen ab (seit Aufgabe 8 auch die Auffang-Route für unbekannte Pfade). Geprüft: Eine Route ohne Eintrag und ein entfernter `userId`-Filter lassen den Test fehlschlagen
 - [x] 7 Strukturiertes Logging (`src/server/log.ts`, `src/server/request-log.ts`): pino, Request-ID je API-Anfrage, rekursive Schwärzung, Better Auth über denselben Logger, alle `console.error` ersetzt (außer `check-env.ts`, siehe `DECISIONS.md`). `tests/server/log.test.ts` prüft auch, dass jede Route eine Request-ID zurückgibt. Auszug aus dem Produktions-Build, Buchung über 47,11 € mit Beschreibung und Notiz angelegt und gelöscht:
 
   ```
   {"level":"info","requestId":"098b8097-…","method":"POST","path":"/api/transactions","status":201,"durationMs":377,"msg":"request"}
   {"level":"info","requestId":"742e136d-…","method":"DELETE","path":"/api/transactions/cmwz40hgv0000b4jmd2awtwst","status":200,"durationMs":20,"msg":"request"}
   ```
+- [x] 8 Fehler 500 im Standardformat ohne Stacktrace: `tests/app/api/errors.test.ts` läuft mit `NODE_ENV=production` über jede Route mit Session-Prüfung, die drei Cron-Endpunkte und die Anmeldung und prüft die genaue Antwort. Unbekannte Pfade unter `/api` antworten mit 404 im API-Format (auch im Produktions-Build geprüft). Offen und bewusst so: 405 bei falscher Methode kommt von Next.js ohne Inhalt (siehe `DECISIONS.md`)
 - [ ] 5 Abhängigkeiten: `pnpm audit` ohne hohe Funde (`effect` angehoben, ein mittlerer Fund in `minimatch` über ESLint bleibt). **Offen:** `@types/node`, `@types/react`, `@types/react-dom` und `eslint` auf feste Versionen setzen
 
 **Offen, in dieser Reihenfolge**
 
-- [ ] 8 Fehler 500 im Standardformat ohne Stacktrace (`toResponse` kann das schon, Test für die Produktion fehlt)
 - [ ] 6 `pnpm bench`, `EXPLAIN`, `docs/PERFORMANCE.md`
 - [ ] 9 `docs/openapi.yaml` aus den Zod-Schemas, `README.md` (Betrieb, drei Cron-Einträge, Proxy, Backup)
 - [ ] 10 `docs/ABNAHME.md`

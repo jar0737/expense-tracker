@@ -24,6 +24,17 @@ function errorResponse(status: number, code: string, message: string, details?: 
   return Response.json({ error: { code, message, details } }, { status, headers });
 }
 
+export const INTERNAL_ERROR_MESSAGE =
+  "Etwas ist schiefgelaufen. Bitte versuche es später noch einmal.";
+
+/** The answer to every unexpected error: no message, details or stack, in any environment. */
+export function internalErrorResponse(headers?: HeadersInit): Response {
+  return Response.json(
+    { error: { code: "INTERNAL_ERROR", message: INTERNAL_ERROR_MESSAGE } },
+    { status: 500, headers },
+  );
+}
+
 /** Turns any thrown value into the API error format. Unknown errors reveal nothing to the client. */
 export function toResponse(error: unknown): Response {
   if (error instanceof AppError) {
@@ -38,9 +49,5 @@ export function toResponse(error: unknown): Response {
   }
   // The logger keeps the name, code and stack frames, never the message: it can contain user data.
   logger.error({ err: error }, "unexpected error");
-  return errorResponse(
-    500,
-    "INTERNAL_ERROR",
-    "Etwas ist schiefgelaufen. Bitte versuche es später noch einmal.",
-  );
+  return internalErrorResponse();
 }

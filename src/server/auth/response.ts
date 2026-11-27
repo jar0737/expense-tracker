@@ -1,3 +1,4 @@
+import { internalErrorResponse } from "@/lib/errors";
 import { WEAK_PASSWORD_MESSAGE } from "@/lib/validation";
 
 const FALLBACK_MESSAGE = "Das hat nicht geklappt. Bitte versuche es noch einmal.";
@@ -13,11 +14,19 @@ const GERMAN_MESSAGES: Record<string, string> = {
   PASSWORD_TOO_LONG: "Das Passwort ist zu lang.",
   WEAK_PASSWORD: WEAK_PASSWORD_MESSAGE,
   TOO_MANY_REQUESTS: "Zu viele Versuche. Bitte warte 15 Minuten und versuche es dann noch einmal.",
+  NOT_FOUND: "Diese Adresse gibt es nicht.",
 };
 
 /** Brings Better Auth's error responses into the app's error format, with German messages. */
 export async function toApiErrorResponse(response: Response): Promise<Response> {
   if (response.status < 400) return response;
+  if (response.status >= 500) {
+    // Better Auth has logged the cause through our logger; its body may name it.
+    const headers = new Headers(response.headers);
+    headers.delete("content-length");
+    headers.delete("content-type");
+    return internalErrorResponse(headers);
+  }
 
   const body: unknown = await response
     .clone()
@@ -28,7 +37,9 @@ export async function toApiErrorResponse(response: Response): Promise<Response> 
       ? body.code
       : response.status === 429
         ? "TOO_MANY_REQUESTS"
-        : "AUTH_ERROR";
+        : response.status === 404
+          ? "NOT_FOUND"
+          : "AUTH_ERROR";
 
   const headers = new Headers(response.headers);
   headers.delete("content-length");
