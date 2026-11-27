@@ -13,7 +13,39 @@ function directives(response: { headers: Headers }): Map<string, string> {
   );
 }
 
-const page = () => proxy(new NextRequest("http://localhost:3000/buchungen"));
+const page = () =>
+  proxy(
+    new NextRequest("http://localhost:3000/buchungen", {
+      headers: { cookie: "better-auth.session_token=abc.def" },
+    }),
+  );
+
+describe("protected pages", () => {
+  it("sends a visitor without session cookie to the login, with the way back", () => {
+    const response = proxy(new NextRequest("http://localhost:3000/buchungen?monat=2026-10"));
+    expect(response.status).toBe(307);
+    const target = new URL(response.headers.get("location")!);
+    expect(target.pathname).toBe("/anmelden");
+    expect(target.searchParams.get("weiter")).toBe("/buchungen?monat=2026-10");
+  });
+
+  it("lets public pages through without a session", () => {
+    for (const path of ["/", "/anmelden", "/registrieren", "/passwort-vergessen"]) {
+      const response = proxy(new NextRequest(`http://localhost:3000${path}`));
+      expect(response.headers.get("location")).toBeNull();
+    }
+  });
+
+  it("lets a request with a session cookie through, also the secure one", () => {
+    expect(page().headers.get("location")).toBeNull();
+    const secure = proxy(
+      new NextRequest("https://budget.example.de/konto", {
+        headers: { cookie: "__Secure-better-auth.session_token=abc.def" },
+      }),
+    );
+    expect(secure.headers.get("location")).toBeNull();
+  });
+});
 
 describe("content security policy of pages", () => {
   afterEach(() => {

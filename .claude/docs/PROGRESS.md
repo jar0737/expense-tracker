@@ -18,7 +18,7 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 | 12 | Export | fertig, Excel noch von Hand prüfen |
 | 13 | Konto und Datenschutz | fertig |
 | 14 | Härtung und Abnahme (Haltepunkt) | fertig, freigegeben am 27.11.2026 |
-| 15 | Frontend-Grundgerüst | offen |
+| 15 | Frontend-Grundgerüst | fertig, Impeccable-Prüfung der Login-Seiten offen |
 | 16 | Übersicht (Haltepunkt) | offen |
 | 17 | Buchungen und Erfassen | offen |
 | 18 | Budgets und Sparziele | offen |
@@ -28,6 +28,7 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 
 ## Offene Fragen
 
+- Datenschutzerklärung und Nutzungsbedingungen fehlen; die Registrierung nennt sie ohne Link (siehe `DECISIONS.md`). Rechtstexte bitte liefern.
 - `pnpm db:reset` wurde noch nie ausgeführt. Prisma verlangt dafür die Zustimmung des Nutzers, und der hat sich vorerst für „nur Seed“ entschieden. Selbst ausführen mit `! pnpm db:reset`.
 - Die Erfolgsmeldung von `/request-password-reset` ist noch englisch. Das Frontend zeigt in Schritt 15 einen eigenen deutschen Text.
 - HEIC-Belege behalten ihre Metadaten, auch GPS (siehe `DECISIONS.md`). Bei Bedarf später umwandeln.
@@ -39,6 +40,27 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 - Der Look der Startseite (Nachtblau, Mint, Glasflächen, runde Ecken, Satoshi) gilt für die ganze App. Seitenaufbau, Texte und Diagrammformen kommen weiter aus den App-Mockups. `docs/DESIGN.md` wird in Schritt 15 entsprechend umgestellt.
 - Die offenen Abweichungen von SPEC 3.4, 3.5 und 3.7 sind bestätigt (siehe `DECISIONS.md`).
 - Noch offen, klein: Kamerablick der Startseite bei Scroll-Position 0; bis zur Rückmeldung gilt dieser.
+
+## Schritt 15 (Stand 27.11.2026)
+
+Je Aufgabe ein Branch `feature/step-15-…`.
+
+- [x] 0 Design-Skills: Impeccable, frontend-design und Playwright vorhanden; Superdesign nur auf Anforderung. `/impeccable init` hat `PRODUCT.md` angelegt. Das Playwright-MCP braucht Google Chrome; ersatzweise `pnpm shot` mit dem Chromium des Projekts
+- [x] 1 Tokens: Look der Startseite für die ganze App (Entscheidung vom 27.11.), `DESIGN.md` neu, Farben als `light-dark()`, Satoshi über `pnpm fonts` (Lizenz erlaubt keine Weitergabe), JetBrains Mono für Beträge
+- [x] 2 UI-Bausteine in `src/components/ui/`
+- [x] 3 Diagramme in `src/components/charts/`, Geometrie getestet, Signatur: das Budget als Decke, was durchbricht, wird orange
+- [x] 4 App-Rahmen: `(auth)` und `(app)`, Weiterleitung ohne Session im Proxy und im Layout, Sidebar und Tab-Leiste, `MotionConfig`
+- [x] 5 Datenzugriff: TanStack Query, typisierter Client `src/lib/api/client.ts`, 401 zum Login, 403 zur Bestätigungsseite
+- [x] 6 Login-Seiten: `/anmelden`, `/registrieren`, `/email-bestaetigen`, `/passwort-vergessen`, `/passwort-zuruecksetzen`
+
+**Abnahme Schritt 15**
+
+- [x] Registrieren, Mail in Mailpit öffnen, bestätigen und anmelden im Browser: `e2e/auth.spec.ts`, Desktop und Handy
+- [x] Navigation wie `Sidebar.dc.html`; bei 390 px Tab-Leiste, kein seitliches Scrollen (angesehen mit `pnpm shot`)
+- [x] `/dev/komponenten` zeigt alle Bausteine, nur im Dev-Modus
+- [x] Mit „Bewegung reduzieren“ laufen keine Animationen (e2e-Test)
+- [x] Tastatur: Komponenten-Tests für `Segmented` und `Dialog`, e2e-Anmeldung nur mit Tastatur, Fadenkreuz des Burn-Charts mit Pfeiltasten
+- [x] `pnpm test` (1321), `pnpm e2e` (12), `pnpm lint`, `pnpm typecheck` grün
 
 ## Schritt 01: Plan
 

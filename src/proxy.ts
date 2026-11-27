@@ -1,3 +1,4 @@
+import { getSessionCookie } from "better-auth/cookies";
 import { NextResponse, type NextRequest } from "next/server";
 import { env } from "@/lib/env";
 
@@ -20,8 +21,35 @@ function contentSecurityPolicy(nonce: string): string {
   ].join("; ");
 }
 
-/** Gives every page its own nonce. Next.js reads it from the policy and adds it to its scripts. */
+/** Pages of the app; without a session cookie they lead to the login. */
+export const PROTECTED_PATHS = [
+  "/uebersicht",
+  "/buchungen",
+  "/erfassen",
+  "/budgets",
+  "/auswertung",
+  "/prognose",
+  "/sparziele",
+  "/konto",
+];
+
+function isProtected(pathname: string): boolean {
+  return PROTECTED_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+}
+
+/**
+ * Gives every page its own nonce; Next.js reads it from the policy and adds it to its scripts.
+ * Sends visitors without a session cookie from the app pages to the login. The cookie is only
+ * a hint here; the app layout checks the session itself.
+ */
 export function proxy(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+  if (isProtected(pathname) && !getSessionCookie(request)) {
+    const login = new URL("/anmelden", request.url);
+    login.searchParams.set("weiter", pathname + search);
+    return NextResponse.redirect(login);
+  }
+
   const policy = contentSecurityPolicy(Buffer.from(crypto.randomUUID()).toString("base64"));
   const headers = new Headers(request.headers);
   headers.set("Content-Security-Policy", policy);
