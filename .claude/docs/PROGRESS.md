@@ -17,7 +17,7 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 | 11 | Warnungen | fertig |
 | 12 | Export | fertig, Excel noch von Hand prüfen |
 | 13 | Konto und Datenschutz | fertig |
-| 14 | Härtung und Abnahme (Haltepunkt) | fertig, wartet auf Freigabe |
+| 14 | Härtung und Abnahme (Haltepunkt) | fertig, freigegeben am 27.11.2026 |
 | 15 | Frontend-Grundgerüst | offen |
 | 16 | Übersicht (Haltepunkt) | offen |
 | 17 | Buchungen und Erfassen | offen |
@@ -32,15 +32,13 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 - Die Erfolgsmeldung von `/request-password-reset` ist noch englisch. Das Frontend zeigt in Schritt 15 einen eigenen deutschen Text.
 - HEIC-Belege behalten ihre Metadaten, auch GPS (siehe `DECISIONS.md`). Bei Bedarf später umwandeln.
 - Vitest brach einmal mit „Failed to start forks worker“ ab (Exit-Code 1, Lauf 170 s statt 45 s); drei Wiederholungen waren grün. Beobachten, falls es wiederkommt.
-- Monate ganz ohne Buchungen übertragen nichts auf die Sparziele, auch wenn ein Budget gesetzt war (siehe `DECISIONS.md`). SPEC 3.4 würde wörtlich das ganze Budget übertragen. Bitte bestätigen.
-- Das Mockup nennt Oktober 2027 als Monat, in dem der Notgroschen erreicht ist. Nach SPEC 3.5 mit den Monatssummen aus SPEC 4 ist das Ziel nach 12 Monaten noch nicht erreicht (4.605,97 €), die Antwort ist deshalb `null`. Soll die Prognose über 12 Monate hinaus suchen?
-- Warnungen weichen in drei Punkten vom Wortlaut von SPEC 3.7 ab (siehe `DECISIONS.md`): Fixkosten lösen keine Anomalie aus, vergangene Monate lösen keine Warnungen aus, und ein Sprung über beide Grenzen ergibt nur `BUDGET_EXCEEDED`. Bitte bestätigen.
 
-## Vor Schritt 15 klären
+## Vor Schritt 15 geklärt (27.11.2026)
 
-- Öffentliche Startseite: Vorlage `docs/mockup/landing-3d.html`, ohne Bewegung (siehe `DECISIONS.md` vom 27.11.2026). Offen: Die Vorlage legt die Startseite auf `/`, das Mockup-README die Übersicht. Vorschlag: Startseite auf `/`, angemeldete Nutzer werden zur Übersicht weitergeleitet, die Übersicht bekommt eine eigene Route.
-- Offen: Gilt der Look der Startseite (Nachtblau, Mint, Glas, runde Ecken, Satoshi) nur für die Startseite oder für die ganze App? Bis zur Antwort behalten die App-Seiten `docs/DESIGN.md`.
-- Ist der Kamerablick bei Scroll-Position 0 richtig, oder soll die Kamera beim Scrollen weiter mitgehen?
+- Startseite auf `/` nach `docs/mockup/landing-3d.html`, ohne Bewegung; angemeldete Nutzer werden zur Übersicht unter `/uebersicht` weitergeleitet.
+- Der Look der Startseite (Nachtblau, Mint, Glasflächen, runde Ecken, Satoshi) gilt für die ganze App. Seitenaufbau, Texte und Diagrammformen kommen weiter aus den App-Mockups. `docs/DESIGN.md` wird in Schritt 15 entsprechend umgestellt.
+- Die offenen Abweichungen von SPEC 3.4, 3.5 und 3.7 sind bestätigt (siehe `DECISIONS.md`).
+- Noch offen, klein: Kamerablick der Startseite bei Scroll-Position 0; bis zur Rückmeldung gilt dieser.
 
 ## Schritt 01: Plan
 
@@ -189,7 +187,7 @@ Antwortzeit: Median 33 ms, Kaltstart 185 ms (siehe `DECISIONS.md`).
 - [x] Theme und `showHelp` werden gespeichert und von `/api/me` zurückgegeben
 - [x] Passwortänderung beendet alle anderen Sessions
 
-## Schritt 14 (fertig, Stand 27.11.2026, wartet auf Freigabe)
+## Schritt 14 (fertig, freigegeben am 27.11.2026)
 
 Gearbeitet wird auf `develop`, jede Aufgabe auf einem eigenen Branch, zusammengeführt mit `--no-ff`. `master` steht noch auf Schritt 08.
 
