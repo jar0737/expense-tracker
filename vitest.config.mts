@@ -19,6 +19,7 @@ export default defineConfig({
     // All test files share one real database.
     fileParallelism: false,
     // App code must never reach the development database or bucket during tests.
-    env: { DATABASE_URL: testDatabaseUrl, S3_BUCKET: "receipts-test" },
+    // Tests that check log lines switch logging on for themselves.
+    env: { DATABASE_URL: testDatabaseUrl, S3_BUCKET: "receipts-test", LOG_LEVEL: "silent" },
   },
 });

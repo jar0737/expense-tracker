@@ -6,6 +6,7 @@ import { materializeDueForUser } from "@/server/jobs/recurring";
 import { budgetTotals, monthlySums } from "@/server/services/analytics";
 import { activeGoalsWithBalance } from "@/server/services/goal-balances";
 import { lockUser } from "@/server/services/user-lock";
+import { logger } from "@/server/log";
 
 function isUniqueViolation(error: unknown): boolean {
   return typeof error === "object" && error !== null && "code" in error && error.code === "P2002";
@@ -100,7 +101,7 @@ export async function closeDueMonths(now = new Date()): Promise<number> {
       closed += await closeDueMonthsForUser(id, now);
     } catch (error) {
       // One broken account must not stop the others. Only the name: messages can hold user data.
-      console.error("Month close failed:", error instanceof Error ? error.name : typeof error);
+      logger.error({ err: error }, "month close failed");
     }
   }
   return closed;

@@ -6,6 +6,7 @@ import { setMailTransport } from "@/server/mail/send";
 import { captureMails, createVerifiedSession } from "../../helpers/auth";
 import { resetDb } from "../../helpers/db";
 import { apiRequest, routeParams } from "../../helpers/fixtures";
+import { captureLogs } from "../../helpers/logs";
 
 describe("POST /api/export", () => {
   let cookie: string;
@@ -80,11 +81,17 @@ describe("POST /api/export", () => {
     expect((await request({ format: "csv" })).status).toBe(200);
   });
 
-  it("writes nothing to the log", async () => {
-    const logs = (["log", "info", "warn", "error"] as const).map((level) =>
-      vi.spyOn(console, level).mockImplementation(() => {}),
+  it("logs only the request line, without content", async () => {
+    const console = (["log", "info", "warn", "error"] as const).map((level) =>
+      vi.spyOn(globalThis.console, level).mockImplementation(() => {}),
     );
+    const logs = captureLogs();
     await request({ format: "csv", include: { transactions: true } });
-    for (const log of logs) expect(log).not.toHaveBeenCalled();
+    logs.restore();
+
+    for (const log of console) expect(log).not.toHaveBeenCalled();
+    expect(logs.lines).toEqual([
+      expect.objectContaining({ msg: "request", path: "/api/export", status: 200 }),
+    ]);
   });
 });

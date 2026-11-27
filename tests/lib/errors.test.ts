@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { AppError, toResponse } from "@/lib/errors";
+import { captureLogs } from "../helpers/logs";
 
 describe("toResponse", () => {
   afterEach(() => {
@@ -27,13 +28,22 @@ describe("toResponse", () => {
   });
 
   it("hides unknown errors from the client and from the log", async () => {
-    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const logs = captureLogs();
     const response = toResponse(new Error("amount 1234 of user@example.com"));
+    logs.restore();
 
     expect(response.status).toBe(500);
     const text = await response.text();
     expect(text).toContain("INTERNAL_ERROR");
     expect(text).not.toContain("user@example.com");
-    expect(JSON.stringify(log.mock.calls)).not.toContain("user@example.com");
+    expect(logs.lines).toEqual([
+      expect.objectContaining({
+        level: "error",
+        msg: "unexpected error",
+        err: expect.objectContaining({ name: "Error" }),
+      }),
+    ]);
+    expect(logs.text()).not.toContain("user@example.com");
+    expect(logs.text()).not.toContain("1234");
   });
 });

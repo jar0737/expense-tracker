@@ -24,6 +24,7 @@ import {
 } from "../../helpers/auth";
 import { resetDb } from "../../helpers/db";
 import { apiRequest, routeParams } from "../../helpers/fixtures";
+import { captureLogs } from "../../helpers/logs";
 
 const NO_PARAMS = routeParams({});
 const EMAIL = "anna@example.com";
@@ -391,14 +392,23 @@ describe("account", () => {
     it("deletes the account even if the storage fails, and cleans up later", async () => {
       const userId = await seedDemoData();
       const cookie = sessionCookie(await signIn(DEMO_EMAIL, DEMO_PASSWORD));
-      const errors = vi.spyOn(console, "error").mockImplementation(() => {});
-      const failing = vi.spyOn(s3, "deletePrefix").mockRejectedValue(new Error("storage down"));
+      const logs = captureLogs();
+      const failing = vi
+        .spyOn(s3, "deletePrefix")
+        .mockRejectedValue(new Error(`storage down for users/${userId}`));
 
       expect((await deleteMe(body, cookie)).status).toBe(204);
+      logs.restore();
 
       expect(await prisma.user.count()).toBe(0);
       expect(await occurrencesOf(userId)).toEqual(["PendingStorageDeletion"]);
-      expect(errors).toHaveBeenCalledWith("Deleting stored files failed:", "Error");
+      expect(logs.lines).toContainEqual(
+        expect.objectContaining({
+          msg: "deleting stored files failed",
+          err: expect.objectContaining({ name: "Error" }),
+        }),
+      );
+      expect(logs.text()).not.toContain("storage down");
       expect(await (await cleanup()).json()).toMatchObject({
         storageDeleted: 0,
         storagePending: 1,

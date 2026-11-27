@@ -3,6 +3,7 @@ import { endOfBerlinDay, monthOf } from "@/lib/dates";
 import { prisma } from "@/server/db";
 import { nextOccurrenceAfter, occurrences } from "@/server/domain/recurrence";
 import { afterTransactionWrite } from "@/server/services/transactions";
+import { logger } from "@/server/log";
 
 /**
  * Creates the bookings a rule owes up to the end of today and moves its next date on.
@@ -52,7 +53,7 @@ async function materializeWhere(userId: string | undefined, now: Date): Promise<
       created += await materializeRule(rule, now);
     } catch (error) {
       // One broken rule must not stop the others. Only the name: messages can contain user data.
-      console.error("Recurring rule failed:", error instanceof Error ? error.name : typeof error);
+      logger.error({ err: error }, "recurring rule failed");
     }
   }
   return created;
