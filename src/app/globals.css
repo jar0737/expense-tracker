@@ -152,6 +152,54 @@
     font-variant-numeric: tabular-nums;
     letter-spacing: 0;
   }
+
+  /* Slider: the filled part of the track in mint, the rest in --raised. */
+  .range-input::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(to right, var(--primary) var(--share), var(--raised) var(--share));
+  }
+  .range-input::-moz-range-track {
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(to right, var(--primary) var(--share), var(--raised) var(--share));
+  }
+  .range-input::-webkit-slider-thumb {
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    margin-top: -8px;
+    border-radius: 999px;
+    border: 3px solid var(--bg);
+    background: var(--primary);
+  }
+  .range-input::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    border: 3px solid var(--bg);
+    background: var(--primary);
+  }
+
+  .dialog-panel {
+    animation: dialog-in 240ms var(--ease) both;
+  }
+  .dialog-backdrop {
+    animation: fade-in 240ms var(--ease) both;
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
