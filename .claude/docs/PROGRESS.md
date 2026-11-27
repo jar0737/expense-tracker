@@ -17,7 +17,7 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 | 11 | Warnungen | fertig |
 | 12 | Export | fertig, Excel noch von Hand prüfen |
 | 13 | Konto und Datenschutz | fertig |
-| 14 | Härtung und Abnahme (Haltepunkt) | in Arbeit, 3 von 10 Aufgaben fertig |
+| 14 | Härtung und Abnahme (Haltepunkt) | in Arbeit, 4 von 10 Aufgaben fertig |
 | 15 | Frontend-Grundgerüst | offen |
 | 16 | Übersicht (Haltepunkt) | offen |
 | 17 | Buchungen und Erfassen | offen |
@@ -189,7 +189,7 @@ Antwortzeit: Median 33 ms, Kaltstart 185 ms (siehe `DECISIONS.md`).
 - [x] Theme und `showHelp` werden gespeichert und von `/api/me` zurückgegeben
 - [x] Passwortänderung beendet alle anderen Sessions
 
-## Schritt 14 (in Arbeit, Stand 24.11.2026)
+## Schritt 14 (in Arbeit, Stand 27.11.2026)
 
 Gearbeitet wird auf `develop`, jede Aufgabe auf einem eigenen Branch, zusammengeführt mit `--no-ff`. `master` steht noch auf Schritt 08.
 
@@ -198,11 +198,11 @@ Gearbeitet wird auf `develop`, jede Aufgabe auf einem eigenen Branch, zusammenge
 - [x] 1 Sicherheits-Header und CSP mit Nonce (`src/proxy.ts`, `next.config.ts`), geprüft gegen den Produktions-Build
 - [x] 2 CSRF: eigener Origin Pflicht für ändernde Anfragen
 - [x] 3 Rate Limits je Nutzer und je Adresse (`src/server/rate-limits.ts`)
+- [x] 4 Mandantentrennung: `tests/app/api/tenant-isolation.test.ts` deckt alle 55 Methoden auf 40 Routen ab (61 Tests). Geprüft: Eine Route ohne Eintrag und ein entfernter `userId`-Filter lassen den Test fehlschlagen
 - [ ] 5 Abhängigkeiten: `pnpm audit` ohne hohe Funde (`effect` angehoben, ein mittlerer Fund in `minimatch` über ESLint bleibt). **Offen:** `@types/node`, `@types/react`, `@types/react-dom` und `eslint` auf feste Versionen setzen
 
 **Offen, in dieser Reihenfolge**
 
-- [ ] 4 Testmodul zur Mandantentrennung über alle Routen unter `src/app/api`; neue Routen ohne Test müssen fehlschlagen
 - [ ] 7 Strukturiertes Logging mit Request-ID und Schwärzung; ersetzt die `console.error`-Aufrufe, auch die Ausgaben von Better Auth
 - [ ] 8 Fehler 500 im Standardformat ohne Stacktrace (`toResponse` kann das schon, Test für die Produktion fehlt)
 - [ ] 6 `pnpm bench`, `EXPLAIN`, `docs/PERFORMANCE.md`
