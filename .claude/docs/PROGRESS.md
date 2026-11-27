@@ -36,6 +36,12 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 - Das Mockup nennt Oktober 2027 als Monat, in dem der Notgroschen erreicht ist. Nach SPEC 3.5 mit den Monatssummen aus SPEC 4 ist das Ziel nach 12 Monaten noch nicht erreicht (4.605,97 €), die Antwort ist deshalb `null`. Soll die Prognose über 12 Monate hinaus suchen?
 - Warnungen weichen in drei Punkten vom Wortlaut von SPEC 3.7 ab (siehe `DECISIONS.md`): Fixkosten lösen keine Anomalie aus, vergangene Monate lösen keine Warnungen aus, und ein Sprung über beide Grenzen ergibt nur `BUDGET_EXCEEDED`. Bitte bestätigen.
 
+## Vor Schritt 15 klären
+
+- Öffentliche Startseite: Vorlage `docs/mockup/landing-3d.html`, ohne Bewegung (siehe `DECISIONS.md` vom 27.11.2026). Offen: Die Vorlage legt die Startseite auf `/`, das Mockup-README die Übersicht. Vorschlag: Startseite auf `/`, angemeldete Nutzer werden zur Übersicht weitergeleitet, die Übersicht bekommt eine eigene Route.
+- Offen: Gilt der Look der Startseite (Nachtblau, Mint, Glas, runde Ecken, Satoshi) nur für die Startseite oder für die ganze App? Bis zur Antwort behalten die App-Seiten `docs/DESIGN.md`.
+- Ist der Kamerablick bei Scroll-Position 0 richtig, oder soll die Kamera beim Scrollen weiter mitgehen?
+
 ## Schritt 01: Plan
 
 - Spring-Boot-Gerüst entfernen, Next.js mit pnpm anlegen (`package.json`, `tsconfig.json`, `next.config.ts`, `eslint.config.mjs`, `.prettierrc.json`, `src/app/`)

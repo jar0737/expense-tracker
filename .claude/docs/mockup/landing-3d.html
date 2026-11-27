@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expenses Tracker</title>
+<meta name="description" content="Erfasse Ausgaben, setz Budgets und sieh heute, wo dein Monat endet.">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js');</script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
+  "lenis": "https://unpkg.com/lenis@1.1.13/dist/lenis.mjs"
+} }
+</script>
+<style>
+/* Hallmark · shape: one page over a live 3D month · genre: atmospheric · theme: custom (deep-space glass, mint signal, after the reference the user supplied) · job: sign up · idea: "the month is a place you fly over: each day is a column, the spend line rises behind them, the budget is a glass ceiling, and the forecast runs on past today" · vibe: "deep night, glass panels, one mint signal, calm motion"
+ * paper: #050811 · accent: #5DF0A8 · display: Satoshi 900 · body: Satoshi · hero: head and sentence upper left over the 3D month, the camera low beside today's beam · nav: wordmark, three anchors, one ghost button · footer: one band with wordmark, project line, two links · imagery: the product's data built in WebGL, no photographs · signature: the October month as 31 glowing day columns with the spend ribbon breaking through the budget ceiling, the camera moving with the scroll
+ * axes: dark/geometric-sans/chromatic-mint · posture: Stage over canvas · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V5 · weakest: E, every figure is the sample month, and the hero caption and footer say so */
+/* Hallmark · waive 85 · the closing form asks for e-mail and password and creates the account · job is sign up, so the close is the action itself, not a newsletter */
+/* Hallmark · waive 64 · euro amounts and day numbers in JetBrains Mono · every mono string is a Betrag, a Tag or a Prozentwert, the measurements the tracker is about */
+
+:root {
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.8125rem; --text-sm: 0.9375rem; --text-md: 1.0625rem; --text-lg: 1.25rem; --text-xl: 1.5rem;
+  --text-display: clamp(2.75rem, 5vw + 0.5rem, 5.25rem); --text-section: clamp(2rem, 2.6vw + 1rem, 3.5rem); --text-title: clamp(1.125rem, 0.5vw + 0.95rem, 1.375rem); --text-lead: clamp(1.0625rem, 0.4vw + 1rem, 1.3125rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-micro: 140ms; --dur-short: 240ms; --dur-reveal: 800ms;
+  --container: 1360px; --gutter: 64px; --gap-columns: 32px; --section-gap: 200px; --section-gap-l: 280px;
+  --z-canvas: 0; --z-page: 1; --z-nav: 300; --z-dialog: 500;
+
+  --c-bg: #050811; --c-bg-2: #0A1022; --c-fog: #060A18;
+  --c-ink: #F2F5FF; --c-ink-2: #C3CBE4; --c-muted: #93A0C2;
+  --c-line: rgba(150, 175, 230, 0.14); --c-line-strong: rgba(150, 175, 230, 0.28); --c-field: rgba(170, 190, 235, 0.5);
+  --c-glass: rgba(10, 16, 34, 0.62); --c-glass-2: rgba(14, 22, 44, 0.74);
+  --c-accent: #5DF0A8; --c-accent-2: #34D38E; --c-accent-ink: #03201A; --c-accent-wash: rgba(93, 240, 168, 0.12); --c-focus: #9DF7CA; --c-track: rgba(255, 255, 255, 0.06);
+  --c-over: #FF9A6B; --c-over-wash: rgba(255, 154, 107, 0.14); --c-error: #FF8F80;
+  --c-scrim: rgba(5, 8, 17, 0.86); --c-scrim-0: rgba(5, 8, 17, 0); --c-backdrop: rgba(3, 5, 12, 0.72);
+  /* 3D scene colours, read by the script */
+  --c3-column: #5DF0A8; --c3-column-fix: #8FA3D6; --c3-forecast: #2B6E59; --c3-ribbon: #7FF7BF; --c3-budget: #FF9A6B; --c3-grid: #1C2A4A; --c3-dust: #9FC4FF; --c3-beam: #E9FFF4;
+
+  --font-display: "Satoshi", ui-sans-serif, sans-serif; --font-body: "Satoshi", ui-sans-serif, sans-serif; --font-outlier: "JetBrains Mono", ui-monospace, monospace;
+  --radius-panel: 22px; --radius-control: 999px; --radius-input: 12px;
+  --shadow-panel: 0 30px 80px -30px rgba(0, 0, 0, 0.75);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { scrollbar-color: var(--c-muted) var(--c-bg); }
+body { margin: 0; background: var(--c-bg); color: var(--c-ink); font-family: var(--font-body); font-size: var(--text-md); line-height: 1.6; -webkit-font-smoothing: antialiased; caret-color: var(--c-accent); }
+::selection { background: var(--c-accent-wash); color: var(--c-ink); }
+:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 3px; }
+a { color: inherit; }
+h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: 900; letter-spacing: -0.03em; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+button, input { font: inherit; }
+.fig { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.container { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
+.skip { position: absolute; left: var(--space-md); top: calc(-1 * var(--space-3xl)); z-index: var(--z-dialog); padding: var(--space-xs) var(--space-md); background: var(--c-ink); color: var(--c-bg); }
+.skip:focus-visible { top: var(--space-md); }
+
+/* the 3D month behind everything */
+.month3d { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: var(--z-canvas); pointer-events: none; }
+.page { position: relative; z-index: var(--z-page); }
+
+/* reveal (one system, visible without scripting) */
+.js [data-reveal] { opacity: 0; transform: translateY(24px); transition: opacity var(--dur-reveal) var(--ease-out), transform var(--dur-reveal) var(--ease-out); transition-delay: var(--rd, 0ms); }
+.js [data-reveal].in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .js [data-reveal] { opacity: 1; transform: none; transition: none; } }
+
+/* controls */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); min-height: 48px; padding: 0 var(--space-lg); border-radius: var(--radius-control); border: 1px solid transparent; font: 700 var(--text-sm)/1 var(--font-body); text-decoration: none; white-space: nowrap; cursor: pointer; transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), opacity var(--dur-short) var(--ease-out); }
+.btn svg { width: 18px; height: 18px; }
+.btn--primary { background: var(--c-accent); color: var(--c-accent-ink); }
+.btn--primary:hover { background: var(--c-accent-2); }
+.btn--ghost { background: transparent; color: var(--c-ink); border-color: var(--c-line-strong); backdrop-filter: blur(12px); }
+.btn--ghost:hover { background: var(--c-glass-2); border-color: var(--c-ink-2); }
+.btn:active { transform: translateY(1px); }
+.btn:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 3px; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.btn[aria-busy="true"] { cursor: progress; }
+.link { color: var(--c-ink-2); text-decoration: underline; text-decoration-color: var(--c-line-strong); text-underline-offset: 0.2em; transition: color var(--dur-short) var(--ease-out); }
+.link:hover { color: var(--c-ink); }
+.link:active { color: var(--c-accent); }
+.link:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+
+.field { display: grid; gap: var(--space-xs); }
+.field label, .field__row { font-size: var(--text-sm); color: var(--c-ink-2); }
+.field__row { display: flex; justify-content: space-between; gap: var(--space-sm); }
+.input { width: 100%; min-height: 48px; padding: 0 var(--space-md); border-radius: var(--radius-input); border: 1px solid var(--c-field); background: var(--c-bg); color: var(--c-ink); outline: 2px solid transparent; outline-offset: 1px; transition: border-color var(--dur-short) var(--ease-out); }
+.input::placeholder { color: var(--c-muted); }
+.input:hover { border-color: var(--c-ink-2); }
+.input:focus-visible { outline-color: var(--c-focus); }
+.input[aria-invalid] { border-color: var(--c-error); }
+.input:disabled { opacity: 0.5; cursor: not-allowed; }
+.help { min-height: 1lh; font-size: var(--text-sm); color: var(--c-muted); }
+.help.is-error { color: var(--c-error); }
+
+/* nav */
+.nav { display: flex; align-items: center; justify-content: space-between; gap: var(--space-lg); min-height: 80px; }
+.wordmark { display: inline-flex; align-items: center; gap: var(--space-sm); font: 900 var(--text-lg)/1 var(--font-display); letter-spacing: -0.02em; text-decoration: none; white-space: nowrap; }
+.wordmark svg { width: 24px; height: 24px; }
+.wordmark .wm-col { fill: var(--c-accent); }
+.wordmark .wm-col--dim { fill: var(--c-muted); }
+.nav__links { display: flex; gap: var(--space-xl); font-size: var(--text-sm); }
+.nav__links a { color: var(--c-ink-2); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; transition: color var(--dur-short) var(--ease-out); }
+.nav__links a:hover { color: var(--c-ink); }
+.nav__links a:active { color: var(--c-accent); }
+.nav__links a:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+
+/* hero */
+.hero { position: relative; min-height: 100svh; display: flex; flex-direction: column; background: linear-gradient(90deg, var(--c-scrim) 0%, var(--c-scrim) 22%, var(--c-scrim-0) 58%); }
+.hero__inner { padding-top: clamp(var(--space-xl), 9vh, var(--space-3xl)); display: grid; gap: var(--space-lg); max-width: 40rem; }
+.hero h1, .hero__lede { text-shadow: 0 2px 30px var(--c-bg); }
+.hero h1 { font-size: var(--text-display); line-height: 0.98; }
+.hero__lede { font-size: var(--text-lead); color: var(--c-ink-2); max-width: 30ch; }
+.hero__actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-xs); }
+.hero__caption { margin-top: auto; padding-bottom: var(--space-xl); display: flex; justify-content: space-between; gap: var(--space-lg); font-size: var(--text-xs); color: var(--c-muted); }
+.hero__caption .key { display: inline-flex; align-items: center; gap: var(--space-xs); }
+.hero__caption .swatch { width: 10px; height: 10px; border-radius: 2px; background: var(--c-accent); }
+.hero__caption .swatch--over { background: var(--c-over); }
+
+/* panels */
+.panel { background: var(--c-glass); border: 1px solid var(--c-line); border-radius: var(--radius-panel); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.section { padding-top: var(--section-gap); }
+.section--l { padding-top: var(--section-gap-l); }
+.section h2, .section__lead { text-shadow: 0 2px 24px var(--c-bg), 0 0 2px var(--c-bg); }
+.section h2 { font-size: var(--text-section); line-height: 1.02; max-width: 16ch; }
+.section__lead { margin-top: var(--space-md); font-size: var(--text-lead); color: var(--c-ink-2); max-width: 44ch; }
+
+/* what it does */
+.does { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-3xl); align-items: start; }
+.does__list { list-style: none; margin: 0; padding: var(--space-sm) var(--space-xl); }
+.does__item { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: var(--space-lg); padding-block: var(--space-lg); border-top: 1px solid var(--c-line); }
+.does__item:first-child { border-top: 0; }
+.does__icon { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--c-accent-wash); color: var(--c-accent); }
+.does__icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.does__item h3 { font-size: var(--text-title); letter-spacing: -0.015em; font-weight: 700; }
+.does__item p { margin-top: var(--space-2xs); color: var(--c-ink-2); font-size: var(--text-sm); }
+
+/* forecast showcase */
+.show { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: var(--space-3xl); align-items: center; }
+.show__copy { padding: var(--space-xl); }
+.show__copy .btn { margin-top: var(--space-xl); }
+.dash { padding: var(--space-xl); display: grid; gap: var(--space-lg); }
+.dash__top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-md); }
+.dash__top h3 { font-size: var(--text-lg); font-weight: 700; letter-spacing: -0.01em; }
+.dash__top span { font-size: var(--text-sm); color: var(--c-muted); }
+.rows { display: grid; gap: var(--space-md); margin: 0; padding: 0; list-style: none; }
+.row { display: grid; grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) minmax(0, 5.5rem); gap: var(--space-md); align-items: center; font-size: var(--text-sm); color: var(--c-ink-2); }
+.row .fig { text-align: right; color: var(--c-ink); }
+.row--over .fig { color: var(--c-over); }
+.track { position: relative; height: 10px; border-radius: 999px; background: var(--c-track); overflow: hidden; }
+.track i { position: absolute; inset: 0; border-radius: inherit; transform-origin: 0 50%; transform: scaleX(var(--w)); background: var(--c-accent); }
+.row--over .track i { background: var(--c-over); }
+.track b { position: absolute; top: 0; bottom: 0; left: calc(100% / 1.3); width: 2px; background: var(--c-ink); }
+.js .dash:not(.in) .track i { transform: scaleX(0); }
+.js .dash .track i { transition: transform 1100ms var(--ease-out); transition-delay: var(--td, 0ms); }
+@media (prefers-reduced-motion: reduce) { .js .dash .track i { transition: none; transform: scaleX(var(--w)); } }
+.dash__foot { padding-top: var(--space-md); border-top: 1px solid var(--c-line); display: flex; justify-content: space-between; gap: var(--space-md); font-size: var(--text-sm); color: var(--c-ink-2); }
+.dash__foot strong { color: var(--c-over); font-weight: 500; }
+
+.facts { margin-top: var(--space-3xl); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-md); list-style: none; padding: 0; }
+.fact { padding: var(--space-lg); display: grid; gap: var(--space-xs); }
+.fact strong { font: 900 clamp(1.75rem, 2.4vw, 2.5rem)/1 var(--font-display); letter-spacing: -0.03em; color: var(--c-ink); }
+.fact span { font-size: var(--text-sm); color: var(--c-ink-2); }
+
+/* closing */
+.cta { padding: clamp(var(--space-xl), 6vw, var(--space-3xl)); display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--space-3xl); align-items: center; }
+.cta form { display: grid; gap: var(--space-md); }
+.footer { margin-top: var(--space-3xl); padding-block: var(--space-xl); border-top: 1px solid var(--c-line); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-lg); font-size: var(--text-sm); color: var(--c-muted); }
+.footer nav { display: flex; gap: var(--space-lg); }
+
+/* login dialog */
+.dialog { width: min(420px, calc(100% - 2 * var(--space-md))); padding: var(--space-xl); border: 1px solid var(--c-line-strong); border-radius: var(--radius-panel); background: var(--c-bg-2); color: var(--c-ink); }
+.dialog::backdrop { background: var(--c-backdrop); backdrop-filter: blur(6px); }
+.dialog[open] { animation: dialog-in var(--dur-short) var(--ease-out); }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .dialog[open] { animation: none; } }
+.dialog:target { display: block; position: fixed; inset: 0; margin: auto; height: fit-content; z-index: var(--z-dialog); }
+.dialog__head { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-lg); }
+.dialog__head h2 { font-size: var(--text-xl); letter-spacing: -0.02em; }
+.dialog form { display: grid; gap: var(--space-md); }
+.dialog .btn { width: 100%; }
+.close { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-right: calc(-1 * var(--space-sm)); border-radius: 999px; color: var(--c-ink-2); transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
+.close:hover { background: var(--c-glass-2); color: var(--c-ink); }
+.close:active { background: var(--c-line-strong); }
+.close:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+
+@media (max-width: 60rem) {
+  :root { --gutter: 24px; --section-gap: 120px; --section-gap-l: 160px; }
+  .does, .show, .cta { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nav__links { display: none; }
+}
+@media (max-width: 40rem) {
+  :root { --gutter: 16px; --section-gap: 96px; --section-gap-l: 120px; }
+  .does__list { padding: var(--space-xs) var(--space-lg); }
+  .dash, .cta { padding: var(--space-lg); }
+  .row { grid-template-columns: minmax(0, 6.5rem) minmax(0, 1fr) minmax(0, 4.75rem); gap: var(--space-sm); }
+  .hero__caption { flex-direction: column; gap: var(--space-xs); }
+  .hero__actions .btn { flex: 1; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt springen</a>
+<canvas class="month3d" id="month3d" aria-hidden="true"></canvas>
+
+<div class="page">
+  <section class="hero" aria-labelledby="hero-title">
+    <header class="container nav">
+      <a class="wordmark" href="#main" aria-label="Expenses Tracker, Startseite">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect class="wm-col wm-col--dim" x="2" y="12" width="4" height="10" rx="1"/><rect class="wm-col" x="10" y="7" width="4" height="15" rx="1"/><rect class="wm-col" x="18" y="2" width="4" height="20" rx="1"/></svg>
+        Expenses Tracker
+      </a>
+      <nav class="nav__links" aria-label="Seite">
+        <a href="#funktionen">Funktionen</a>
+        <a href="#prognose">Prognose</a>
+        <a href="#start">Konto</a>
+      </nav>
+      <a class="btn btn--ghost" href="#anmelden" data-open-login>Anmelden</a>
+    </header>
+
+    <div class="container" id="main"><div class="hero__inner">
+      <h1 id="hero-title" data-reveal style="--rd: 80ms">Sieh heute, wo dein Monat endet.</h1>
+      <p class="hero__lede" data-reveal style="--rd: 220ms">Erfasse Ausgaben, setz Budgets und sieh die Prognose bis zum 31.</p>
+      <div class="hero__actions" data-reveal style="--rd: 360ms">
+        <a class="btn btn--primary" href="#start">Konto erstellen
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </a>
+        <a class="btn btn--ghost" href="#anmelden" data-open-login>Anmelden</a>
+      </div>
+    </div></div>
+
+    <div class="container hero__caption" data-reveal style="--rd: 520ms">
+      <span>Im Hintergrund: ein Beispielmonat. Jede Säule ist ein Tag im Oktober.</span>
+      <span class="key"><span class="swatch" aria-hidden="true"></span>ausgegeben <span class="swatch swatch--over" aria-hidden="true"></span>Budget <span class="fig">2.100 €</span></span>
+    </div>
+  </section>
+
+  <main>
+    <section class="container section does" id="funktionen" aria-labelledby="does-title">
+      <div data-reveal>
+        <h2 id="does-title">Vier Dinge, die die App für dich rechnet.</h2>
+        <p class="section__lead">Du trägst ein, der Tracker rechnet.</p>
+      </div>
+      <ul class="panel does__list" data-reveal style="--rd: 140ms">
+        <li class="does__item">
+          <span class="does__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V6"/><path d="M16 20v-8"/><path d="M2 4h20" stroke-dasharray="2 3"/></svg></span>
+          <div><h3>Budget je Kategorie</h3><p>Ab deiner Warnschwelle siehst du, wo es knapp wird.</p></div>
+        </li>
+        <li class="does__item">
+          <span class="does__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 3 8-8"/><path d="M14 6h7v7" stroke-dasharray="2 2.5"/></svg></span>
+          <div><h3>Prognose für 3, 6 oder 12 Monate</h3><p>Aus deinen Buchungen hochgerechnet, nicht geraten.</p></div>
+        </li>
+        <li class="does__item">
+          <span class="does__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10"/><path d="M8 13l4 4 4-4"/></svg></span>
+          <div><h3>Der Rest wird gespart</h3><p>Ungenutztes Budget fließt am Monatsende in deine Sparziele.</p></div>
+        </li>
+        <li class="does__item">
+          <span class="does__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M12 8v5"/><path d="M12 16.5v.5"/></svg></span>
+          <div><h3>Hinweis bei Ausreißern</h3><p>Viele größere Ausgaben in kurzer Zeit fallen dir sofort auf.</p></div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="container section--l" id="prognose" aria-labelledby="show-title">
+      <div class="show">
+        <div class="panel show__copy" data-reveal>
+          <h2 id="show-title">Die Linie zeigt, wann das Budget reißt.</h2>
+          <p class="section__lead">Am 12. Oktober sind <span class="fig">1.768 €</span> ausgegeben. Bei deinem üblichen Tempo landest du am 31. bei <span class="fig">2.236 €</span>.</p>
+          <a class="btn btn--primary" href="#start">Konto erstellen</a>
+        </div>
+        <div class="panel dash" data-reveal style="--rd: 160ms" role="figure" aria-labelledby="dash-title">
+          <div class="dash__top"><h3 id="dash-title">Budgets im Oktober</h3><span>Beispiel, Stand 12.</span></div>
+          <ul class="rows">
+            <li class="row"><span>Wohnen</span><span class="track"><i style="--w: 0.769; --td: 0ms"></i><b></b></span><span class="fig">100 %</span></li>
+            <li class="row"><span>Lebensmittel</span><span class="track"><i style="--w: 0.525; --td: 90ms"></i><b></b></span><span class="fig">68 %</span></li>
+            <li class="row"><span>Mobilität</span><span class="track"><i style="--w: 0.611; --td: 180ms"></i><b></b></span><span class="fig">79 %</span></li>
+            <li class="row row--over"><span>Freizeit</span><span class="track"><i style="--w: 0.890; --td: 270ms"></i><b></b></span><span class="fig">116 %</span></li>
+            <li class="row"><span>Abos und Verträge</span><span class="track"><i style="--w: 0.664; --td: 360ms"></i><b></b></span><span class="fig">86 %</span></li>
+          </ul>
+          <div class="dash__foot"><span>Prognose zum 31.</span><strong class="fig">136 € über Budget</strong></div>
+        </div>
+      </div>
+      <ul class="facts">
+        <li class="panel fact" data-reveal style="--rd: 0ms"><strong>3, 6, 12</strong><span>Monate Prognose</span></li>
+        <li class="panel fact" data-reveal style="--rd: 80ms"><strong>24</strong><span>Monate Auswertung</span></li>
+        <li class="panel fact" data-reveal style="--rd: 160ms"><strong>PDF, CSV</strong><span>Export für Kredit und Steuerberater</span></li>
+        <li class="panel fact" data-reveal style="--rd: 240ms"><strong>0</strong><span>Bankanbindungen, du behältst die Kontrolle</span></li>
+      </ul>
+    </section>
+
+    <section class="container section--l" id="start" aria-labelledby="cta-title">
+      <div class="panel cta" data-reveal>
+        <div>
+          <h2 id="cta-title" style="font-size: var(--text-section); line-height: 1.02">Fang mit diesem Monat an.</h2>
+          <p class="section__lead">Konto anlegen, Bestätigungsmail öffnen, erste Ausgabe eintragen.</p>
+        </div>
+        <form data-endpoint="" novalidate aria-labelledby="cta-title">
+          <div class="field"><label for="su-email">E-Mail</label><input class="input" id="su-email" type="email" autocomplete="email" required placeholder="name@beispiel.de"></div>
+          <div class="field"><label for="su-pass">Passwort</label><input class="input" id="su-pass" type="password" autocomplete="new-password" required minlength="12" aria-describedby="su-hint"></div>
+          <button class="btn btn--primary" type="submit">Konto erstellen</button>
+          <p class="help" id="su-hint" aria-live="polite">Mindestens 12 Zeichen, Groß- und Kleinbuchstaben und eine Zahl.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container footer">
+    <a class="wordmark" href="#main" aria-label="Expenses Tracker, nach oben">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect class="wm-col wm-col--dim" x="2" y="12" width="4" height="10" rx="1"/><rect class="wm-col" x="10" y="7" width="4" height="15" rx="1"/><rect class="wm-col" x="18" y="2" width="4" height="20" rx="1"/></svg>
+      Expenses Tracker
+    </a>
+    <p>Ein Projekt von Jaro. Alle Werte auf dieser Seite sind Beispiele.</p>
+    <nav aria-label="Fußzeile"><a class="link" href="#anmelden" data-open-login>Anmelden</a><a class="link" href="#start">Konto erstellen</a></nav>
+  </footer>
+</div>
+
+<dialog class="dialog" id="anmelden" aria-labelledby="login-title">
+  <div class="dialog__head">
+    <h2 id="login-title">Anmelden</h2>
+    <a class="close" href="#main" data-close-login aria-label="Schließen"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.75"/></svg></a>
+  </div>
+  <form data-endpoint="" novalidate>
+    <div class="field"><label for="li-email">E-Mail</label><input class="input" id="li-email" type="email" autocomplete="email" required placeholder="name@beispiel.de"></div>
+    <div class="field">
+      <div class="field__row"><label for="li-pass">Passwort</label><a class="link" href="#start" data-close-login>Passwort vergessen?</a></div>
+      <input class="input" id="li-pass" type="password" autocomplete="current-password" required>
+    </div>
+    <button class="btn btn--primary" type="submit">Anmelden</button>
+    <p class="help" aria-live="polite"></p>
+  </form>
+</dialog>
+
+<script>
+// Reveal, dialog, forms: plain script, works without the 3D scene.
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const els = document.querySelectorAll('[data-reveal], .dash');
+  if (reduce || !('IntersectionObserver' in window)) { els.forEach((e) => e.classList.add('in')); }
+  else {
+    const io = new IntersectionObserver((entries) => entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+    els.forEach((e) => io.observe(e));
+  }
+  const dlg = document.getElementById('anmelden');
+  if (dlg && typeof dlg.showModal === 'function') {
+    document.querySelectorAll('[data-open-login]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); dlg.showModal(); dlg.querySelector('input').focus(); }));
+    dlg.querySelectorAll('[data-close-login]').forEach((a) => a.addEventListener('click', (e) => { dlg.close(); if (a.getAttribute('href') === '#main') e.preventDefault(); }));
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  }
+  document.querySelectorAll('form[data-endpoint]').forEach((form) => {
+    const help = form.querySelector('[aria-live]');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      let first = null;
+      form.querySelectorAll('input[required]').forEach((f) => { const ok = f.checkValidity(); f.toggleAttribute('aria-invalid', !ok); if (!ok && !first) first = f; });
+      if (first) { help.classList.add('is-error'); help.textContent = first.type === 'email' ? 'Diese Adresse ist unvollständig. Schreib sie als name@beispiel.de.' : first.value ? 'Das Passwort braucht mindestens 12 Zeichen.' : 'Bitte fülle beide Felder aus.'; first.focus(); return; }
+      help.classList.remove('is-error');
+      help.textContent = 'Nichts wurde gesendet: Dieses Formular ist noch nicht angebunden.';
+    });
+  });
+})();
+</script>
+
+<script type="module">
+// The 3D month: 31 day columns, the spend ribbon, the budget ceiling, today's beam.
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const canvas = document.getElementById('month3d');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const css = getComputedStyle(document.documentElement);
+const tok = (n) => new THREE.Color(css.getPropertyValue(n).trim());
+
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
+catch (e) { canvas.remove(); throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+
+const scene = new THREE.Scene();
+scene.background = tok('--c-bg');
+scene.fog = new THREE.FogExp2(tok('--c-fog'), 0.028);
+const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 400);
+
+// Sample month (Oktober, Seed-Daten des Mockups)
+const actual = [1088.98, 49.60, 67.30, 58.15, 13.99, 47.85, 51.70, 24.50, 101.50, 71.40, 129.20, 64.30];
+const wobble = [0.7, 1.3, 0.9, 1.6, 0.5, 1.1, 0.8, 1.4, 0.6, 1.2, 1.0, 0.9, 1.5, 0.7, 1.1, 0.8, 1.3, 0.9, 0.7];
+const wSum = wobble.reduce((a, b) => a + b, 0);
+const forecast = wobble.map((w) => w / wSum * 24.6 * 19);
+const days = [...actual, ...forecast];
+const TODAY = 12, BUDGET = 2100, MAXY = 9, MAXC = 2400, SP = 1.0;
+const xOf = (d) => (d - 16) * SP;
+const yOf = (v) => v / MAXC * MAXY;
+const cum = []; days.reduce((s, v, i) => (cum[i] = s + v), 0);
+
+const world = new THREE.Group(); scene.add(world);
+
+// lights
+scene.add(new THREE.AmbientLight(0xffffff, 0.35));
+const key = new THREE.DirectionalLight(0xffffff, 1.1); key.position.set(-8, 14, 10); scene.add(key);
+const todayLight = new THREE.PointLight(tok('--c3-beam'), 8, 12, 1.8); todayLight.position.set(xOf(TODAY), 3, 2); scene.add(todayLight);
+
+// grid floor
+const grid = new THREE.GridHelper(80, 80, tok('--c3-grid'), tok('--c3-grid'));
+grid.material.transparent = true; grid.material.opacity = 0.55; world.add(grid);
+
+// day columns
+const colGeo = new THREE.BoxGeometry(0.62, 1, 0.62); colGeo.translate(0, 0.5, 0);
+const CAP = 150, COLH = 6.2;
+const colMats = {
+  actual: new THREE.MeshStandardMaterial({ color: tok('--c3-column'), emissive: tok('--c3-column'), emissiveIntensity: 0.4, roughness: 0.35, metalness: 0.1 }),
+  fix: new THREE.MeshStandardMaterial({ color: tok('--c3-column-fix'), emissive: tok('--c3-column-fix'), emissiveIntensity: 0.08, roughness: 0.4 }),
+  future: new THREE.MeshStandardMaterial({ color: tok('--c3-forecast'), emissive: tok('--c3-forecast'), emissiveIntensity: 0.35, roughness: 0.6, transparent: true, opacity: 0.38 }),
+};
+const columns = days.map((v, i) => {
+  const d = i + 1;
+  const mat = d === 1 ? colMats.fix : d <= TODAY ? colMats.actual : colMats.future;
+  const m = new THREE.Mesh(colGeo, mat);
+  m.position.set(xOf(d), 0, 1.2);
+  m.userData.h = Math.max(0.08, Math.min(v, CAP) / CAP * COLH);
+  m.scale.y = reduce ? m.userData.h : 0.0001;
+  world.add(m);
+  return m;
+});
+
+// spend ribbon (actual) and forecast (dashed, over-budget part warm)
+const pts = cum.map((c, i) => new THREE.Vector3(xOf(i + 1), yOf(c), -1.4));
+const actualCurve = new THREE.CatmullRomCurve3(pts.slice(0, TODAY), false, 'centripetal');
+const ribbonGeo = new THREE.TubeGeometry(actualCurve, 240, 0.075, 10, false);
+const ribbonMat = new THREE.MeshBasicMaterial({ color: tok('--c3-ribbon') });
+const ribbon = new THREE.Mesh(ribbonGeo, ribbonMat); world.add(ribbon);
+const ribbonCount = ribbonGeo.index.count;
+ribbonGeo.setDrawRange(0, reduce ? ribbonCount : 0);
+
+const fStart = pts[TODAY - 1], fEnd = pts[30];
+const dashes = new THREE.Group(); world.add(dashes);
+const dashOk = new THREE.MeshBasicMaterial({ color: tok('--c3-ribbon'), transparent: true, opacity: 0.55 });
+const dashOver = new THREE.MeshBasicMaterial({ color: tok('--c3-budget') });
+const N = 26;
+for (let i = 0; i < N; i++) {
+  const a = fStart.clone().lerp(fEnd, i / N), b = fStart.clone().lerp(fEnd, (i + 0.55) / N);
+  const g = new THREE.TubeGeometry(new THREE.LineCurve3(a, b), 2, 0.05, 8, false);
+  dashes.add(new THREE.Mesh(g, b.y > yOf(BUDGET) ? dashOver : dashOk));
+}
+dashes.visible = reduce;
+
+// budget ceiling
+const by = yOf(BUDGET);
+const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(34, 7), new THREE.MeshBasicMaterial({ color: tok('--c3-budget'), transparent: true, opacity: 0.06, side: THREE.DoubleSide, depthWrite: false }));
+ceiling.rotation.x = -Math.PI / 2; ceiling.position.set(0, by, -0.6); world.add(ceiling);
+const edge = new THREE.Mesh(new THREE.BoxGeometry(34, 0.04, 0.04), new THREE.MeshBasicMaterial({ color: tok('--c3-budget') }));
+edge.position.set(0, by, 2.9); world.add(edge);
+const edgeBack = edge.clone(); edgeBack.position.z = -4.1; edgeBack.material = edge.material.clone(); edgeBack.material.transparent = true; edgeBack.material.opacity = 0.4; world.add(edgeBack);
+
+// today beam and pulse ring
+const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 16, 8), new THREE.MeshBasicMaterial({ color: tok('--c3-beam'), transparent: true, opacity: 0.55 }));
+beam.position.set(xOf(TODAY), 8, 1.2); world.add(beam);
+const ring = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.62, 48), new THREE.MeshBasicMaterial({ color: tok('--c3-beam'), transparent: true, opacity: 0.6, side: THREE.DoubleSide }));
+ring.rotation.x = -Math.PI / 2; ring.position.set(xOf(TODAY), 0.02, 1.2); world.add(ring);
+
+// drifting dust
+const DUST = 520, dPos = new Float32Array(DUST * 3), dSeed = new Float32Array(DUST);
+for (let i = 0; i < DUST; i++) { dPos[i * 3] = (Math.random() - 0.5) * 60; dPos[i * 3 + 1] = Math.random() * 22; dPos[i * 3 + 2] = (Math.random() - 0.5) * 40 - 6; dSeed[i] = Math.random() * 6.28; }
+const dustGeo = new THREE.BufferGeometry();
+dustGeo.setAttribute('position', new THREE.BufferAttribute(dPos, 3));
+const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: tok('--c3-dust'), size: 0.06, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false }));
+scene.add(dust);
+
+// post: bloom
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.6, 0.45, 0.42);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+// camera keyframes by scroll progress
+const K = [
+  { p: 0.00, pos: [-14, 4.6, 19], look: [-8.5, 3.6, 0.0] },
+  { p: 0.33, pos: [-20, 10.5, 18], look: [-9, 3.4, 0] },
+  { p: 0.66, pos: [-4, 9.5, 21], look: [-9, 5.4, -1.0] },
+  { p: 1.00, pos: [0.0, 27, 9.5], look: [0, 0.5, 0] },
+];
+const smooth = (t) => t * t * (3 - 2 * t);
+const sampleK = (p, key) => {
+  if (p <= K[0].p) return K[0][key];
+  for (let i = 0; i < K.length - 1; i++) {
+    const a = K[i], b = K[i + 1];
+    if (p <= b.p) { const t = smooth((p - a.p) / (b.p - a.p)); return a[key].map((v, j) => v + (b[key][j] - v) * t); }
+  }
+  return K[K.length - 1][key];
+};
+
+const curPos = new THREE.Vector3(...K[0].pos), curLook = new THREE.Vector3(...K[0].look);
+let curP = 0, entry = reduce ? 1 : 0, t0 = performance.now(), last = t0, running = true;
+const scrollP = () => { const max = document.documentElement.scrollHeight - innerHeight; return max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0; };
+const fit = () => (innerWidth / innerHeight < 1 ? 1.55 : innerWidth / innerHeight < 1.4 ? 1.2 : 1);
+
+function resize() {
+  renderer.setSize(innerWidth, innerHeight, false);
+  composer.setSize(innerWidth, innerHeight);
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+document.addEventListener('visibilitychange', () => { running = !document.hidden; if (running) { last = performance.now(); requestAnimationFrame(frame); } });
+
+function frame(now) {
+  if (!running) return;
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const el = (now - t0) / 1000;
+
+  // entrance: columns grow day by day, ribbon draws, forecast appears
+  if (!reduce) {
+    entry = Math.min(1, el / 2.4);
+    columns.forEach((m, i) => { const t = Math.min(1, Math.max(0, (el - 0.25 - i * 0.045) / 0.7)); m.scale.y = Math.max(0.0001, m.userData.h * (1 - Math.pow(1 - t, 3))); });
+    const rt = Math.min(1, Math.max(0, (el - 0.5) / 1.3));
+    ribbonGeo.setDrawRange(0, Math.floor(ribbonCount * (1 - Math.pow(1 - rt, 3)) / 3) * 3);
+    if (el > 1.7) { dashes.visible = true; dashes.children.forEach((d, i) => { d.visible = el > 1.7 + i * 0.03; }); }
+    const pulse = (el * 0.6) % 1; ring.scale.setScalar(1 + pulse * 2.2); ring.material.opacity = 0.6 * (1 - pulse);
+    const pa = dustGeo.attributes.position.array;
+    for (let i = 0; i < DUST; i++) pa[i * 3 + 1] += Math.sin(el * 0.4 + dSeed[i]) * 0.0025;
+    dustGeo.attributes.position.needsUpdate = true;
+  }
+
+  // scroll choreography, damped
+  const target = scrollP();
+  curP = reduce ? target : curP + (target - curP) * Math.min(1, dt * 4.5);
+  const f = fit();
+  const tp = new THREE.Vector3(...sampleK(curP, 'pos')).multiplyScalar(f);
+  const tl = new THREE.Vector3(...sampleK(curP, 'look'));
+  const e = 1 - Math.pow(1 - entry, 3);
+  tp.y -= (1 - e) * 3.5; tp.z += (1 - e) * 6;
+  const k = reduce ? 1 : Math.min(1, dt * 3.2);
+  curPos.lerp(tp, k); curLook.lerp(tl, k);
+  camera.position.copy(curPos); camera.lookAt(curLook);
+
+  composer.render();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+
+<script type="module">
+// Smooth scrolling, skipped when the system asks for less motion.
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  import('lenis').then(({ default: Lenis }) => {
+    const lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+    const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
+    requestAnimationFrame(raf);
+    document.querySelectorAll('a[href^="#"]:not([data-open-login]):not([data-close-login])').forEach((a) => a.addEventListener('click', (e) => {
+      const el = document.querySelector(a.getAttribute('href'));
+      if (el) { e.preventDefault(); lenis.scrollTo(el, { offset: -24 }); }
+    }));
+  }).catch(() => {});
+}
+</script>
+</body>
+</html>
