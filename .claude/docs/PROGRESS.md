@@ -17,7 +17,7 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 | 11 | Warnungen | fertig |
 | 12 | Export | fertig, Excel noch von Hand prüfen |
 | 13 | Konto und Datenschutz | fertig |
-| 14 | Härtung und Abnahme (Haltepunkt) | in Arbeit, 8 von 10 Aufgaben fertig |
+| 14 | Härtung und Abnahme (Haltepunkt) | in Arbeit, 9 von 10 Aufgaben fertig |
 | 15 | Frontend-Grundgerüst | offen |
 | 16 | Übersicht (Haltepunkt) | offen |
 | 17 | Buchungen und Erfassen | offen |
@@ -208,7 +208,7 @@ Gearbeitet wird auf `develop`, jede Aufgabe auf einem eigenen Branch, zusammenge
 - [x] 8 Fehler 500 im Standardformat ohne Stacktrace: `tests/app/api/errors.test.ts` läuft mit `NODE_ENV=production` über jede Route mit Session-Prüfung, die drei Cron-Endpunkte und die Anmeldung und prüft die genaue Antwort. Unbekannte Pfade unter `/api` antworten mit 404 im API-Format (auch im Produktions-Build geprüft). Offen und bewusst so: 405 bei falscher Methode kommt von Next.js ohne Inhalt (siehe `DECISIONS.md`)
 - [x] 6 Performance: `pnpm bench` (`scripts/bench.ts`), alle 24 Lese-Abfragen mit p95 unter 200 ms, im Prozess und über HTTP gegen den Produktions-Build. Gefunden und behoben: Wiederkehrende Termine wurden ab dem Start der Regel gezählt (Prognose 223 → 59 ms). `EXPLAIN` fand zwei fehlende Indizes, ergänzt per Migration. Details in `docs/PERFORMANCE.md`
 - [x] 9 Dokumentation: API-Vertrag in `src/lib/api/` mit Anfrage- und Antwort-Schemas für alle 55 Operationen, `docs/openapi.yaml` per `pnpm openapi`, Vertragstest mit 85 Aufrufen gegen die Seed-Daten. `README.md` mit Betrieb, Umgebungsvariablen, Proxy, drei Cron-Einträgen, Logs und Backup; `API.md` an den Stand angepasst
-- [ ] 5 Abhängigkeiten: `pnpm audit` ohne hohe Funde (`effect` angehoben, ein mittlerer Fund in `minimatch` über ESLint bleibt). **Offen:** `@types/node`, `@types/react`, `@types/react-dom` und `eslint` auf feste Versionen setzen
+- [x] 5 Abhängigkeiten: `pnpm audit` ohne hohe oder kritische Funde (`effect` angehoben; ein mittlerer Fund in `minimatch` über ESLint bleibt, nur Entwicklung). Alle Versionen in `package.json` fest, ohne `^` oder `~`
 
 **Offen, in dieser Reihenfolge**
 
