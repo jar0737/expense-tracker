@@ -69,12 +69,37 @@ test("signs in with the keyboard alone", async ({ page }) => {
   await page.goto("/anmelden");
   await page.getByLabel("E-Mail").focus();
   await page.keyboard.type("demo@expenses.local");
-  await page.keyboard.press("Tab");
-  // „Passwort vergessen?“ sits next to the label, after the e-mail field in the reading order.
-  await expect(page.getByRole("link", { name: "Passwort vergessen?" })).toBeFocused();
+  // From field to field: „Passwort vergessen?“ comes after the password in the tab order.
   await page.keyboard.press("Tab");
   await expect(page.getByLabel("Passwort", { exact: true })).toBeFocused();
   await page.keyboard.type("Demo-Passwort-2026");
-  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Passwort anzeigen" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Passwort vergessen?" })).toBeFocused();
+  await page.getByLabel("Passwort", { exact: true }).press("Enter");
   await expect(page).toHaveURL(/\/uebersicht/);
+});
+
+test("moves the focus to the first faulty field and clears its error on typing", async ({
+  page,
+}) => {
+  await page.goto("/registrieren");
+  await page.getByRole("button", { name: "Konto erstellen" }).click();
+  const firstName = page.getByLabel("Vorname");
+  await expect(firstName).toBeFocused();
+  await expect(page.getByText("Bitte gib deinen Vornamen ein.")).toBeVisible();
+  await firstName.fill("Mira");
+  await expect(page.getByText("Bitte gib deinen Vornamen ein.")).toBeHidden();
+  await expect(firstName).not.toHaveAttribute("aria-invalid", "true");
+});
+
+test("names the missing password rules and shows the password on request", async ({ page }) => {
+  await page.goto("/registrieren");
+  const password = page.getByLabel("Passwort", { exact: true });
+  await password.fill("kurz1");
+  await expect(page.getByText("Es fehlt noch: 12 Zeichen und ein Großbuchstabe.")).toBeVisible();
+  await expect(password).toHaveAttribute("type", "password");
+  await page.getByRole("button", { name: "Passwort anzeigen" }).first().click();
+  await expect(password).toHaveAttribute("type", "text");
 });

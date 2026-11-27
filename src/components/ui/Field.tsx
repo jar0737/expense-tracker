@@ -31,41 +31,62 @@ export interface FieldProps {
   /** Shown under the input; replaced by the error when there is one. */
   hint?: ReactNode;
   error?: string | null;
-  /** Something next to the label, such as „Passwort vergessen?“. */
+  /**
+   * Something next to the label, such as „Passwort vergessen?“. It sits next to the label on
+   * screen but after the input in the tab order, so Tab goes from field to field.
+   */
   aside?: ReactNode;
+  /** Marks the input invalid without an error line, when the hint itself shows the problem. */
+  invalid?: boolean;
   className?: string;
   children: ReactNode;
 }
 
-export function Field({ label, hint, error, aside, className, children }: FieldProps) {
+export function Field({ label, hint, error, aside, invalid, className, children }: FieldProps) {
   const id = useId();
   const messageId = `${id}-message`;
   const message = error || hint;
   return (
     <FieldContext.Provider
-      value={{ id, describedBy: message ? messageId : undefined, invalid: Boolean(error) }}
+      value={{
+        id,
+        describedBy: message ? messageId : undefined,
+        invalid: Boolean(error) || Boolean(invalid),
+      }}
     >
-      <div className={cn("grid min-w-0 gap-1.5", className)}>
-        <div className="flex items-baseline justify-between gap-3 text-sm font-medium text-text-2">
-          <label htmlFor={id}>{label}</label>
-          {aside}
-        </div>
-        {children}
+      <div
+        className={cn(
+          "grid min-w-0 grid-cols-[1fr_auto] gap-x-3 gap-y-1.5 [grid-template-areas:'label_aside'_'control_control'_'message_message']",
+          className,
+        )}
+      >
+        <label htmlFor={id} className="self-end text-sm font-medium text-text-2 [grid-area:label]">
+          {label}
+        </label>
+        <div className="min-w-0 [grid-area:control]">{children}</div>
+        {aside && <div className="self-end text-sm [grid-area:aside]">{aside}</div>}
         {message && (
-          <p
+          <div
             id={messageId}
             className={cn(
-              "flex items-start gap-1.5 text-[13px]",
+              "flex items-start gap-1.5 text-[13px] [grid-area:message]",
               error ? "text-error" : "text-muted",
             )}
           >
             {error && <Icon name="warn" size={15} className="mt-0.5 shrink-0" />}
-            {message}
-          </p>
+            <div className="min-w-0 flex-1">{message}</div>
+          </div>
         )}
       </div>
     </FieldContext.Provider>
   );
+}
+
+/** Puts the focus on the first invalid input of a form, so its error is read out. */
+export function focusFirstInvalid(form: HTMLFormElement | null) {
+  requestAnimationFrame(() => {
+    form?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  });
 }
 
 export const controlClasses = cn(

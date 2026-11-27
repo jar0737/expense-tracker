@@ -15,8 +15,10 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;
   size?: "md" | "lg";
   icon?: IconName;
-  /** Shows a busy state and blocks further clicks. */
+  /** Shows a spinner, blocks further clicks and keeps the focus on the button. */
   loading?: boolean;
+  /** Text while loading, such as „Wird angemeldet …“. */
+  loadingLabel?: string;
   children: ReactNode;
 }
 
@@ -35,10 +37,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     size = "md",
     icon,
     loading = false,
+    loadingLabel,
     className,
     children,
     disabled,
     type,
+    onClick,
     ...props
   },
   ref,
@@ -48,12 +52,28 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       ref={ref}
       type={type ?? "button"}
       className={cn(buttonClasses(variant, size), loading && "cursor-progress", className)}
-      disabled={disabled || loading}
+      disabled={disabled}
+      aria-disabled={loading || undefined}
       aria-busy={loading || undefined}
+      onClick={(event) => {
+        // Not `disabled` while loading: that would drop the focus to the page.
+        if (loading) {
+          event.preventDefault();
+          return;
+        }
+        onClick?.(event);
+      }}
       {...props}
     >
-      {icon && <Icon name={icon} size={18} strokeWidth={2.2} />}
-      {children}
+      {loading ? (
+        <span
+          aria-hidden="true"
+          className="size-4 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none"
+        />
+      ) : (
+        icon && <Icon name={icon} size={18} strokeWidth={2.2} />
+      )}
+      {loading && loadingLabel ? loadingLabel : children}
     </button>
   );
 });

@@ -18,7 +18,7 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 | 12 | Export | fertig, Excel noch von Hand prüfen |
 | 13 | Konto und Datenschutz | fertig |
 | 14 | Härtung und Abnahme (Haltepunkt) | fertig, freigegeben am 27.11.2026 |
-| 15 | Frontend-Grundgerüst | fertig, Impeccable-Prüfung der Login-Seiten offen |
+| 15 | Frontend-Grundgerüst | fertig |
 | 16 | Übersicht (Haltepunkt) | offen |
 | 17 | Buchungen und Erfassen | offen |
 | 18 | Budgets und Sparziele | offen |
@@ -52,6 +52,13 @@ Je Aufgabe ein Branch `feature/step-15-…`.
 - [x] 4 App-Rahmen: `(auth)` und `(app)`, Weiterleitung ohne Session im Proxy und im Layout, Sidebar und Tab-Leiste, `MotionConfig`
 - [x] 5 Datenzugriff: TanStack Query, typisierter Client `src/lib/api/client.ts`, 401 zum Login, 403 zur Bestätigungsseite
 - [x] 6 Login-Seiten: `/anmelden`, `/registrieren`, `/email-bestaetigen`, `/passwort-vergessen`, `/passwort-zuruecksetzen`
+
+**Design-Prüfung der Login-Seiten (Impeccable)**
+
+- Audit: Detektor auf Quellen und gerenderten Seiten (fünf Routen, 1440 und 390 px) ohne Funde; keine Konsolenfehler, kein seitliches Scrollen.
+- Critique (Design-Review und Detektor getrennt, als zwei Sub-Agenten): 26/40 nach Nielsen. Behoben: Fokus springt zum ersten fehlerhaften Feld, Fehler verschwinden beim Korrigieren, Lade-Buttons behalten Farbe und Fokus und sagen, was passiert, Passwortregeln als verknüpfter Hinweis mit „Es fehlt noch: …“, Passwort anzeigen, Linkfarbe mit Kontrast auch im hellen Design, Wortmarke auf dem Handy oben, Formular-Überschrift als `h1`, „Passwort vergessen?“ nach dem Passwortfeld in der Tab-Reihenfolge, Text der Bestätigungsseite ohne Adresse.
+- Polish: 768 px, helles Design, lange Adresse geprüft; unter „Bewegung reduzieren“ auch keine Verzögerungen mehr.
+- Offen für den Projektinhaber: nach der Bestätigung direkt anmelden statt erneut einloggen; Zustimmung zu Texten, die es noch nicht gibt.
 
 **Abnahme Schritt 15**
 

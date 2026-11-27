@@ -8,11 +8,15 @@ import { Wordmark } from "@/components/shell/Wordmark";
 export function AuthAside() {
   return (
     <section className="flex flex-col gap-9 overflow-hidden border-t border-line bg-nav p-[clamp(28px,5vw,64px)] md:border-t-0 md:border-r">
-      <Wordmark />
+      {/* On a phone the wordmark already sits above the form. */}
+      <div className="hidden md:block">
+        <Wordmark />
+      </div>
       <div className="mt-auto flex max-w-[620px] flex-col gap-5">
-        <h1 className="auth-rise text-[clamp(2.75rem,5.5vw,4.75rem)] leading-[0.95]">
+        {/* The form carries the page's h1; this promise keeps the look of a headline. */}
+        <p className="auth-rise text-[clamp(2.75rem,5.5vw,4.75rem)] leading-[0.95] font-black tracking-[-0.03em] text-balance">
           Sieh heute, wo dein Monat endet.
-        </h1>
+        </p>
         <p className="max-w-[520px] text-[17px] leading-relaxed text-text-2">
           Erfasse Einnahmen und Ausgaben, verteile dein Budget auf eigene Kategorien und erkenne
           früh, ob es bis zum Monatsende reicht.
