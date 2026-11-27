@@ -17,7 +17,7 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 | 11 | Warnungen | fertig |
 | 12 | Export | fertig, Excel noch von Hand prüfen |
 | 13 | Konto und Datenschutz | fertig |
-| 14 | Härtung und Abnahme (Haltepunkt) | in Arbeit, 9 von 10 Aufgaben fertig |
+| 14 | Härtung und Abnahme (Haltepunkt) | fertig, wartet auf Freigabe |
 | 15 | Frontend-Grundgerüst | offen |
 | 16 | Übersicht (Haltepunkt) | offen |
 | 17 | Buchungen und Erfassen | offen |
@@ -189,7 +189,7 @@ Antwortzeit: Median 33 ms, Kaltstart 185 ms (siehe `DECISIONS.md`).
 - [x] Theme und `showHelp` werden gespeichert und von `/api/me` zurückgegeben
 - [x] Passwortänderung beendet alle anderen Sessions
 
-## Schritt 14 (in Arbeit, Stand 27.11.2026)
+## Schritt 14 (fertig, Stand 27.11.2026, wartet auf Freigabe)
 
 Gearbeitet wird auf `develop`, jede Aufgabe auf einem eigenen Branch, zusammengeführt mit `--no-ff`. `master` steht noch auf Schritt 08.
 
@@ -209,7 +209,13 @@ Gearbeitet wird auf `develop`, jede Aufgabe auf einem eigenen Branch, zusammenge
 - [x] 6 Performance: `pnpm bench` (`scripts/bench.ts`), alle 24 Lese-Abfragen mit p95 unter 200 ms, im Prozess und über HTTP gegen den Produktions-Build. Gefunden und behoben: Wiederkehrende Termine wurden ab dem Start der Regel gezählt (Prognose 223 → 59 ms). `EXPLAIN` fand zwei fehlende Indizes, ergänzt per Migration. Details in `docs/PERFORMANCE.md`
 - [x] 9 Dokumentation: API-Vertrag in `src/lib/api/` mit Anfrage- und Antwort-Schemas für alle 55 Operationen, `docs/openapi.yaml` per `pnpm openapi`, Vertragstest mit 85 Aufrufen gegen die Seed-Daten. `README.md` mit Betrieb, Umgebungsvariablen, Proxy, drei Cron-Einträgen, Logs und Backup; `API.md` an den Stand angepasst
 - [x] 5 Abhängigkeiten: `pnpm audit` ohne hohe oder kritische Funde (`effect` angehoben; ein mittlerer Fund in `minimatch` über ESLint bleibt, nur Entwicklung). Alle Versionen in `package.json` fest, ohne `^` oder `~`
+- [x] 10 `docs/ABNAHME.md`: alle User Stories aus SPEC 2 und die weiteren Ziele, je mit Endpunkt und Tests. `tests/docs/abnahme.test.ts` prüft, dass jeder genannte Test existiert und jede User Story einen Haken hat
 
-**Offen, in dieser Reihenfolge**
+**Abnahme Schritt 14**
 
-- [ ] 10 `docs/ABNAHME.md`
+- [x] Alle Tests grün (1277), `pnpm audit` ohne hohe Funde, `pnpm typecheck` und `pnpm lint` grün
+- [x] Der Mandantentrennungs-Test deckt jede Route mit ID ab
+- [x] `docs/ABNAHME.md` hat für jede User Story einen Haken mit Verweis auf einen Test
+- [x] Ein Log-Auszug eines Buchungsaufrufs enthält keinen Betrag und keine Beschreibung (oben bei Aufgabe 7)
+
+Was erst mit dem Frontend geprüft werden kann, steht in `ABNAHME.md` unter „Offen“: Navigation, Glossar, helles Design, Ladezeit der Seiten.
