@@ -4,6 +4,8 @@ REST über Next.js Route Handlers unter `/api`. Alles außer `/api/auth/*` und `
 
 Die Antworten sind auf das Mockup zugeschnitten: jede Ansicht soll mit einem einzigen Aufruf auskommen.
 
+Diese Datei ist der Überblick. Alle Felder, Typen und Status-Codes stehen in `openapi.yaml`, erzeugt aus den Zod-Schemas in `src/lib/api/` (`pnpm openapi`); ein Vertragstest prüft die echten Antworten dagegen.
+
 ## Allgemein
 
 - Fehlerformat: `{ "error": { "code": "NOT_FOUND", "message": "Buchung nicht gefunden." } }`
@@ -35,7 +37,7 @@ Die Antworten sind auf das Mockup zugeschnitten: jede Ansicht soll mit einem ein
 | GET | `/api/categories?kind=EXPENSE` | Liste ohne archivierte, mit dem aktuellen Budget |
 | POST | `/api/categories` | `{ name, color, kind, budgetCents? }` |
 | PATCH | `/api/categories/:id` | `{ name?, color?, sortOrder? }` |
-| DELETE | `/api/categories/:id?moveTo=:otherId` | Löschen. Mit Buchungen ist `moveTo` Pflicht, sonst 409 mit `{ details: { transactionCount } }` |
+| DELETE | `/api/categories/:id?moveTo=:otherId` | Löschen. Mit Buchungen, Regeln oder Vorlagen ist `moveTo` Pflicht, sonst 409 `CATEGORY_IN_USE` mit `{ details: { transactionCount, ruleCount, templateCount } }` |
 | PUT | `/api/budgets/:month` | `{ items: [{ categoryId, amountCents }] }`, gilt ab diesem Monat |
 | GET | `/api/budgets/:month` | Budget, Ausgaben, Auslastung und Status je Kategorie (Ansicht „Budgets“) |
 | GET | `/api/budgets/history?months=6` | Auslastung je Kategorie und Monat (Farbtabelle) |
@@ -47,8 +49,8 @@ Die Antworten sind auf das Mockup zugeschnitten: jede Ansicht soll mit einem ein
 | GET | `/api/transactions?month=&categoryId=&type=&q=&recurring=&cursor=&limit=` | Suche und Filter (US-07, US-08) |
 | POST | `/api/transactions` | Einzelbuchung, siehe unten |
 | POST | `/api/transactions/bulk` | Monatserfassung: `{ items: [...] }` mit bis zu 100 Einträgen, ganz oder gar nicht |
-| PATCH | `/api/transactions/:id` | Ändern |
-| DELETE | `/api/transactions/:id` | Löschen |
+| PATCH | `/api/transactions/:id` | Ändern; im abgeschlossenen Monat mit `warning: "MONTH_CLOSED"` |
+| DELETE | `/api/transactions/:id` | Löschen; Antwort 200, im abgeschlossenen Monat mit `warning: "MONTH_CLOSED"` |
 | GET | `/api/transactions/summary?month=` | Anzahl, Einnahmen, Ausgaben, Saldo und Ausgaben pro Tag (Kopf der Buchungsliste) |
 
 Beispiel `POST /api/transactions`:
@@ -75,10 +77,10 @@ Die Antwort enthält die Buchung und gleich die Wirkung auf das Budget. Damit ka
 | Methode | Pfad | Zweck |
 |---|---|---|
 | GET/POST | `/api/recurring` | Regeln auflisten oder anlegen |
-| PATCH/DELETE | `/api/recurring/:id` | Ändern, pausieren (`pausedAt`) oder löschen; bereits erzeugte Buchungen bleiben |
+| PATCH/DELETE | `/api/recurring/:id` | Ändern, pausieren (`paused: true/false`) oder löschen; bereits erzeugte Buchungen bleiben |
 | GET/POST | `/api/templates` | Vorlagen, sortiert nach `useCount` |
-| DELETE | `/api/templates/:id` | Vorlage löschen |
-| POST | `/api/templates/:id/apply` | Buchung aus der Vorlage mit Datum heute anlegen; erhöht `useCount` |
+| PATCH/DELETE | `/api/templates/:id` | Vorlage ändern oder löschen |
+| POST | `/api/templates/:id/apply` | Buchung aus der Vorlage mit Datum heute anlegen, optional `{ amountCents }`; erhöht `useCount` |
 
 ## Belege
 
@@ -95,7 +97,7 @@ Die Antwort enthält die Buchung und gleich die Wirkung auf das Budget. Damit ka
 
 ```json
 {
-  "month": "2026-10", "today": "2026-10-12", "daysInMonth": 31,
+  "month": "2026-10", "today": "2026-10-12", "isCurrent": true, "daysInMonth": 31,
   "totals": { "incomeCents": 367000, "expenseCents": 176847, "budgetCents": 210000,
               "remainingCents": 33153, "utilizationPct": 84 },
   "deltas": { "incomePct": 0, "expensePct": -1.1, "balancePct": 1.0 },

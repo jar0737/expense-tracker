@@ -1,12 +1,10 @@
-import { z } from "zod";
+import { dashboardQuerySchema } from "@/lib/api/analytics";
 import { monthOf } from "@/lib/dates";
-import { monthSchema, parseQuery } from "@/lib/validation";
+import { parseQuery } from "@/lib/validation";
 import { authed } from "@/server/auth/route";
 import { getDashboard } from "@/server/services/dashboard";
 
-const querySchema = z.object({ month: monthSchema.optional() });
-
 export const GET = authed(async ({ request, user }) => {
-  const { month } = parseQuery(request, querySchema);
+  const { month } = parseQuery(request, dashboardQuerySchema);
   return Response.json(await getDashboard(user.id, month ?? monthOf(new Date())));
 });

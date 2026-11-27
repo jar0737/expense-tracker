@@ -1,19 +1,10 @@
-import { z } from "zod";
-import { amountCentsSchema, descriptionSchema, idSchema, parseBody } from "@/lib/validation";
+import { templateUpdateSchema } from "@/lib/api/recurring";
+import { parseBody } from "@/lib/validation";
 import { authed } from "@/server/auth/route";
 import { deleteTemplate, updateTemplate } from "@/server/services/templates";
 
-const updateSchema = z
-  .object({
-    name: z.string().trim().min(1).max(60).optional(),
-    amountCents: amountCentsSchema.optional(),
-    categoryId: idSchema.optional(),
-    description: descriptionSchema.optional(),
-  })
-  .refine((input) => Object.keys(input).length > 0);
-
 export const PATCH = authed<{ id: string }>(async ({ request, user, params }) => {
-  const input = await parseBody(request, updateSchema);
+  const input = await parseBody(request, templateUpdateSchema);
   return Response.json(await updateTemplate(user.id, params.id, input));
 });
 

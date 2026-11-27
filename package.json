@@ -12,6 +12,7 @@
     "test": "vitest run",
     "format": "prettier --write .",
     "bench": "tsx scripts/bench.ts",
+    "openapi": "tsx scripts/openapi.ts",
     "postinstall": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "postdb:migrate": "prisma generate",
@@ -53,6 +54,8 @@
     "prisma": "7.10.1",
     "tsx": "4.23.15",
     "typescript": "6.0.3",
-    "vitest": "5.1.0"
+    "vitest": "5.1.0",
+    "yaml": "2.9.1",
+    "zod-openapi": "6.0.3"
   }
 }
