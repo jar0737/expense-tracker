@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
-import { Field, Input } from "@/components/ui/Field";
+import { Field, focusFirstInvalid, Input } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/icons";
 import { authClient, authCode, authMessage } from "@/lib/auth-client";
 import { cn } from "@/lib/cn";
@@ -13,14 +13,30 @@ import { PASSWORD_MIN_LENGTH } from "@/lib/validation";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PASSWORD_HINT = "Mindestens 12 Zeichen mit Groß- und Kleinbuchstaben und einer Zahl";
 
+/** One style for every text link of these pages. */
+const LINK =
+  "font-medium text-ok underline decoration-current/40 underline-offset-4 hover:decoration-current";
+
+const RULES = [
+  { test: (password: string) => password.length >= PASSWORD_MIN_LENGTH, missing: "12 Zeichen" },
+  { test: (password: string) => /\p{Lu}/u.test(password), missing: "ein Großbuchstabe" },
+  { test: (password: string) => /\p{Ll}/u.test(password), missing: "ein Kleinbuchstabe" },
+  { test: (password: string) => /\d/.test(password), missing: "eine Zahl" },
+];
+
 /** The four rules of a strong password, as in the strength bar of the mockup. */
 export function passwordRules(password: string): boolean[] {
-  return [
-    password.length >= PASSWORD_MIN_LENGTH,
-    /\p{Lu}/u.test(password),
-    /\p{Ll}/u.test(password),
-    /\d/.test(password),
-  ];
+  return RULES.map((rule) => rule.test(password));
+}
+
+/** The rule text under the field: all rules at first, then only what is still missing. */
+export function passwordHint(password: string): string {
+  if (!password) return PASSWORD_HINT;
+  const missing = RULES.filter((rule) => !rule.test(password)).map((rule) => rule.missing);
+  if (missing.length === 0) return "Das Passwort ist stark genug.";
+  const list =
+    missing.length === 1 ? missing[0] : `${missing.slice(0, -1).join(", ")} und ${missing.at(-1)}`;
+  return `Es fehlt noch: ${list}.`;
 }
 
 /** Only a path inside the app may follow the login; anything else goes to the overview. */
@@ -42,7 +58,7 @@ function Notice({
         "flex items-start gap-2.5 rounded-cell border px-3.5 py-3 text-[14px] leading-snug",
         tone === "error" && "border-error/40 bg-over-wash text-text",
         tone === "info" && "border-line-strong bg-raised text-text-2",
-        tone === "success" && "border-primary/40 bg-primary/10 text-text",
+        tone === "success" && "border-ok/40 bg-ok/10 text-text",
       )}
     >
       <Icon
@@ -55,6 +71,15 @@ function Notice({
       />
       <span>{children}</span>
     </p>
+  );
+}
+
+/** Heading of the form: the page's h1. */
+function FormHeading({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <h1 id={id} className="mt-2 text-[32px] leading-tight">
+      {children}
+    </h1>
   );
 }
 
@@ -88,9 +113,67 @@ function AuthTabs({ active }: { active: "login" | "register" }) {
   );
 }
 
+/** A password input with a button that shows the password. */
+function PasswordInput({
+  value,
+  onChange,
+  autoComplete,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  autoComplete: "current-password" | "new-password";
+}) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <div className="relative">
+      <Input
+        type={visible ? "text" : "password"}
+        autoComplete={autoComplete}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className="pr-12"
+      />
+      <button
+        type="button"
+        aria-label="Passwort anzeigen"
+        aria-pressed={visible}
+        onClick={() => setVisible((current) => !current)}
+        className="absolute top-1/2 right-0.5 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-control text-muted hover:text-text"
+      >
+        <Icon name={visible ? "eyeOff" : "eye"} size={19} />
+      </button>
+    </div>
+  );
+}
+
+/** The strength bar of the mockup with the rule text; red while the password is refused. */
+function PasswordStrength({ password, refused }: { password: string; refused: boolean }) {
+  const met = passwordRules(password).filter(Boolean).length;
+  return (
+    <span className="flex flex-col gap-1.5 pt-0.5">
+      <span aria-hidden="true" className="grid grid-cols-4 gap-1">
+        {[0, 1, 2, 3].map((index) => (
+          <span
+            key={index}
+            className={cn(
+              "h-1 rounded-full transition-colors duration-200",
+              index < met ? "bg-ok" : "bg-line-strong",
+            )}
+          />
+        ))}
+      </span>
+      <span className={cn("flex items-start gap-1.5", refused ? "text-error" : "text-muted")}>
+        {refused && <Icon name="warn" size={15} className="mt-0.5 shrink-0" />}
+        {passwordHint(password)}
+      </span>
+    </span>
+  );
+}
+
 export function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
+  const form = useRef<HTMLFormElement>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<{ email?: string; password?: string; form?: string }>({});
@@ -99,13 +182,17 @@ export function LoginForm() {
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
+    if (busy) return;
     const next = {
       email: EMAIL.test(email.trim()) ? undefined : "Bitte gib deine E-Mail-Adresse ein.",
       password: password ? undefined : "Bitte gib dein Passwort ein.",
     };
     setErrors(next);
     setUnverified(false);
-    if (next.email || next.password) return;
+    if (next.email || next.password) {
+      focusFirstInvalid(form.current);
+      return;
+    }
 
     setBusy(true);
     const { error } = await authClient.signIn.email({ email: email.trim(), password });
@@ -121,15 +208,14 @@ export function LoginForm() {
 
   return (
     <form
+      ref={form}
       noValidate
       onSubmit={onSubmit}
       aria-labelledby="login-heading"
       className="flex flex-col gap-[18px]"
     >
       <AuthTabs active="login" />
-      <h2 id="login-heading" className="mt-2 text-[32px]">
-        Willkommen zurück
-      </h2>
+      <FormHeading id="login-heading">Willkommen zurück</FormHeading>
       {params.get("bestaetigt") !== null && (
         <Notice tone="success">
           Deine E-Mail-Adresse ist bestätigt. Du kannst dich jetzt anmelden.
@@ -146,7 +232,7 @@ export function LoginForm() {
           {unverified && (
             <Link
               href={`/email-bestaetigen?email=${encodeURIComponent(email.trim())}`}
-              className="font-semibold underline"
+              className={LINK}
             >
               Mail erneut senden
             </Link>
@@ -159,92 +245,88 @@ export function LoginForm() {
           autoComplete="email"
           placeholder="name@beispiel.de"
           value={email}
-          onChange={(event) => setEmail(event.target.value)}
+          onChange={(event) => {
+            setEmail(event.target.value);
+            setErrors((current) => ({ ...current, email: undefined }));
+          }}
         />
       </Field>
       <Field
         label="Passwort"
         error={errors.password}
         aside={
-          <Link href="/passwort-vergessen" className="text-primary hover:underline">
+          <Link href="/passwort-vergessen" className={LINK}>
             Passwort vergessen?
           </Link>
         }
       >
-        <Input
-          type="password"
+        <PasswordInput
           autoComplete="current-password"
-          placeholder="Passwort"
           value={password}
-          onChange={(event) => setPassword(event.target.value)}
+          onChange={(value) => {
+            setPassword(value);
+            setErrors((current) => ({ ...current, password: undefined }));
+          }}
         />
       </Field>
-      <Button type="submit" size="lg" loading={busy}>
+      <Button type="submit" size="lg" loading={busy} loadingLabel="Wird angemeldet …">
         Anmelden
       </Button>
-      <p className="text-center text-sm text-muted">
-        Noch kein Konto? Wechsle oben zu Registrieren.
+      <p className="text-center text-sm text-text-2">
+        Noch kein Konto? Wechsle oben zu{" "}
+        <Link href="/registrieren" className={LINK}>
+          Registrieren
+        </Link>
+        .
       </p>
     </form>
   );
 }
 
-function PasswordStrength({ password }: { password: string }) {
-  const met = passwordRules(password).filter(Boolean).length;
-  return (
-    <div className="flex flex-col gap-1.5">
-      <div aria-hidden="true" className="grid grid-cols-4 gap-1">
-        {[0, 1, 2, 3].map((index) => (
-          <span
-            key={index}
-            className={cn(
-              "h-1 rounded-full transition-colors duration-200",
-              index < met ? "bg-primary" : "bg-line-strong",
-            )}
-          />
-        ))}
-      </div>
-      <span className="text-[12.5px] text-muted">
-        {PASSWORD_HINT}
-        <span className="sr-only">, {met} von 4 erfüllt</span>
-      </span>
-    </div>
-  );
-}
+type RegisterKey = "firstName" | "email" | "password" | "repeat" | "accepted";
 
 export function RegisterForm() {
   const router = useRouter();
-  const [form, setForm] = useState({
+  const form = useRef<HTMLFormElement>(null);
+  const [values, setValues] = useState({
     firstName: "",
     email: "",
     password: "",
     repeat: "",
     accepted: false,
   });
-  const [errors, setErrors] = useState<Partial<Record<keyof typeof form | "form", string>>>({});
+  const [errors, setErrors] = useState<Partial<Record<RegisterKey | "form", string>>>({});
   const [busy, setBusy] = useState(false);
-  const set = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) =>
-    setForm((current) => ({ ...current, [key]: value }));
+  const set = <K extends RegisterKey>(key: K, value: (typeof values)[K]) => {
+    setValues((current) => ({ ...current, [key]: value }));
+    setErrors((current) => ({ ...current, [key]: undefined }));
+  };
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
-    const email = form.email.trim();
+    if (busy) return;
+    const email = values.email.trim();
     const next = {
-      firstName: form.firstName.trim() ? undefined : "Bitte gib deinen Vornamen ein.",
+      firstName: values.firstName.trim() ? undefined : "Bitte gib deinen Vornamen ein.",
       email: EMAIL.test(email) ? undefined : "Bitte gib eine gültige E-Mail-Adresse ein.",
-      password: passwordRules(form.password).every(Boolean) ? undefined : `${PASSWORD_HINT}.`,
+      password: passwordRules(values.password).every(Boolean) ? undefined : "refused",
       repeat:
-        form.repeat === form.password ? undefined : "Die beiden Passwörter sind nicht gleich.",
-      accepted: form.accepted ? undefined : "Bitte stimme zu, damit wir dein Konto anlegen können.",
+        values.repeat === values.password ? undefined : "Die beiden Passwörter sind nicht gleich.",
+      accepted: values.accepted
+        ? undefined
+        : "Bitte stimme zu, damit wir dein Konto anlegen können.",
     };
     setErrors(next);
-    if (Object.values(next).some(Boolean)) return;
+    if (Object.values(next).some(Boolean)) {
+      focusFirstInvalid(form.current);
+      return;
+    }
 
     setBusy(true);
     const { error } = await authClient.signUp.email({
-      name: form.firstName.trim(),
+      name: values.firstName.trim(),
       email,
-      password: form.password,
+      password: values.password,
       callbackURL: "/anmelden?bestaetigt",
     });
     if (error) {
@@ -257,21 +339,20 @@ export function RegisterForm() {
 
   return (
     <form
+      ref={form}
       noValidate
       onSubmit={onSubmit}
       aria-labelledby="register-heading"
       className="flex flex-col gap-[18px]"
     >
       <AuthTabs active="register" />
-      <h2 id="register-heading" className="mt-2 text-[32px]">
-        Konto erstellen
-      </h2>
+      <FormHeading id="register-heading">Konto erstellen</FormHeading>
       {errors.form && <Notice tone="error">{errors.form}</Notice>}
-      <Field label="Vorname" error={errors.firstName}>
+      <Field label="Vorname" error={errors.firstName} hint="So sprechen wir dich in der App an.">
         <Input
           autoComplete="given-name"
           placeholder="Dein Vorname"
-          value={form.firstName}
+          value={values.firstName}
           onChange={(event) => set("firstName", event.target.value)}
         />
       </Field>
@@ -280,34 +361,33 @@ export function RegisterForm() {
           type="email"
           autoComplete="email"
           placeholder="name@beispiel.de"
-          value={form.email}
+          value={values.email}
           onChange={(event) => set("email", event.target.value)}
         />
       </Field>
-      <Field label="Passwort" error={errors.password}>
-        <Input
-          type="password"
+      <Field
+        label="Passwort"
+        invalid={Boolean(errors.password)}
+        hint={<PasswordStrength password={values.password} refused={Boolean(errors.password)} />}
+      >
+        <PasswordInput
           autoComplete="new-password"
-          placeholder="Passwort"
-          value={form.password}
-          onChange={(event) => set("password", event.target.value)}
+          value={values.password}
+          onChange={(value) => set("password", value)}
         />
       </Field>
-      <PasswordStrength password={form.password} />
       <Field label="Passwort wiederholen" error={errors.repeat}>
-        <Input
-          type="password"
+        <PasswordInput
           autoComplete="new-password"
-          placeholder="Passwort"
-          value={form.repeat}
-          onChange={(event) => set("repeat", event.target.value)}
+          value={values.repeat}
+          onChange={(value) => set("repeat", value)}
         />
       </Field>
       <div className="grid gap-1.5">
         <label className="flex min-h-11 items-start gap-2.5 text-sm leading-snug text-text-2">
           <input
             type="checkbox"
-            checked={form.accepted}
+            checked={values.accepted}
             onChange={(event) => set("accepted", event.target.checked)}
             aria-invalid={Boolean(errors.accepted) || undefined}
             aria-describedby={errors.accepted ? "accept-error" : undefined}
@@ -322,7 +402,7 @@ export function RegisterForm() {
           </p>
         )}
       </div>
-      <Button type="submit" size="lg" loading={busy}>
+      <Button type="submit" size="lg" loading={busy} loadingLabel="Konto wird erstellt …">
         Konto erstellen
       </Button>
       <Notice>
@@ -335,14 +415,18 @@ export function RegisterForm() {
 
 export function VerifyEmailNotice() {
   const params = useSearchParams();
-  const [email, setEmail] = useState(params.get("email") ?? "");
+  const form = useRef<HTMLFormElement>(null);
+  const known = params.get("email") ?? "";
+  const [email, setEmail] = useState(known);
   const [state, setState] = useState<"idle" | "busy" | "sent" | "error">("idle");
   const [error, setError] = useState("");
 
   const resend = async (event: FormEvent) => {
     event.preventDefault();
+    if (state === "busy") return;
     if (!EMAIL.test(email.trim())) {
       setError("Bitte gib deine E-Mail-Adresse ein.");
+      focusFirstInvalid(form.current);
       return;
     }
     setError("");
@@ -360,20 +444,22 @@ export function VerifyEmailNotice() {
   };
 
   return (
-    <form noValidate onSubmit={resend} className="flex flex-col gap-[18px]">
-      <h2 className="text-[32px]">E-Mail bestätigen</h2>
-      <p className="text-text-2">
-        {params.get("neu") !== null
-          ? "Wir haben dir eine Bestätigungsmail geschickt"
-          : "Dein Konto ist noch nicht bestätigt"}
-        {email ? (
-          <>
-            {" "}
-            an <strong className="font-semibold text-text">{email}</strong>
-          </>
-        ) : null}
-        . Öffne den Link darin, danach kannst du dich anmelden.
-      </p>
+    <form ref={form} noValidate onSubmit={resend} className="flex flex-col gap-[18px]">
+      <FormHeading id="verify-heading">E-Mail bestätigen</FormHeading>
+      {known ? (
+        <p className="text-text-2">
+          {params.get("neu") !== null
+            ? "Wir haben dir eine Bestätigungsmail geschickt an "
+            : "Dein Konto ist noch nicht bestätigt. Die Bestätigungsmail ging an "}
+          <strong className="font-semibold break-all text-text">{known}</strong>. Öffne den Link
+          darin, danach kannst du dich anmelden.
+        </p>
+      ) : (
+        <p className="text-text-2">
+          Dein Konto ist noch nicht bestätigt. Gib deine Adresse ein, dann schicken wir dir den
+          Bestätigungslink noch einmal.
+        </p>
+      )}
       <Field
         label="E-Mail"
         error={error || null}
@@ -382,20 +468,27 @@ export function VerifyEmailNotice() {
         <Input
           type="email"
           autoComplete="email"
+          placeholder="name@beispiel.de"
           value={email}
-          onChange={(event) => setEmail(event.target.value)}
+          onChange={(event) => {
+            setEmail(event.target.value);
+            setError("");
+          }}
         />
       </Field>
       {state === "sent" && (
         <Notice tone="success">Wir haben die Mail noch einmal geschickt.</Notice>
       )}
-      <Button type="submit" variant="secondary" size="lg" loading={state === "busy"}>
+      <Button
+        type="submit"
+        variant="secondary"
+        size="lg"
+        loading={state === "busy"}
+        loadingLabel="Wird gesendet …"
+      >
         Mail erneut senden
       </Button>
-      <Link
-        href="/anmelden"
-        className="text-center text-sm text-text-2 underline underline-offset-4 hover:text-text"
-      >
+      <Link href="/anmelden" className={cn(LINK, "self-center text-sm")}>
         Zur Anmeldung
       </Link>
     </form>
@@ -403,14 +496,17 @@ export function VerifyEmailNotice() {
 }
 
 export function ForgotPasswordForm() {
+  const form = useRef<HTMLFormElement>(null);
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [state, setState] = useState<"idle" | "busy" | "sent">("idle");
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
+    if (state === "busy") return;
     if (!EMAIL.test(email.trim())) {
       setError("Bitte gib deine E-Mail-Adresse ein.");
+      focusFirstInvalid(form.current);
       return;
     }
     setError("");
@@ -428,8 +524,8 @@ export function ForgotPasswordForm() {
   };
 
   return (
-    <form noValidate onSubmit={onSubmit} className="flex flex-col gap-[18px]">
-      <h2 className="text-[32px]">Passwort vergessen</h2>
+    <form ref={form} noValidate onSubmit={onSubmit} className="flex flex-col gap-[18px]">
+      <FormHeading id="forgot-heading">Passwort vergessen</FormHeading>
       <p className="text-text-2">
         Gib deine E-Mail-Adresse ein. Wir schicken dir einen Link, mit dem du ein neues Passwort
         festlegst.
@@ -448,18 +544,18 @@ export function ForgotPasswordForm() {
               autoComplete="email"
               placeholder="name@beispiel.de"
               value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                setError("");
+              }}
             />
           </Field>
-          <Button type="submit" size="lg" loading={state === "busy"}>
+          <Button type="submit" size="lg" loading={state === "busy"} loadingLabel="Wird gesendet …">
             Link schicken
           </Button>
         </>
       )}
-      <Link
-        href="/anmelden"
-        className="text-center text-sm text-text-2 underline underline-offset-4 hover:text-text"
-      >
+      <Link href="/anmelden" className={cn(LINK, "self-center text-sm")}>
         Zur Anmeldung
       </Link>
     </form>
@@ -469,6 +565,7 @@ export function ForgotPasswordForm() {
 export function ResetPasswordForm() {
   const router = useRouter();
   const params = useSearchParams();
+  const form = useRef<HTMLFormElement>(null);
   const token = params.get("token");
   const [password, setPassword] = useState("");
   const [repeat, setRepeat] = useState("");
@@ -478,12 +575,16 @@ export function ResetPasswordForm() {
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
+    if (busy) return;
     const next = {
-      password: passwordRules(password).every(Boolean) ? undefined : `${PASSWORD_HINT}.`,
+      password: passwordRules(password).every(Boolean) ? undefined : "refused",
       repeat: repeat === password ? undefined : "Die beiden Passwörter sind nicht gleich.",
     };
     setErrors(next);
-    if (next.password || next.repeat || !token) return;
+    if (next.password || next.repeat || !token) {
+      focusFirstInvalid(form.current);
+      return;
+    }
     setBusy(true);
     const { error } = await authClient.resetPassword({ newPassword: password, token });
     if (error) {
@@ -497,14 +598,11 @@ export function ResetPasswordForm() {
   if (invalid) {
     return (
       <div className="flex flex-col gap-[18px]">
-        <h2 className="text-[32px]">Neues Passwort</h2>
+        <FormHeading id="reset-heading">Neues Passwort</FormHeading>
         <Notice tone="error">
           Der Link ist ungültig oder abgelaufen. Bitte fordere einen neuen an.
         </Notice>
-        <Link
-          href="/passwort-vergessen"
-          className="text-center text-sm font-semibold text-primary hover:underline"
-        >
+        <Link href="/passwort-vergessen" className={cn(LINK, "self-center text-sm")}>
           Neuen Link anfordern
         </Link>
       </div>
@@ -512,30 +610,37 @@ export function ResetPasswordForm() {
   }
 
   return (
-    <form noValidate onSubmit={onSubmit} className="flex flex-col gap-[18px]">
-      <h2 className="text-[32px]">Neues Passwort</h2>
+    <form ref={form} noValidate onSubmit={onSubmit} className="flex flex-col gap-[18px]">
+      <FormHeading id="reset-heading">Neues Passwort</FormHeading>
       <p className="text-text-2">
         Danach meldest du dich mit dem neuen Passwort an. Alle anderen Geräte werden abgemeldet.
       </p>
       {errors.form && <Notice tone="error">{errors.form}</Notice>}
-      <Field label="Neues Passwort" error={errors.password}>
-        <Input
-          type="password"
+      <Field
+        label="Neues Passwort"
+        invalid={Boolean(errors.password)}
+        hint={<PasswordStrength password={password} refused={Boolean(errors.password)} />}
+      >
+        <PasswordInput
           autoComplete="new-password"
           value={password}
-          onChange={(event) => setPassword(event.target.value)}
+          onChange={(value) => {
+            setPassword(value);
+            setErrors((current) => ({ ...current, password: undefined }));
+          }}
         />
       </Field>
-      <PasswordStrength password={password} />
       <Field label="Passwort wiederholen" error={errors.repeat}>
-        <Input
-          type="password"
+        <PasswordInput
           autoComplete="new-password"
           value={repeat}
-          onChange={(event) => setRepeat(event.target.value)}
+          onChange={(value) => {
+            setRepeat(value);
+            setErrors((current) => ({ ...current, repeat: undefined }));
+          }}
         />
       </Field>
-      <Button type="submit" size="lg" loading={busy}>
+      <Button type="submit" size="lg" loading={busy} loadingLabel="Wird gespeichert …">
         Passwort speichern
       </Button>
     </form>

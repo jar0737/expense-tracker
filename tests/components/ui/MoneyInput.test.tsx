@@ -50,7 +50,7 @@ describe("MoneyInput", () => {
     await userEvent.type(input, "12,345");
     expect(screen.getByTestId("cents").textContent).toBe("undefined");
     expect(input.getAttribute("aria-invalid")).toBe("true");
-    expect(screen.getByText("Bitte gib einen gültigen Betrag ein.").id).toBe(
+    expect(screen.getByText("Bitte gib einen gültigen Betrag ein.").closest("[id]")?.id).toBe(
       input.getAttribute("aria-describedby"),
     );
   });
