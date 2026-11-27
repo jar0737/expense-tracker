@@ -20,6 +20,8 @@ const envSchema = z.object({
   S3_SECRET_KEY: z.string().min(1),
   CRON_SECRET: z.string().min(16),
   APP_TIMEZONE: z.literal("Europe/Berlin"),
+  // Development and tests only: a fixed "now" such as 2026-10-12T10:00:00+02:00 (src/lib/clock.ts).
+  APP_FIXED_TIME: z.preprocess(emptyToUndefined, z.iso.datetime({ offset: true }).optional()),
   LOG_LEVEL: z.preprocess(
     emptyToUndefined,
     z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),

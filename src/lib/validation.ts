@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { isAtMostOneYearAhead, parseBookingDate } from "./dates";
 import { AppError } from "./errors";
+import { currentTime } from "./clock";
 
 // Default messages of all schemas in German, also in the details of validation errors.
 z.config(z.locales.de());
@@ -47,7 +48,7 @@ export const noteSchema = z.string().max(1000).nullable();
 /** A real calendar day or a full timestamp, at most one year ahead. */
 export const bookingDateSchema = z
   .union([z.iso.date(), z.iso.datetime({ offset: true })])
-  .refine((value) => isAtMostOneYearAhead(parseBookingDate(value), new Date()), {
+  .refine((value) => isAtMostOneYearAhead(parseBookingDate(value), currentTime()), {
     message: "Das Datum darf höchstens 1 Jahr in der Zukunft liegen.",
   });
 

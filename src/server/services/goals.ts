@@ -7,6 +7,7 @@ import { scaleShares, sharesWithNewGoal } from "@/server/domain/shares";
 import { goalProjections } from "./forecast";
 import { activeGoalsWithBalance, type GoalWithBalance } from "./goal-balances";
 import { lockUser } from "./user-lock";
+import { currentTime } from "@/lib/clock";
 
 type Db = Prisma.TransactionClient;
 
@@ -33,7 +34,7 @@ function notFound() {
   return new AppError("NOT_FOUND", 404, "Sparziel nicht gefunden.");
 }
 
-export async function listGoals(userId: string, now = new Date()) {
+export async function listGoals(userId: string, now = currentTime()) {
   const goals = await activeGoalsWithBalance(userId);
   const projectionOf = await goalProjections(userId, goals, now);
   return {
@@ -70,7 +71,7 @@ function assertFutureTarget(targetDate: string, now: Date) {
 }
 
 /** A new goal takes an even part of the rollovers; the others shrink in proportion. */
-export async function createGoal(userId: string, input: GoalInput, now = new Date()) {
+export async function createGoal(userId: string, input: GoalInput, now = currentTime()) {
   assertFutureTarget(input.targetDate, now);
 
   const id = await prisma.$transaction(async (tx) => {
@@ -113,7 +114,7 @@ export async function updateGoal(
   userId: string,
   goalId: string,
   input: GoalUpdate,
-  now = new Date(),
+  now = currentTime(),
 ) {
   if (input.targetDate !== undefined) assertFutureTarget(input.targetDate, now);
   const { count } = await prisma.savingsGoal.updateMany({
@@ -129,7 +130,7 @@ export async function updateGoal(
 }
 
 /** Keeps the goal and its transfers for the history and passes its share on to the others. */
-export async function archiveGoal(userId: string, goalId: string, now = new Date()) {
+export async function archiveGoal(userId: string, goalId: string, now = currentTime()) {
   await prisma.$transaction(async (tx) => {
     await lockUser(tx, userId);
     const goals = await activeGoalsWithBalance(userId, tx);
@@ -189,7 +190,7 @@ function emptyReason(close: CloseSums, transferCount: number) {
 }
 
 /** Rollovers per closed month and goal, oldest first, months without a transfer included. */
-export async function getTransfers(userId: string, count: number, now = new Date()) {
+export async function getTransfers(userId: string, count: number, now = currentTime()) {
   const closes = await prisma.monthClose.findMany({
     where: { userId, month: { in: monthsUpTo(addMonths(monthOf(now), -1), count) } },
     orderBy: { month: "asc" },

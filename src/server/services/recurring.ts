@@ -5,6 +5,7 @@ import { prisma } from "@/server/db";
 import { nextOccurrenceAfter } from "@/server/domain/recurrence";
 import { materializeRule } from "@/server/jobs/recurring";
 import { assertUsableCategory } from "./transactions";
+import { currentTime } from "@/lib/clock";
 
 const MAX_MONTHS_BACK = 12;
 
@@ -56,7 +57,7 @@ export type RecurringRuleInput = {
 export async function createRecurringRule(
   userId: string,
   input: RecurringRuleInput,
-  now = new Date(),
+  now = currentTime(),
 ) {
   await assertUsableCategory(prisma, userId, input.categoryId, input.type);
 
@@ -110,7 +111,7 @@ export async function updateRecurringRule(
   userId: string,
   ruleId: string,
   input: RecurringRuleUpdate,
-  now = new Date(),
+  now = currentTime(),
 ) {
   const rule = await prisma.recurringRule.findFirst({ where: { id: ruleId, userId } });
   if (!rule) throw notFound();

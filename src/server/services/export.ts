@@ -8,6 +8,7 @@ import { getBudgetMonth } from "./budgets";
 import { FORECAST_DISCLAIMER, getForecast } from "./forecast";
 import { listGoals } from "./goals";
 import { listTransactionsOf } from "./transactions";
+import { currentTime } from "@/lib/clock";
 
 const EXPORT_MONTHS = 12;
 
@@ -165,7 +166,7 @@ function csvSections(data: ExportData): CsvSection[] {
   return sections;
 }
 
-export async function createExport(userId: string, options: ExportOptions, now = new Date()) {
+export async function createExport(userId: string, options: ExportOptions, now = currentTime()) {
   const data = await collect(userId, options.include, now);
   const fileName = `finanzuebersicht-${monthOf(now)}.${options.format}`;
   if (options.format === "csv") {
