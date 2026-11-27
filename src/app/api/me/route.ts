@@ -5,6 +5,7 @@ import { auth } from "@/server/auth/auth";
 import { requireUser } from "@/server/auth/require-user";
 import { authed } from "@/server/auth/route";
 import { limitAction } from "@/server/rate-limits";
+import { withRequestLog } from "@/server/request-log";
 import { deleteAccount } from "@/server/services/account";
 import { getProfile, updateProfile } from "@/server/services/profile";
 
@@ -31,13 +32,15 @@ const deleteSchema = z.object({
   password: z.string().min(1).max(128),
 });
 
-export async function GET(request: Request) {
-  try {
-    const user = await requireUser(request);
-    return Response.json(await getProfile(user.id));
-  } catch (error) {
-    return toResponse(error);
-  }
+export function GET(request: Request) {
+  return withRequestLog(request, async () => {
+    try {
+      const user = await requireUser(request);
+      return Response.json(await getProfile(user.id));
+    } catch (error) {
+      return toResponse(error);
+    }
+  });
 }
 
 export const PATCH = authed(async ({ request, user }) => {

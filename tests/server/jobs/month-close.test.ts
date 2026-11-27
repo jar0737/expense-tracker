@@ -6,6 +6,7 @@ import { createRecurringRule } from "@/server/services/recurring";
 import { seedDemoData } from "../../../prisma/seed";
 import { resetDb } from "../../helpers/db";
 import { addBudget, addExpense, addGoal, categoryIdOf, createUser } from "../../helpers/fixtures";
+import { captureLogs } from "../../helpers/logs";
 
 const OCTOBER = atBerlinTime("2026-10-03");
 
@@ -208,7 +209,6 @@ describe("month close", () => {
     });
 
     it("waits with a month whose recurring bookings could not be created", async () => {
-      vi.spyOn(console, "error").mockImplementation(() => {});
       await addExpense(userId, categoryId, 1000, "2026-07-02");
       await createRecurringRule(
         userId,
@@ -251,13 +251,19 @@ describe("month close", () => {
       const other = await createUser();
       await addExpense(userId, categoryId, 4000, "2026-09-02");
       await addExpense(other, await categoryIdOf(other, "Freizeit"), 4000, "2026-09-02");
-      const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+      const logs = captureLogs();
       vi.spyOn(prisma, "$transaction").mockRejectedValueOnce(new Error("down"));
 
       expect(await closeDueMonths(OCTOBER)).toBe(1);
+      logs.restore();
 
       expect(await prisma.monthClose.count()).toBe(1);
-      expect(errors).toHaveBeenCalledWith("Month close failed:", "Error");
+      expect(logs.lines).toContainEqual(
+        expect.objectContaining({
+          msg: "month close failed",
+          err: expect.objectContaining({ name: "Error" }),
+        }),
+      );
     });
   });
 

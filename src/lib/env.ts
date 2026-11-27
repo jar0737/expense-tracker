@@ -20,6 +20,10 @@ const envSchema = z.object({
   S3_SECRET_KEY: z.string().min(1),
   CRON_SECRET: z.string().min(16),
   APP_TIMEZONE: z.literal("Europe/Berlin"),
+  LOG_LEVEL: z.preprocess(
+    emptyToUndefined,
+    z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
+  ),
 });
 
 export type Env = z.infer<typeof envSchema>;

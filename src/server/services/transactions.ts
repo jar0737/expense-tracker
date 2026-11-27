@@ -21,6 +21,7 @@ import {
   type AlertDto,
   type WrittenTransaction,
 } from "./alerts";
+import { logger } from "@/server/log";
 
 type Db = Prisma.TransactionClient;
 
@@ -126,8 +127,7 @@ export async function afterTransactionWrite(
   try {
     return await createAlerts(userId, written, now);
   } catch (error) {
-    // Only the name: messages from database errors can contain user data.
-    console.error("Creating alerts failed:", error instanceof Error ? error.name : typeof error);
+    logger.error({ err: error }, "creating alerts failed");
     return [];
   }
 }

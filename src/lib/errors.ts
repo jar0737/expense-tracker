@@ -1,4 +1,5 @@
 import { ZodError } from "zod";
+import { logger } from "@/server/log";
 
 export class AppError extends Error {
   constructor(
@@ -35,8 +36,8 @@ export function toResponse(error: unknown): Response {
     }));
     return errorResponse(400, "VALIDATION_ERROR", "Die Eingabe ist ungültig.", details);
   }
-  // Only the name: messages from database errors can contain user data.
-  console.error("Unexpected error:", error instanceof Error ? error.name : typeof error);
+  // The logger keeps the name, code and stack frames, never the message: it can contain user data.
+  logger.error({ err: error }, "unexpected error");
   return errorResponse(
     500,
     "INTERNAL_ERROR",

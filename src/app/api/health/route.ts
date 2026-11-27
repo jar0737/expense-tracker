@@ -1,10 +1,15 @@
 import { AppError, toResponse } from "@/lib/errors";
+import { withRequestLog } from "@/server/request-log";
 import { isDatabaseReachable } from "@/server/services/health";
 import { isStorageReachable } from "@/server/storage/s3";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export function GET(request: Request) {
+  return withRequestLog(request, checkHealth);
+}
+
+async function checkHealth() {
   const [database, storage] = await Promise.all([isDatabaseReachable(), isStorageReachable()]);
   if (!database) {
     return toResponse(

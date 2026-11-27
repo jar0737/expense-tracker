@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer";
 import { env } from "@/lib/env";
+import { logger } from "@/server/log";
 
 export type MailMessage = {
   to: string;
@@ -38,6 +39,6 @@ export async function sendMail(message: MailMessage): Promise<void> {
  */
 export function sendMailInBackground(message: MailMessage): void {
   sendMail(message).catch((error: unknown) => {
-    console.error("Mail failed:", error instanceof Error ? error.name : typeof error);
+    logger.error({ err: error }, "mail failed");
   });
 }

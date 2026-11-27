@@ -9,7 +9,7 @@
  * - own: B changes only their own data; A's data stays as it was and the answer names nothing of A.
  * - exempt: the route holds no user data or is not reachable with a user session.
  */
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { atBerlinTime, monthOf } from "@/lib/dates";
@@ -27,14 +27,11 @@ import {
 } from "../../helpers/auth";
 import { resetDb } from "../../helpers/db";
 import { addGoal, categoryIdOf, routeParams } from "../../helpers/fixtures";
+import { discoverRoutes, fillPath, type Route } from "../../helpers/routes";
 
 const NOW = new Date("2026-10-12T10:00:00Z");
 const MONTH = "2026-10";
 const MARKER = "Mandant-A-Markierung";
-const METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"] as const;
-const API_DIR = path.resolve(import.meta.dirname, "../../../src/app/api");
-
-type Handler = (request: Request, context: { params: Promise<unknown> }) => Promise<Response>;
 
 interface UserA {
   userId: string;
@@ -322,36 +319,6 @@ const CASES: Record<string, Case[]> = {
 
 // --- Route discovery -------------------------------------------------------------------------
 
-interface Route {
-  key: string;
-  path: string;
-  handler: Handler;
-}
-
-async function discoverRoutes(): Promise<Route[]> {
-  const files = readdirSync(API_DIR, { recursive: true, encoding: "utf8" })
-    .map((file) => file.replaceAll("\\", "/"))
-    .filter((file) => file === "route.ts" || file.endsWith("/route.ts"))
-    .sort();
-
-  const routes: Route[] = [];
-  for (const file of files) {
-    const routePath = `/api/${file.slice(0, -"route.ts".length)}`.replace(/\/$/, "");
-    const exports = (await import(path.join(API_DIR, file))) as Record<string, unknown>;
-    for (const method of METHODS) {
-      const handler = exports[method];
-      if (typeof handler === "function") {
-        routes.push({
-          key: `${method} ${routePath}`,
-          path: routePath,
-          handler: handler as Handler,
-        });
-      }
-    }
-  }
-  return routes;
-}
-
 const routes = await discoverRoutes();
 const routeByKey = new Map(routes.map((route) => [route.key, route]));
 
@@ -362,12 +329,8 @@ const hasObjectId = (routePath: string) => /\[(?!month\]|\.\.\.)[^\]]+\]/.test(r
 
 async function send(route: Route, call: Call, ctx: Ctx): Promise<Response> {
   const params = call.params ?? {};
-  const url = route.path.replace(/\[([^\]]+)\]/g, (_, name: string) => {
-    const value = params[name];
-    if (value === undefined) throw new Error(`Missing param ${name} for ${route.key}`);
-    return encodeURIComponent(value);
-  });
-  const method = route.key.split(" ")[0]!;
+  const url = fillPath(route.path, params);
+  const method = route.method;
   const headers: Record<string, string> = { origin: BASE_URL, cookie: call.cookie ?? ctx.b.cookie };
   let body: BodyInit | undefined;
   if (call.form) body = call.form;

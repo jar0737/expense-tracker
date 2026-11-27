@@ -5,6 +5,7 @@ import { env } from "@/lib/env";
 import { PASSWORD_MIN_LENGTH, passwordSchema, WEAK_PASSWORD_MESSAGE } from "@/lib/validation";
 import { clientIp } from "@/server/client-ip";
 import { prisma } from "@/server/db";
+import { betterAuthLogger } from "@/server/log";
 import { sendMailInBackground } from "@/server/mail/send";
 import { passwordResetMail, verificationMail } from "@/server/mail/templates";
 import { AUTH_IP_LIMIT, AUTH_LIMIT } from "@/server/rate-limits";
@@ -47,6 +48,7 @@ export const auth = betterAuth({
   baseURL: env.BETTER_AUTH_URL,
   secret: env.BETTER_AUTH_SECRET,
   database: prismaAdapter(prisma, { provider: "postgresql" }),
+  logger: betterAuthLogger,
   // Better Auth turns these checks off in test runs unless they are set explicitly.
   advanced: { disableOriginCheck: false, disableCSRFCheck: false },
   session: {

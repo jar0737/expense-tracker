@@ -3,6 +3,7 @@ import { auth } from "@/server/auth/auth";
 import { prisma } from "@/server/db";
 import { deletePrefix, signedGetUrl } from "@/server/storage/s3";
 import { auditEntry } from "./audit";
+import { logger } from "@/server/log";
 
 const RECEIPT_LINK_SECONDS = 24 * 60 * 60;
 
@@ -101,11 +102,7 @@ export async function deletePendingFiles(prefix?: string) {
       await prisma.pendingStorageDeletion.delete({ where: { id: entry.id } });
       deleted += 1;
     } catch (error) {
-      // Only the name: the message could hold the storage key.
-      console.error(
-        "Deleting stored files failed:",
-        error instanceof Error ? error.name : typeof error,
-      );
+      logger.error({ err: error }, "deleting stored files failed");
     }
   }
   return { deleted, pending: pending.length - deleted };

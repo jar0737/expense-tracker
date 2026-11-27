@@ -169,7 +169,6 @@ describe("alerts", () => {
     });
 
     it("keeps the booking when the alerts cannot be written", async () => {
-      vi.spyOn(console, "error").mockImplementation(() => {});
       vi.spyOn(prisma.userSettings, "findUniqueOrThrow").mockRejectedValue(new Error("down"));
       expect((await spend(25000)).alerts).toEqual([]);
       expect(await prisma.transaction.count()).toBe(1);
