@@ -2,6 +2,7 @@ import { addMonths, monthOf } from "@/lib/dates";
 import { AppError } from "@/lib/errors";
 import { prisma } from "@/server/db";
 import { budgetForMonth, buildBudgetOverview, utilizationPct } from "@/server/domain/budget";
+import { currentTime } from "@/lib/clock";
 
 async function expenseCategories(userId: string) {
   return prisma.category.findMany({
@@ -56,7 +57,7 @@ export async function setBudgets(
   userId: string,
   month: string,
   items: { categoryId: string; amountCents: number }[],
-  now = new Date(),
+  now = currentTime(),
 ) {
   if (month < monthOf(now)) {
     throw new AppError("MONTH_CLOSED", 409, "Vergangene Monate lassen sich nicht mehr ändern.");
@@ -82,7 +83,7 @@ export async function setBudgets(
 }
 
 /** Utilization per category over the closed months, oldest first. Without a budget: null. */
-export async function getBudgetHistory(userId: string, count: number, now = new Date()) {
+export async function getBudgetHistory(userId: string, count: number, now = currentTime()) {
   const currentMonth = monthOf(now);
   const months = Array.from({ length: count }, (_, index) =>
     addMonths(currentMonth, index - count),

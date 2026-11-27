@@ -25,5 +25,7 @@ export const E2E_SERVER_ENV: Record<string, string> = {
   BETTER_AUTH_URL: E2E_URL,
   S3_BUCKET: E2E_BUCKET,
   LOG_LEVEL: "warn",
+  // The seed month as on the mockup: Monday, 12 October 2026.
+  APP_FIXED_TIME: "2026-10-12T10:00:00+02:00",
   PORT: String(E2E_PORT),
 };

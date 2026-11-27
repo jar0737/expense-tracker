@@ -19,6 +19,7 @@ import { goalProjections } from "./forecast";
 import { activeGoalsWithBalance } from "./goal-balances";
 import { projectMonth } from "./month-projection";
 import { listTransactions } from "./transactions";
+import { currentTime } from "@/lib/clock";
 
 const SPARKLINE_MONTHS = 12;
 
@@ -46,7 +47,7 @@ async function mainGoal(userId: string, now: Date) {
   };
 }
 
-export async function getDashboard(userId: string, month: string, now = new Date()) {
+export async function getDashboard(userId: string, month: string, now = currentTime()) {
   // Keeps the figures right even if the nightly jobs did not run.
   await closeDueMonthsForUser(userId, now);
 

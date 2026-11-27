@@ -4,6 +4,7 @@ import { prisma } from "@/server/db";
 import { categoryChange, weekdayAverages } from "@/server/domain/analytics";
 import { budgetForMonth } from "@/server/domain/budget";
 import { computeRollover } from "@/server/domain/rollover";
+import { currentTime } from "@/lib/clock";
 
 type MonthSums = Map<string, { incomeCents: number; expenseCents: number }>;
 
@@ -61,7 +62,7 @@ export async function expensesByDay(
 }
 
 /** The monthly series, starting with the first month that has bookings. */
-export async function getMonthSeries(userId: string, count: number, now = new Date()) {
+export async function getMonthSeries(userId: string, count: number, now = currentTime()) {
   const currentMonth = monthOf(now);
   const first = await prisma.transaction.findFirst({
     where: { userId },
@@ -137,7 +138,7 @@ export async function getDailyVariable(userId: string, month: string) {
 }
 
 /** Average per weekday without fixed costs, counting only days that have begun. */
-export async function getWeekdayAverages(userId: string, month: string, now = new Date()) {
+export async function getWeekdayAverages(userId: string, month: string, now = currentTime()) {
   const expenses = await expensesByDay(userId, month, { variableOnly: true });
   const started = dailyArray(month, expenses).slice(0, elapsedDays(month, now));
   return { month, weekdays: weekdayAverages(started, month) };

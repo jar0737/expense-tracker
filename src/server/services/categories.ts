@@ -5,6 +5,7 @@ import { INCOME_COLOR } from "@/lib/palette";
 import { prisma } from "@/server/db";
 import { budgetForMonth } from "@/server/domain/budget";
 import { nextFreeColor } from "@/server/domain/categories";
+import { currentTime } from "@/lib/clock";
 
 const DUPLICATE_MESSAGE = "Diese Kategorie gibt es schon.";
 
@@ -21,7 +22,7 @@ function rethrowDuplicate(error: unknown): never {
   throw error;
 }
 
-export async function listCategories(userId: string, kind?: CategoryKind, now = new Date()) {
+export async function listCategories(userId: string, kind?: CategoryKind, now = currentTime()) {
   const categories = await prisma.category.findMany({
     where: { userId, kind, archivedAt: null },
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
@@ -40,7 +41,7 @@ export async function listCategories(userId: string, kind?: CategoryKind, now = 
 export async function createCategory(
   userId: string,
   input: { name: string; kind: CategoryKind; color?: string; budgetCents?: number },
-  now = new Date(),
+  now = currentTime(),
 ) {
   if (input.kind === "INCOME" && input.budgetCents !== undefined) {
     throw new AppError("VALIDATION_ERROR", 400, "Einnahmen haben kein Budget.");

@@ -5,11 +5,12 @@ import { budgetForMonth } from "@/server/domain/budget";
 import { recommendBudgets } from "@/server/domain/recommendations";
 import { setBudgets } from "./budgets";
 import { closedMonthsWithData } from "./forecast";
+import { currentTime } from "@/lib/clock";
 
 const MIN_MONTHS = 3;
 const DISMISS_MONTHS = 3;
 
-export async function getRecommendations(userId: string, now = new Date()) {
+export async function getRecommendations(userId: string, now = currentTime()) {
   const months = await closedMonthsWithData(userId, now);
   if (months.length < MIN_MONTHS) {
     return {
@@ -65,13 +66,17 @@ export async function getRecommendations(userId: string, now = new Date()) {
 export function applyRecommendations(
   userId: string,
   items: { categoryId: string; amountCents: number }[],
-  now = new Date(),
+  now = currentTime(),
 ) {
   return setBudgets(userId, addMonths(monthOf(now), 1), items, now);
 }
 
 /** Hides the recommendation for a category until the given month begins. */
-export async function dismissRecommendation(userId: string, categoryId: string, now = new Date()) {
+export async function dismissRecommendation(
+  userId: string,
+  categoryId: string,
+  now = currentTime(),
+) {
   const category = await prisma.category.findFirst({
     where: { id: categoryId, userId, kind: "EXPENSE" },
     select: { id: true },

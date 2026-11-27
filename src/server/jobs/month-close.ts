@@ -7,6 +7,7 @@ import { budgetTotals, monthlySums } from "@/server/services/analytics";
 import { activeGoalsWithBalance } from "@/server/services/goal-balances";
 import { lockUser } from "@/server/services/user-lock";
 import { logger } from "@/server/log";
+import { currentTime } from "@/lib/clock";
 
 function isUniqueViolation(error: unknown): boolean {
   return typeof error === "object" && error !== null && "code" in error && error.code === "P2002";
@@ -71,7 +72,7 @@ async function dueMonths(userId: string, now: Date): Promise<string[]> {
 }
 
 /** Creates due recurring bookings, then closes every finished month. Returns how many it closed. */
-export async function closeDueMonthsForUser(userId: string, now = new Date()): Promise<number> {
+export async function closeDueMonthsForUser(userId: string, now = currentTime()): Promise<number> {
   await materializeDueForUser(userId, now);
   const due = await dueMonths(userId, now);
   if (due.length === 0) return 0;
@@ -92,7 +93,7 @@ export async function closeDueMonthsForUser(userId: string, now = new Date()): P
   return closed;
 }
 
-export async function closeDueMonths(now = new Date()): Promise<number> {
+export async function closeDueMonths(now = currentTime()): Promise<number> {
   const users = await prisma.user.findMany({ select: { id: true }, orderBy: { id: "asc" } });
 
   let closed = 0;

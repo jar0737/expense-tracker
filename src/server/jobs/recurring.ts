@@ -4,6 +4,7 @@ import { prisma } from "@/server/db";
 import { nextOccurrenceAfter, occurrences } from "@/server/domain/recurrence";
 import { afterTransactionWrite } from "@/server/services/transactions";
 import { logger } from "@/server/log";
+import { currentTime } from "@/lib/clock";
 
 /**
  * Creates the bookings a rule owes up to the end of today and moves its next date on.
@@ -59,10 +60,10 @@ async function materializeWhere(userId: string | undefined, now: Date): Promise<
   return created;
 }
 
-export function materializeDue(now = new Date()): Promise<number> {
+export function materializeDue(now = currentTime()): Promise<number> {
   return materializeWhere(undefined, now);
 }
 
-export function materializeDueForUser(userId: string, now = new Date()): Promise<number> {
+export function materializeDueForUser(userId: string, now = currentTime()): Promise<number> {
   return materializeWhere(userId, now);
 }

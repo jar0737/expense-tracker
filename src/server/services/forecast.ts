@@ -12,6 +12,7 @@ import {
 import { computeRollover } from "@/server/domain/rollover";
 import { activeGoalsWithBalance, type GoalWithBalance } from "./goal-balances";
 import { projectMonth } from "./month-projection";
+import { currentTime } from "@/lib/clock";
 
 export const HISTORY_MONTHS = 6;
 const GOAL_HORIZON = 12;
@@ -124,7 +125,7 @@ export async function goalProjections(userId: string, goals: GoalWithBalance[], 
   return (goalId: string) => projections.get(goalId) ?? NO_PROJECTION;
 }
 
-export async function getForecast(userId: string, count: number, now = new Date()) {
+export async function getForecast(userId: string, count: number, now = currentTime()) {
   const loaded = await loadInput(userId, now);
   const horizon = monthsAhead(now, count);
   const [goals, categories] = await Promise.all([

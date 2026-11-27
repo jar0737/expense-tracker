@@ -22,6 +22,7 @@ import {
   type WrittenTransaction,
 } from "./alerts";
 import { logger } from "@/server/log";
+import { currentTime } from "@/lib/clock";
 
 type Db = Prisma.TransactionClient;
 
@@ -122,7 +123,7 @@ async function budgetImpact(db: Db, userId: string, categoryId: string, month: s
 export async function afterTransactionWrite(
   userId: string,
   written: WrittenTransaction[],
-  now = new Date(),
+  now = currentTime(),
 ): Promise<AlertDto[]> {
   try {
     return await createAlerts(userId, written, now);
@@ -177,7 +178,11 @@ async function writeResult(userId: string, row: TransactionRow, now: Date) {
   };
 }
 
-export async function createTransaction(userId: string, input: TransactionInput, now = new Date()) {
+export async function createTransaction(
+  userId: string,
+  input: TransactionInput,
+  now = currentTime(),
+) {
   await assertUsableCategory(prisma, userId, input.categoryId, input.type);
   const row = await prisma.$transaction((tx) => insertTransaction(tx, userId, input));
   return writeResult(userId, row, now);
@@ -187,7 +192,7 @@ export async function createTransaction(userId: string, input: TransactionInput,
 export async function createTransactionsBulk(
   userId: string,
   items: TransactionInput[],
-  now = new Date(),
+  now = currentTime(),
 ) {
   const problems = [];
   for (const [index, item] of items.entries()) {
@@ -214,7 +219,7 @@ export async function updateTransaction(
   userId: string,
   transactionId: string,
   input: Partial<Omit<TransactionInput, "recurring">>,
-  now = new Date(),
+  now = currentTime(),
 ) {
   const existing = await prisma.transaction.findFirst({ where: { id: transactionId, userId } });
   if (!existing) throw notFound();
@@ -267,7 +272,7 @@ export async function updateTransaction(
 export async function deleteTransaction(
   userId: string,
   transactionId: string,
-  now = new Date(),
+  now = currentTime(),
 ): Promise<{ warning?: "MONTH_CLOSED" }> {
   const existing = await prisma.transaction.findFirst({ where: { id: transactionId, userId } });
   if (!existing) throw notFound();
@@ -368,7 +373,7 @@ export async function listTransactionsOf(userId: string, months: string[]) {
   return rows.map((row) => toDto(row, flagged));
 }
 
-export async function getTransactionSummary(userId: string, month: string, now = new Date()) {
+export async function getTransactionSummary(userId: string, month: string, now = currentTime()) {
   const rows = await prisma.transaction.findMany({
     where: { userId, month },
     select: { type: true, amountCents: true, bookedAt: true, recurringRuleId: true },

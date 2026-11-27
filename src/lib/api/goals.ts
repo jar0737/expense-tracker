@@ -2,6 +2,7 @@ import { z } from "zod";
 import { isAtMostFiftyYearsAhead } from "@/lib/dates";
 import { amountCentsSchema, idSchema } from "@/lib/validation";
 import { cents, day, id, month, page, pct } from "./common";
+import { currentTime } from "@/lib/clock";
 
 // --- Requests ------------------------------------------------------------------------------------
 
@@ -9,7 +10,7 @@ export const goalNameSchema = z.string().trim().min(1).max(60);
 export const targetCentsSchema = amountCentsSchema;
 export const targetDateSchema = z.iso
   .date()
-  .refine((value) => isAtMostFiftyYearsAhead(value, new Date()), {
+  .refine((value) => isAtMostFiftyYearsAhead(value, currentTime()), {
     message: "Das Zieldatum liegt zu weit in der Zukunft.",
   })
   .meta({ description: "In der Zukunft, höchstens 50 Jahre voraus" });

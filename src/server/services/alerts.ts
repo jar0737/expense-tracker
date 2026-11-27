@@ -7,6 +7,7 @@ import { prisma } from "@/server/db";
 import { findAnomalyWindows } from "@/server/domain/anomaly";
 import { budgetForMonth, categoryStatus, utilizationPct } from "@/server/domain/budget";
 import { lockUser } from "./user-lock";
+import { currentTime } from "@/lib/clock";
 
 type Db = Prisma.TransactionClient;
 
@@ -97,7 +98,7 @@ export async function openAlertsFor(userId: string, month: string) {
   return toDtos(userId, alerts);
 }
 
-export async function acknowledgeAlert(userId: string, alertId: string, now = new Date()) {
+export async function acknowledgeAlert(userId: string, alertId: string, now = currentTime()) {
   const alert = await prisma.alert.findFirst({ where: { id: alertId, userId } });
   if (!alert) throw new AppError("NOT_FOUND", 404, "Warnung nicht gefunden.");
   const updated = await prisma.alert.update({
@@ -274,7 +275,7 @@ async function anomalyAlerts(
 export async function createAlerts(
   userId: string,
   written: WrittenTransaction[],
-  now = new Date(),
+  now = currentTime(),
 ): Promise<AlertDto[]> {
   const currentMonth = monthOf(now);
   const rows = written.filter((row) => row.type === "EXPENSE" && row.month >= currentMonth);

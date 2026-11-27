@@ -3,6 +3,7 @@ import { berlinDay } from "@/lib/dates";
 import { AppError } from "@/lib/errors";
 import { prisma } from "@/server/db";
 import { assertUsableCategory, createTransaction } from "./transactions";
+import { currentTime } from "@/lib/clock";
 
 const withCategory = {
   category: { select: { id: true, name: true, color: true } },
@@ -72,7 +73,7 @@ export async function applyTemplate(
   userId: string,
   templateId: string,
   input: { amountCents?: number },
-  now = new Date(),
+  now = currentTime(),
 ) {
   const template = await prisma.template.findFirst({ where: { id: templateId, userId } });
   if (!template) throw notFound();
