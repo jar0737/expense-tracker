@@ -1,4 +1,4 @@
-import { toResponse } from "@/lib/errors";
+import { toResponse } from "@/server/error-response";
 import { withRequestLog } from "@/server/request-log";
 import { assertOwnOrigin } from "./origin";
 import { requireUser, type SessionUser } from "./require-user";

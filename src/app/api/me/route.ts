@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { toResponse } from "@/lib/errors";
+import { toResponse } from "@/server/error-response";
 import { parseBody } from "@/lib/validation";
 import { auth } from "@/server/auth/auth";
 import { requireUser } from "@/server/auth/require-user";

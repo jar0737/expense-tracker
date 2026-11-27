@@ -1,4 +1,4 @@
-import { internalErrorResponse } from "@/lib/errors";
+import { internalErrorResponse } from "@/server/error-response";
 import { WEAK_PASSWORD_MESSAGE } from "@/lib/validation";
 
 const FALLBACK_MESSAGE = "Das hat nicht geklappt. Bitte versuche es noch einmal.";

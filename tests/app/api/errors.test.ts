@@ -6,7 +6,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { POST as cleanupRoute } from "@/app/api/cron/cleanup/route";
 import { POST as monthCloseRoute } from "@/app/api/cron/month-close/route";
 import { POST as recurringRoute } from "@/app/api/cron/recurring/route";
-import { INTERNAL_ERROR_MESSAGE } from "@/lib/errors";
+import { INTERNAL_ERROR_MESSAGE } from "@/server/error-response";
 import { auth } from "@/server/auth/auth";
 import { toApiErrorResponse } from "@/server/auth/response";
 import { prisma } from "@/server/db";
