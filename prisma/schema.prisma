@@ -261,6 +261,8 @@ model SavingsGoal {
   archivedAt  DateTime?
   transfers   SavingsTransfer[]
   createdAt   DateTime          @default(now())
+
+  @@index([userId, archivedAt])
 }
 
 model SavingsTransfer {
@@ -275,6 +277,7 @@ model SavingsTransfer {
   createdAt    DateTime       @default(now())
 
   @@index([goalId, month])
+  @@index([monthCloseId])
 }
 
 model MonthClose {
