@@ -1,4 +1,5 @@
-import { AppError, toResponse } from "@/lib/errors";
+import { AppError } from "@/lib/errors";
+import { toResponse } from "@/server/error-response";
 import { withRequestLog } from "@/server/request-log";
 
 /** Unknown API paths answer in the API error format instead of with Next.js's HTML page. */

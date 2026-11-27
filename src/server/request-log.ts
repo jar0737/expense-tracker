@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { toResponse } from "@/lib/errors";
+import { toResponse } from "@/server/error-response";
 import { logger, requestContext } from "./log";
 
 export const REQUEST_ID_HEADER = "x-request-id";

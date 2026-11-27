@@ -1,4 +1,5 @@
-import { AppError, toResponse } from "@/lib/errors";
+import { AppError } from "@/lib/errors";
+import { toResponse } from "@/server/error-response";
 import { withRequestLog } from "@/server/request-log";
 import { isDatabaseReachable } from "@/server/services/health";
 import { isStorageReachable } from "@/server/storage/s3";
