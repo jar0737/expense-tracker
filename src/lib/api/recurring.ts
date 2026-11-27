@@ -28,10 +28,9 @@ export const recurringUpdateSchema = z
     categoryId: idSchema.optional(),
     frequency: frequencySchema.optional(),
     endDate: z.iso.date().nullable().optional(),
-    paused: z
-      .boolean()
-      .optional()
-      .meta({ description: "Pausieren oder fortsetzen; verpasste Termine werden nicht nachgeholt" }),
+    paused: z.boolean().optional().meta({
+      description: "Pausieren oder fortsetzen; verpasste Termine werden nicht nachgeholt",
+    }),
   })
   .refine((input) => Object.keys(input).length > 0);
 

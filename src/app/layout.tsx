@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
 import type { ReactNode } from "react";
+import { Providers } from "@/components/Providers";
 import { THEME_COOKIE, themeFromSetting } from "@/lib/theme";
 import "./globals.css";
 
@@ -37,7 +38,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const theme = themeFromSetting((await cookies()).get(THEME_COOKIE)?.value);
   return (
     <html lang="de" data-theme={theme} className={`${satoshi.variable} ${jetbrains.variable}`}>
-      <body>{children}</body>
+      <body>
+        <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }

@@ -16,6 +16,7 @@
     "format": "prettier --write .",
     "bench": "tsx scripts/bench.ts",
     "openapi": "tsx scripts/openapi.ts",
+    "shot": "tsx scripts/screenshot.ts",
     "postinstall": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "postdb:migrate": "prisma generate",

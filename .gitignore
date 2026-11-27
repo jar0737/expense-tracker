@@ -15,6 +15,7 @@ src/generated/
 coverage/
 playwright-report/
 test-results/
+screenshots/
 
 # env files (keep the example)
 .env

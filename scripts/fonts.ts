@@ -54,6 +54,8 @@ async function main() {
 
 main().catch((error: unknown) => {
   console.error(error instanceof Error ? error.message : error);
-  console.error("Ohne Netz: Satoshi-Variable.woff2 von https://www.fontshare.com/fonts/satoshi nach src/app/fonts/ legen.");
+  console.error(
+    "Ohne Netz: Satoshi-Variable.woff2 von https://www.fontshare.com/fonts/satoshi nach src/app/fonts/ legen.",
+  );
   process.exitCode = 1;
 });

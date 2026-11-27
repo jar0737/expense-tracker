@@ -10,7 +10,10 @@ export const exportSchema = z.object({
         .default(null)
         .meta({ description: "Prognose über so viele Monate; null ohne Prognose" }),
       budgets: z.boolean().default(false),
-      transactions: z.boolean().default(false).meta({ description: "Einzelbuchungen der 12 abgeschlossenen Monate" }),
+      transactions: z
+        .boolean()
+        .default(false)
+        .meta({ description: "Einzelbuchungen der 12 abgeschlossenen Monate" }),
       goals: z.boolean().default(false),
     })
     .prefault({})

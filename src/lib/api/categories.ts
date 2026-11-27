@@ -14,7 +14,9 @@ export const categoryCreateSchema = z.object({
   name: z.string().trim().min(1).max(50),
   kind: kindSchema,
   color: colorSchema.optional().meta({ description: "Ohne Angabe die nächste freie Farbe" }),
-  budgetCents: centsSchema.optional().meta({ description: "Nur für Ausgaben; gilt ab diesem Monat" }),
+  budgetCents: centsSchema
+    .optional()
+    .meta({ description: "Nur für Ausgaben; gilt ab diesem Monat" }),
 });
 
 export const categoryUpdateSchema = z
@@ -26,9 +28,10 @@ export const categoryUpdateSchema = z
   .refine((input) => Object.keys(input).length > 0);
 
 export const categoryDeleteQuerySchema = z.object({
-  moveTo: idSchema
-    .optional()
-    .meta({ description: "Kategorie, in die Buchungen, Regeln und Vorlagen umziehen; Pflicht, wenn es welche gibt" }),
+  moveTo: idSchema.optional().meta({
+    description:
+      "Kategorie, in die Buchungen, Regeln und Vorlagen umziehen; Pflicht, wenn es welche gibt",
+  }),
 });
 
 export const budgetPutSchema = z.object({
@@ -79,7 +82,9 @@ export const budgetMonth = z
     month,
     totalCents: cents.meta({ description: "Gesamtziel, ohne Gesamtziel die Summe der Budgets" }),
     assignedCents: cents,
-    freeCents: cents.nullable().meta({ description: "Gesamtziel minus verteilte Budgets; null ohne Gesamtziel" }),
+    freeCents: cents
+      .nullable()
+      .meta({ description: "Gesamtziel minus verteilte Budgets; null ohne Gesamtziel" }),
     spentCents: cents,
     warnThresholdPct: pct,
     categories: z.array(

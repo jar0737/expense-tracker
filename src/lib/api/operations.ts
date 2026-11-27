@@ -131,7 +131,9 @@ export const operations: Operation[] = [
     description:
       "Endpunkte von Better Auth, etwa `get-session` und `verify-email?token=…` (Link aus der Bestätigungsmail). Fehler kommen im API-Fehlerformat mit deutschen Meldungen.",
     auth: "none",
-    path_params: z.object({ path: z.string().meta({ description: "Pfad unter /api/auth, etwa get-session" }) }),
+    path_params: z.object({
+      path: z.string().meta({ description: "Pfad unter /api/auth, etwa get-session" }),
+    }),
     responses: ok("Antwort von Better Auth"),
   },
   {
@@ -151,7 +153,9 @@ export const operations: Operation[] = [
       "Passwörter: mindestens 12 Zeichen, Groß- und Kleinbuchstaben und eine Zahl. Anmelden, Registrieren, Reset und Änderungen: 5 Versuche je IP-Adresse und E-Mail in 15 Minuten (beim Anmelden und beim Passwortändern zählen nur Fehlversuche), 50 je IP-Adresse.",
     ].join("\n"),
     auth: "none",
-    path_params: z.object({ path: z.string().meta({ description: "Pfad unter /api/auth, etwa sign-in/email" }) }),
+    path_params: z.object({
+      path: z.string().meta({ description: "Pfad unter /api/auth, etwa sign-in/email" }),
+    }),
     responses: ok("Antwort von Better Auth"),
     errors: [400, 401, 403, 429],
   },
@@ -177,7 +181,8 @@ export const operations: Operation[] = [
     path: "/api/me",
     tag: "Konto",
     summary: "Konto löschen",
-    description: "Löscht das Konto mit allen Daten und Belegen endgültig. 5 Versuche in 15 Minuten.",
+    description:
+      "Löscht das Konto mit allen Daten und Belegen endgültig. 5 Versuche in 15 Minuten.",
     auth: "session",
     body: { schema: accountDeleteSchema },
     responses: noContent("Gelöscht; das Session-Cookie wird entfernt"),
@@ -560,7 +565,8 @@ export const operations: Operation[] = [
     path: "/api/goals/{id}",
     tag: "Sparziele",
     summary: "Sparziel archivieren",
-    description: "Ziel und Überträge bleiben für die Historie; sein Anteil geht an die anderen Ziele.",
+    description:
+      "Ziel und Überträge bleiben für die Historie; sein Anteil geht an die anderen Ziele.",
     auth: "session",
     path_params: idParam,
     responses: noContent("Archiviert"),
@@ -690,7 +696,8 @@ export const operations: Operation[] = [
     path: "/api/cron/cleanup",
     tag: "Betrieb",
     summary: "Aufräumen",
-    description: "Dateien gelöschter Konten, Protokoll älter als 90 Tage, abgelaufene Sessions und Links.",
+    description:
+      "Dateien gelöschter Konten, Protokoll älter als 90 Tage, abgelaufene Sessions und Links.",
     auth: "cron",
     responses: ok("Ergebnis", cleanupRun),
   },
