@@ -83,7 +83,8 @@ export const logger = pino(
     level: env.LOG_LEVEL,
     base: undefined,
     timestamp: pino.stdTimeFunctions.isoTime,
-    serializers: { err: errorInfo },
+    // No `err` serializer: pino runs it after formatters.log, where scrub() has already turned
+    // every error into errorInfo(); a second pass would lose the stack frames.
     formatters: {
       level: (label) => ({ level: label }),
       log: (object) => scrub(object) as Record<string, unknown>,

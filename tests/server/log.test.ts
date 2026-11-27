@@ -184,7 +184,15 @@ describe("request log", () => {
     expect(response.status).toBe(500);
     const requestId = response.headers.get("x-request-id");
     expect(logs.lines).toEqual([
-      expect.objectContaining({ level: "error", msg: "unexpected error", requestId }),
+      expect.objectContaining({
+        level: "error",
+        msg: "unexpected error",
+        requestId,
+        err: {
+          name: "Error",
+          stack: expect.arrayContaining([expect.stringMatching(/^at .*log\.test\.ts/)]),
+        },
+      }),
       expect.objectContaining({ level: "error", msg: "request failed", status: 500, requestId }),
     ]);
     expect(logs.text()).not.toContain("98765");
