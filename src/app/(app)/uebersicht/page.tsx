@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { introCookie } from "@/components/overview/motion";
+import { introCookie } from "@/components/overview/intro";
 import { Overview } from "@/components/overview/Overview";
 import { currentTime } from "@/lib/clock";
 import { monthOf } from "@/lib/dates";

@@ -3,9 +3,7 @@
 import { animate, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { formatEUR } from "@/lib/money";
-
-/** A session cookie per view: set after the first loading sequence of a view in this session. */
-export const introCookie = (view: string) => `seen-${view}`;
+import { introCookie } from "./intro";
 
 /**
  * Remembers that the loading sequence of a view has played. A cookie without expiry lasts for

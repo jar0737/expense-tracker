@@ -151,13 +151,10 @@ function Header({
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {arrows}
-        <Link
-          href="/prognose#export"
-          className={cn(buttonClasses("secondary"), "hidden md:inline-flex")}
-        >
+        <Link href="/prognose#export" className={cn(buttonClasses("secondary"), "max-md:hidden")}>
           Exportieren
         </Link>
-        <Link href="/erfassen" className={cn(buttonClasses("primary"), "hidden md:inline-flex")}>
+        <Link href="/erfassen" className={cn(buttonClasses("primary"), "max-md:hidden")}>
           <Icon name="plus" size={16} strokeWidth={2.6} />
           Buchung erfassen
         </Link>
@@ -583,7 +580,12 @@ function GoalRing({
       animate={{ rotate: 0, scale: 1, opacity: 1 }}
       transition={{ duration: 0.9, delay: 0.3, ease: EASE }}
     >
-      <span className="fig absolute inset-[9px] grid place-items-center rounded-full bg-panel text-[15px] font-medium">
+      <span
+        className={cn(
+          "fig absolute grid place-items-center rounded-full bg-panel font-medium",
+          size < 70 ? "inset-[6px] text-[11px]" : "inset-[9px] text-[15px]",
+        )}
+      >
         {pct} %
       </span>
     </motion.div>
