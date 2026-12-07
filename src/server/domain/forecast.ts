@@ -130,7 +130,8 @@ function balancesOver(goals: ProjectedGoal[], rollovers: number[]): Map<string, 
 
 /**
  * The expected course of every goal. A month's rollover counts for that month. A target date after
- * the last month is estimated by extending the average pace.
+ * the last month is estimated by extending the average pace. A goal not reached in the forecast
+ * months has no reach month (SPEC 3.5).
  */
 export function projectGoals(goals: ProjectedGoal[], months: RolloverMonth[], today: string) {
   const expected = balancesOver(
@@ -156,25 +157,31 @@ export function projectGoals(goals: ProjectedGoal[], months: RolloverMonth[], to
     const reached = course.find((entry) => entry.expectedCents >= goal.targetCents);
 
     const last = course.at(-1);
+    const pace = last ? (last.expectedCents - goal.currentCents) / course.length : 0;
     const atTarget = course.findLast((entry) => entry.month <= goal.targetMonth);
     let projectedAtTargetDateCents = atTarget?.expectedCents ?? goal.currentCents;
     if (last && goal.targetMonth > last.month) {
-      const pace = (last.expectedCents - goal.currentCents) / course.length;
       const extra = monthsBetween(last.month, goal.targetMonth);
       projectedAtTargetDateCents = Math.round(last.expectedCents + pace * extra);
     }
-    return {
-      id: goal.id,
-      months: course,
-      projectedAtTargetDateCents,
-      projectedReachMonth: goal.currentCents >= goal.targetCents ? today : (reached?.month ?? null),
-    };
+
+    const projectedReachMonth =
+      goal.currentCents >= goal.targetCents ? today : (reached?.month ?? null);
+    return { id: goal.id, months: course, projectedAtTargetDateCents, projectedReachMonth };
   });
 }
 
 export type GoalStatus = "ON_TRACK" | "TIGHT" | "LATE";
 
-export function goalStatus(projectedCents: number, targetCents: number): GoalStatus {
-  if (projectedCents >= targetCents) return "ON_TRACK";
-  return projectedCents >= targetCents * 0.8 ? "TIGHT" : "LATE";
+/** A goal reached at most this many months after its target date is tight, later it is late. */
+const TIGHT_MONTHS = 2;
+
+/**
+ * The status follows the month in which the goal is reached, as in the mockups: in time is on
+ * track, a little later is tight, much later or not within the forecast is late.
+ */
+export function goalStatus(reachMonth: string | null, targetMonth: string): GoalStatus {
+  if (reachMonth === null) return "LATE";
+  if (reachMonth <= targetMonth) return "ON_TRACK";
+  return monthsBetween(targetMonth, reachMonth) <= TIGHT_MONTHS ? "TIGHT" : "LATE";
 }

@@ -106,7 +106,7 @@ async function projectionsFor(
         months: projection.months.slice(1),
         projectedAtTargetDateCents: projection.projectedAtTargetDateCents,
         projectedReachMonth: projection.projectedReachMonth,
-        status: goalStatus(projection.projectedAtTargetDateCents, goals[index]!.targetCents),
+        status: goalStatus(projection.projectedReachMonth, monthOf(goals[index]!.targetDate)),
       },
     ]),
   );
