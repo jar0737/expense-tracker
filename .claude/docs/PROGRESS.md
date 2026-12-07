@@ -19,7 +19,7 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 | 13 | Konto und Datenschutz | fertig |
 | 14 | Härtung und Abnahme (Haltepunkt) | fertig, freigegeben am 27.11.2026 |
 | 15 | Frontend-Grundgerüst | fertig |
-| 16 | Übersicht (Haltepunkt) | offen |
+| 16 | Übersicht (Haltepunkt) | fertig, wartet auf Freigabe |
 | 17 | Buchungen und Erfassen | offen |
 | 18 | Budgets und Sparziele | offen |
 | 19 | Auswertung, Prognose und Export | offen |
@@ -40,6 +40,18 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 - Der Look der Startseite (Nachtblau, Mint, Glasflächen, runde Ecken, Satoshi) gilt für die ganze App. Seitenaufbau, Texte und Diagrammformen kommen weiter aus den App-Mockups. `docs/DESIGN.md` wird in Schritt 15 entsprechend umgestellt.
 - Die offenen Abweichungen von SPEC 3.4, 3.5 und 3.7 sind bestätigt (siehe `DECISIONS.md`).
 - Noch offen, klein: Kamerablick der Startseite bei Scroll-Position 0; bis zur Rückmeldung gilt dieser.
+
+## Schritt 16 (Stand 07.12.2026)
+
+Übersicht unter `/uebersicht` nach `Main.dc.html` und `M_Uebersicht.dc.html`: Hinweise, Monatsverlauf mit Hauptzahl und Prognose, Kennzahlen mit Sparklines, Ring, Budgetbalken, letzte Buchungen, Sparziel; Handy-Ansicht; Skelett beim Laden; leerer Zustand; Lade-Sequenz nur beim ersten Besuch (Sitzungs-Cookie).
+
+**Abnahme Schritt 16**
+
+- [x] Demo-Nutzer am 12.10.2026: „Noch 331,53 € bis zum Budget“, Prognose 2.236 €, Freizeit 116 % (`e2e/overview.spec.ts`)
+- [x] Tageswert per Tastatur im Burn-Chart (e2e), per Maus (angesehen)
+- [x] 1440 und 390 px angesehen, kein seitliches Scrollen; Monatswechsel; leerer Zustand mit frischem Nutzer; Handy-Ansicht (e2e)
+- [x] `pnpm test` (1326), `pnpm e2e` (23), `pnpm lint`, `pnpm typecheck` grün
+- [ ] Impeccable-Critique der Übersicht: offen
 
 ## Schritt 15 (Stand 27.11.2026)
 
