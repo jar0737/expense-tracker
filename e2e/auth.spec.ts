@@ -25,7 +25,7 @@ test("register, confirm by mail and sign in", async ({ page }, testInfo) => {
   await page.getByLabel("Passwort", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Anmelden" }).click();
   await expect(page).toHaveURL(/\/uebersicht/);
-  await expect(page.getByRole("heading", { name: "Übersicht", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Oktober/, level: 1 })).toBeVisible();
 });
 
 test("shows a wrong password at the form, in German", async ({ page }) => {

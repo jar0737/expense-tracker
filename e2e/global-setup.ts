@@ -30,4 +30,10 @@ export default async function globalSetup() {
   const env = { ...process.env, ...E2E_SERVER_ENV };
   execSync("pnpm exec prisma migrate deploy", { env, stdio: "pipe" });
   execSync("pnpm exec tsx prisma/seed.ts", { env, stdio: "pipe" });
+
+  // Counters of earlier runs would lock the demo user out of this one.
+  const e2e = new Client({ connectionString: E2E_DATABASE_URL });
+  await e2e.connect();
+  await e2e.query('DELETE FROM "RateLimit"');
+  await e2e.end();
 }

@@ -2,6 +2,7 @@
 
 import { motion } from "motion/react";
 import { useId, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { cn } from "@/lib/cn";
 import { germanMonth } from "@/lib/dates";
 import { formatEUR, formatShortEUR } from "@/lib/money";
 import { ChartFigure, LegendKey } from "./ChartFigure";
@@ -17,7 +18,18 @@ export interface BurnChartProps extends BurnInput {
   month: string;
   /** Plays the loading sequence from DESIGN.md. */
   animate?: boolean;
+  /** The running month: marks today and labels it. */
+  isCurrent?: boolean;
+  /** Without the legend below, when the page shows it elsewhere. */
+  showLegend?: boolean;
+  /** Small variant for phones: lower, without amount axis. */
+  compact?: boolean;
   className?: string;
+}
+
+/** "Okt." for Oktober, "Mai" for Mai. */
+function shortMonth(name: string): string {
+  return name.length > 4 ? `${name.slice(0, 3)}.` : name;
 }
 
 /**
@@ -25,7 +37,15 @@ export interface BurnChartProps extends BurnInput {
  * budget is the ceiling: a line with a faint band above it, and whatever rises through it is
  * drawn orange.
  */
-export function BurnChart({ month, animate = true, className, ...input }: BurnChartProps) {
+export function BurnChart({
+  month,
+  animate = true,
+  isCurrent = false,
+  showLegend = true,
+  compact = false,
+  className,
+  ...input
+}: BurnChartProps) {
   const geometry = burnGeometry(input, { width: W, height: H });
   const [hover, setHover] = useState<number | null>(null);
   const [fromKeyboard, setFromKeyboard] = useState(false);
@@ -69,6 +89,22 @@ export function BurnChart({ month, animate = true, className, ...input }: BurnCh
     setHover(Math.min(daysInMonth, Math.max(1, next)));
   };
 
+  // As in the mockup: "1. Okt.", "8.", "12. heute", "22.", "31. Okt."
+  const markToday = isCurrent && today > 0 && today < daysInMonth;
+  const days = compact
+    ? [1, ...(markToday ? [today] : []), daysInMonth]
+    : [1, 8, markToday ? today : 15, 22, daysInMonth];
+  const dayLabels = [...new Set(days)].map((day) => ({
+    day,
+    strong: markToday && day === today,
+    text:
+      markToday && day === today
+        ? `${day}. heute`
+        : !compact && (day === 1 || day === daysInMonth)
+          ? `${day}. ${shortMonth(monthName ?? "")}`
+          : `${day}.`,
+  }));
+
   const point = hover === null ? null : geometry.valueOn(hover);
   const tipLeft = hover === null ? 0 : (geometry.x(hover) / W) * 100;
   const endOver = projectedEndCents > budgetCents;
@@ -93,19 +129,21 @@ export function BurnChart({ month, animate = true, className, ...input }: BurnCh
     <ChartFigure
       className={className}
       legend={
-        <>
-          <LegendKey color="var(--data)">Ausgegeben</LegendKey>
-          <LegendKey color="var(--forecast)" kind="dashed">
-            Prognose
-          </LegendKey>
-          <LegendKey color="var(--muted)" kind="dashed">
-            Plan-Tempo
-          </LegendKey>
-          <LegendKey color="var(--budget)">Budget</LegendKey>
-          <LegendKey color="var(--over)" kind="block">
-            Über dem Budget
-          </LegendKey>
-        </>
+        showLegend && (
+          <>
+            <LegendKey color="var(--data)">Ausgegeben</LegendKey>
+            <LegendKey color="var(--forecast)" kind="dashed">
+              Prognose
+            </LegendKey>
+            <LegendKey color="var(--muted)" kind="dashed">
+              Plan-Tempo
+            </LegendKey>
+            <LegendKey color="var(--budget)">Budget</LegendKey>
+            <LegendKey color="var(--over)" kind="block">
+              Über dem Budget
+            </LegendKey>
+          </>
+        )
       }
       table={{
         caption: `Ausgaben im ${monthName} je Tag, aufsummiert`,
@@ -128,10 +166,14 @@ export function BurnChart({ month, animate = true, className, ...input }: BurnCh
         ],
       }}
     >
-      <div className="relative pl-12 pb-7">
-        <div className="relative h-[220px] sm:h-[260px]" role="img" aria-label={label}>
+      <div className={cn("relative pb-7", !compact && "pl-12")}>
+        <div
+          className={cn("relative", compact ? "h-[110px]" : "h-[220px] sm:h-[260px]")}
+          role="img"
+          aria-label={label}
+        >
           {/* Axis: three amounts on the left. */}
-          {[geometry.max, geometry.max / 2, 0].map((value) => (
+          {(compact ? [] : [geometry.max, geometry.max / 2, 0]).map((value) => (
             <span
               key={value}
               aria-hidden="true"
@@ -242,6 +284,18 @@ export function BurnChart({ month, animate = true, className, ...input }: BurnCh
               strokeWidth="2"
               vectorEffect="non-scaling-stroke"
             />
+            {markToday && !compact && (
+              <line
+                x1={geometry.x(today)}
+                x2={geometry.x(today)}
+                y1="0"
+                y2={H}
+                stroke="var(--text-2)"
+                strokeOpacity="0.6"
+                strokeWidth="1"
+                vectorEffect="non-scaling-stroke"
+              />
+            )}
             {hover !== null && (
               <line
                 x1={geometry.x(hover)}
@@ -329,10 +383,16 @@ export function BurnChart({ month, animate = true, className, ...input }: BurnCh
         </div>
         <div
           aria-hidden="true"
-          className="fig absolute right-0 bottom-0 left-12 flex justify-between text-[11px] text-muted"
+          className={cn(
+            "fig absolute right-0 bottom-0 flex justify-between text-[11px] text-muted",
+            !compact && "left-12",
+            compact && "left-0",
+          )}
         >
-          {[1, 8, 15, 22, daysInMonth].map((day) => (
-            <span key={day}>{day}.</span>
+          {dayLabels.map(({ day, text, strong }) => (
+            <span key={day} className={cn(strong && "font-semibold text-text")}>
+              {text}
+            </span>
           ))}
         </div>
       </div>
