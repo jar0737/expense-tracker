@@ -1,13 +1,27 @@
 import type { Metadata } from "next";
-import { PagePlaceholder } from "@/components/shell/PagePlaceholder";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { TransactionsPage } from "@/components/transactions/TransactionsPage";
+import { currentTime } from "@/lib/clock";
+import { monthOf } from "@/lib/dates";
+import { auth } from "@/server/auth/auth";
+import { listCategories } from "@/server/services/categories";
 
 export const metadata: Metadata = { title: "Buchungen" };
 
-export default function Page() {
+/** The bookings after Buchungen.dc.html. Filters live in the URL. */
+export default async function Page() {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) redirect("/anmelden?weiter=/buchungen");
+  const currentMonth = monthOf(currentTime());
+  const categories = await listCategories(session.user.id);
   return (
-    <PagePlaceholder
-      title="Buchungen"
-      intro="Alle Einnahmen und Ausgaben, mit Suche und Filtern."
-    />
+    <Suspense>
+      <TransactionsPage
+        categories={JSON.parse(JSON.stringify(categories))}
+        currentMonth={currentMonth}
+      />
+    </Suspense>
   );
 }

@@ -15,13 +15,22 @@ import { Icon } from "./icons";
 
 type Tone = "success" | "error";
 
-interface ToastItem {
+export interface ToastOptions {
+  /** A button in the toast, such as „Rückgängig“. */
+  action?: { label: string; onClick: () => void };
+  /** How long the toast stays, in milliseconds. */
+  duration?: number;
+}
+
+interface ToastItem extends ToastOptions {
   id: number;
   message: string;
   tone: Tone;
 }
 
-const ToastContext = createContext<((message: string, tone?: Tone) => void) | null>(null);
+type Show = (message: string, tone?: Tone, options?: ToastOptions) => void;
+
+const ToastContext = createContext<Show | null>(null);
 
 /** Shows a short confirmation, such as „Buchung gespeichert“. */
 export function useToast() {
@@ -36,11 +45,19 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
   const nextId = useRef(1);
 
-  const show = useCallback((message: string, tone: Tone = "success") => {
-    const id = nextId.current++;
-    setItems((current) => [...current.slice(-2), { id, message, tone }]);
-    setTimeout(() => setItems((current) => current.filter((item) => item.id !== id)), DURATION_MS);
-  }, []);
+  const remove = useCallback(
+    (id: number) => setItems((current) => current.filter((item) => item.id !== id)),
+    [],
+  );
+
+  const show = useCallback<Show>(
+    (message, tone = "success", options = {}) => {
+      const id = nextId.current++;
+      setItems((current) => [...current.slice(-2), { id, message, tone, ...options }]);
+      setTimeout(() => remove(id), options.duration ?? DURATION_MS);
+    },
+    [remove],
+  );
 
   const value = useMemo(() => show, [show]);
 
@@ -55,7 +72,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       >
         <AnimatePresence initial={false}>
           {items.map((item) => (
-            <motion.p
+            <motion.div
               key={item.id}
               layout
               initial={{ opacity: 0, y: 8 }}
@@ -63,8 +80,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.24, ease: [0.2, 0.7, 0.2, 1] }}
               className={cn(
-                "flex min-h-12 items-center gap-2.5 rounded-control border bg-glass px-5 text-[15px] font-medium backdrop-blur-[16px]",
+                "flex min-h-12 items-center gap-2.5 rounded-control border bg-glass py-1 pr-1.5 pl-5 text-[15px] font-medium backdrop-blur-[16px]",
                 "shadow-[var(--shadow-float)]",
+                !item.action && "pr-5",
                 item.tone === "error"
                   ? "border-error/50 text-text"
                   : "border-line-strong text-text",
@@ -76,8 +94,20 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 strokeWidth={2.2}
                 className={item.tone === "error" ? "text-error" : "text-ok"}
               />
-              {item.message}
-            </motion.p>
+              <span>{item.message}</span>
+              {item.action && (
+                <button
+                  type="button"
+                  className="pointer-events-auto ml-2 min-h-10 rounded-control px-4 text-sm font-bold text-ok hover:bg-raised"
+                  onClick={() => {
+                    item.action!.onClick();
+                    remove(item.id);
+                  }}
+                >
+                  {item.action.label}
+                </button>
+              )}
+            </motion.div>
           ))}
         </AnimatePresence>
       </div>
