@@ -35,7 +35,7 @@ const STATUS: Record<
 > = {
   ON_TRACK: { label: "Im Plan", icon: "check", color: "text-ok" },
   TIGHT: { label: "Knapp", icon: "warn", color: "text-warn" },
-  LATE: { label: "Verspätet", icon: "over", color: "text-over" },
+  LATE: { label: "Verzögert", icon: "over", color: "text-over" },
 };
 
 const REASONS: Record<NonNullable<GoalTransfers["months"][number]["reason"]>, string> = {

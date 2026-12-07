@@ -25,6 +25,7 @@ import {
 import { cn } from "@/lib/cn";
 import { germanDay, germanMonth } from "@/lib/dates";
 import { formatEUR, formatShortEUR } from "@/lib/money";
+import { ExportButton } from "@/components/export/ExportForm";
 import { EditTransactionDialog } from "./EditTransactionDialog";
 import { invalidateBookings, recentMonths } from "./shared";
 
@@ -159,22 +160,6 @@ function AnomalyNotice({ onReview }: { onReview: () => void }) {
   );
 }
 
-async function downloadCsv() {
-  const response = await fetch("/api/export", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ format: "csv", include: { transactions: true, budgets: true } }),
-  });
-  if (!response.ok) throw new Error("export");
-  const name =
-    /filename="([^"]+)"/.exec(response.headers.get("content-disposition") ?? "")?.[1] ??
-    "export.csv";
-  const url = URL.createObjectURL(await response.blob());
-  const link = Object.assign(document.createElement("a"), { href: url, download: name });
-  link.click();
-  URL.revokeObjectURL(url);
-}
-
 export function TransactionsPage({
   categories,
   currentMonth,
@@ -191,7 +176,6 @@ export function TransactionsPage({
   const [search, setSearch] = useState(filter.q);
   const [editing, setEditing] = useState<Transaction | null>(null);
   const [deleting, setDeleting] = useState<Transaction | null>(null);
-  const [exporting, setExporting] = useState(false);
   const sentinel = useRef<HTMLDivElement>(null);
 
   const update = (next: Partial<Filter>) =>
@@ -291,23 +275,7 @@ export function TransactionsPage({
           <h1 className="mt-1 text-[clamp(2rem,4vw,3.25rem)] leading-none">Buchungen</h1>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button
-            variant="secondary"
-            loading={exporting}
-            loadingLabel="Wird erstellt …"
-            onClick={async () => {
-              setExporting(true);
-              try {
-                await downloadCsv();
-              } catch {
-                toast("Der Export hat nicht geklappt. Bitte versuche es noch einmal.", "error");
-              } finally {
-                setExporting(false);
-              }
-            }}
-          >
-            CSV exportieren
-          </Button>
+          <ExportButton />
           <Link href="/erfassen" className={cn(buttonClasses("primary"), "max-md:hidden")}>
             <Icon name="plus" size={16} strokeWidth={2.6} />
             Buchung erfassen

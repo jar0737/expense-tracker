@@ -111,7 +111,7 @@ export function ColumnChart({
             if (datum.empty) {
               return (
                 <line
-                  key={index}
+                  key={datum.title ?? index}
                   x1={box.x}
                   x2={box.x + box.width}
                   y1={height - 2}
@@ -128,10 +128,8 @@ export function ColumnChart({
                 ? "var(--forecast)"
                 : "var(--data)";
             return (
-              <g key={index}>
+              <g key={datum.title ?? index}>
                 <motion.rect
-                  x={box.x}
-                  width={box.width}
                   rx={Math.min(6, box.width / 4)}
                   fill={fill}
                   fillOpacity={
@@ -141,10 +139,17 @@ export function ColumnChart({
                   strokeDasharray={datum.forecast ? "4 3" : undefined}
                   vectorEffect="non-scaling-stroke"
                   style={{ transformBox: "fill-box", transformOrigin: "50% 100%" }}
-                  initial={animate ? { y: box.y, height: box.height, scaleY: 0 } : false}
-                  animate={{ y: box.y, height: box.height, scaleY: 1 }}
+                  // Columns that stay glide to their new place and height; new ones grow.
+                  initial={
+                    animate
+                      ? { x: box.x, width: box.width, y: box.y, height: box.height, scaleY: 0 }
+                      : false
+                  }
+                  animate={{ x: box.x, width: box.width, y: box.y, height: box.height, scaleY: 1 }}
                   transition={{
                     scaleY: { duration: 0.7, delay: index * stagger, ease: EASE },
+                    x: { duration: 0.45, ease: EASE },
+                    width: { duration: 0.45, ease: EASE },
                     y: { duration: 0.45, ease: EASE },
                     height: { duration: 0.45, ease: EASE },
                   }}

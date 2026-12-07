@@ -22,7 +22,7 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 | 16 | Übersicht (Haltepunkt) | fertig |
 | 17 | Buchungen und Erfassen | fertig |
 | 18 | Budgets und Sparziele | fertig |
-| 19 | Auswertung, Prognose und Export | offen |
+| 19 | Auswertung, Prognose und Export | fertig bis auf eine offene Frage (Status Notgroschen) |
 | 20 | Konto, helles Design und Erklärungen | offen |
 | 21 | Gesamtabnahme (Haltepunkt) | offen |
 
@@ -40,6 +40,23 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 - Der Look der Startseite (Nachtblau, Mint, Glasflächen, runde Ecken, Satoshi) gilt für die ganze App. Seitenaufbau, Texte und Diagrammformen kommen weiter aus den App-Mockups. `docs/DESIGN.md` wird in Schritt 15 entsprechend umgestellt.
 - Die offenen Abweichungen von SPEC 3.4, 3.5 und 3.7 sind bestätigt (siehe `DECISIONS.md`).
 - Noch offen, klein: Kamerablick der Startseite bei Scroll-Position 0; bis zur Rückmeldung gilt dieser.
+
+## Schritt 19 (Stand 07.12.2026)
+
+`/auswertung` nach `Auswertung.dc.html`: Zeitraum 3/6/12/24 Monate in der URL, Hinweis bei fehlenden Daten, Kennzahlen, Säulen pro Monat mit Budgetlinie (laufender Monat hell; beim Wechsel gleiten bestehende Säulen, neue wachsen), Monatsauswahl für die Details (Standard: letzter abgeschlossener Monat), Kalender der Tagesausgaben, Wochentag-Balken mit Satz (`weekdaySentence`), zweiseitige Balken je Kategorie, Monatstabelle.
+`/prognose` nach `Prognose.dc.html`: Horizont 3/6/12 in der URL, Fächerdiagramm mit Ziellinie, gestrichelter Zieldatum-Linie und Punkt beim Erreichen, Auswahl weiterer Ziele, Überschrift und Satz aus den Daten (`goalSentences`), Kennzahlen, Säulen mit Spanne, Empfehlungstabelle mit Mini-Balken und „Empfehlungen übernehmen“, Disclaimer immer sichtbar, Export-Bereich `#export`.
+Export-Dialog (`ExportForm`, `ExportDialog`, `ExportButton`) auf Übersicht und Buchungen: Inhalte per Checkbox, PDF oder CSV, Fortschritt, Download.
+
+**Abnahme Schritt 19**
+
+- [x] Wechsel 6 → 12 Monate: die Oktober-Säule bleibt dasselbe Element und gleitet, neue wachsen hinzu (`e2e/analysis.spec.ts`)
+- [ ] Notgroschen „Verzögert“ mit Monat des Erreichens nach dem Zieldatum: **offen**, siehe unten
+- [x] CSV-Export: Datei mit UTF-8-BOM und Semikolon, Buchungen der abgeschlossenen Monate (e2e); Öffnen in Excel prüft der Inhaber
+- [x] Jedes Diagramm hat eine Tabellenansicht mit Beschriftung (e2e auf `/auswertung`)
+- [x] 1440 und 390 px angesehen, kein seitliches Scrollen
+- [ ] Impeccable-Critique: offen
+
+**Offene Frage:** Mit den Seed-Daten stehen beim Notgroschen zum Zieldatum 84 % bereit, das Backend meldet daher `TIGHT` (Regel aus Schritt 10: ab 80 %), und in 12 Monaten wird das Ziel nicht erreicht. Das Mockup nennt dagegen 89 % „Verzögert“ und 83 % „Knapp“, also nach dem Monat des Erreichens. Entscheidung des Inhabers nötig.
 
 ## Schritt 18 (Stand 07.12.2026)
 
