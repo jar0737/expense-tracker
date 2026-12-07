@@ -21,7 +21,7 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 | 15 | Frontend-Grundgerüst | fertig |
 | 16 | Übersicht (Haltepunkt) | fertig |
 | 17 | Buchungen und Erfassen | fertig |
-| 18 | Budgets und Sparziele | offen |
+| 18 | Budgets und Sparziele | fertig |
 | 19 | Auswertung, Prognose und Export | offen |
 | 20 | Konto, helles Design und Erklärungen | offen |
 | 21 | Gesamtabnahme (Haltepunkt) | offen |
@@ -40,6 +40,22 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 - Der Look der Startseite (Nachtblau, Mint, Glasflächen, runde Ecken, Satoshi) gilt für die ganze App. Seitenaufbau, Texte und Diagrammformen kommen weiter aus den App-Mockups. `docs/DESIGN.md` wird in Schritt 15 entsprechend umgestellt.
 - Die offenen Abweichungen von SPEC 3.4, 3.5 und 3.7 sind bestätigt (siehe `DECISIONS.md`).
 - Noch offen, klein: Kamerablick der Startseite bei Scroll-Position 0; bis zur Rückmeldung gilt dieser.
+
+## Schritt 18 (Stand 07.12.2026)
+
+`/budgets` nach `Budgets.dc.html`: Verteilungsbalken (Breite = Budget, Füllhöhe = ausgegeben, schraffiert bei Überschreitung), Regler für die Warnschwelle (speichert nach 500 ms, Status und Marken folgen sofort), Empfehlungs-Karte mit Übernehmen, Anpassen (füllt die Tabelle vor) und Ignorieren, Farbtabelle der letzten 6 Monate, Budget in der Zeile (Enter speichert, Esc bricht ab), Umbenennen, Löschdialog mit Zahlen aus der 409-Antwort und Zielkategorie, neue Kategorie mit Farbwahl per Pfeiltasten und Vorschau.
+`/sparziele` nach `Sparziele.dc.html`: Karten mit Stand, schraffierter Prognose, Status und Erklärung; Verteilung per Regler bei zwei Zielen, sonst Felder mit Summenprüfung (`sharesProblem`); gestapelte Säulen der Überträge mit Begründung leerer Monate; Anlegen, Bearbeiten, Archivieren.
+Übersicht: Die Budgetbalken nennen jetzt auch den Status (im Rahmen, Warnschwelle, …), mit Warnsymbol bei der Warnschwelle.
+
+**Abnahme Schritt 18**
+
+- [x] Warnschwelle 90 %: Abos & Verträge wird in Tabelle und Übersicht „im Rahmen“ (`e2e/budgets.spec.ts`)
+- [x] Empfehlung übernehmen ändert die Budgets ab November, Oktober bleibt (e2e)
+- [x] Gesundheit löschen, Buchungen nach Sonstiges: Ausgaben- und Einnahmensummen bleiben gleich (e2e; das Budget der Kategorie wird frei)
+- [x] Verteilung 60/40: 187,44 € und 124,96 € für 312,40 € (`e2e/goals.spec.ts`)
+- [x] Komponenten-Test der Summenprüfung (`tests/components/goals/shares.test.ts`)
+- [x] 1440 und 390 px angesehen, kein seitliches Scrollen
+- [ ] Impeccable-Critique: offen
 
 ## Schritt 17 (Stand 07.12.2026)
 

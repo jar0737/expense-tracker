@@ -442,7 +442,7 @@ export function TransactionsPage({
           </div>
         ) : (
           <>
-            <div className="overflow-x-auto max-md:hidden">
+            <div className="relative overflow-x-auto max-md:hidden">
               <table className="w-full min-w-[640px] border-collapse text-left text-[14px]">
                 <thead>
                   <tr className="text-[12.5px] text-muted">
