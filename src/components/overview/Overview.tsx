@@ -10,6 +10,7 @@ import { BurnChart } from "@/components/charts/BurnChart";
 import { BulletBar, Ring, Sparkline } from "@/components/charts/small";
 import { buttonClasses } from "@/components/ui/Button";
 import { CategorySwatch, Money } from "@/components/ui/display";
+import { ExportButton } from "@/components/export/ExportForm";
 import { Icon } from "@/components/ui/icons";
 import { request, type Dashboard } from "@/lib/api/client";
 import { cn } from "@/lib/cn";
@@ -151,9 +152,7 @@ function Header({
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {arrows}
-        <Link href="/prognose#export" className={cn(buttonClasses("secondary"), "max-md:hidden")}>
-          Exportieren
-        </Link>
+        <ExportButton className="max-md:hidden" />
         <Link href="/erfassen" className={cn(buttonClasses("primary"), "max-md:hidden")}>
           <Icon name="plus" size={16} strokeWidth={2.6} />
           Buchung erfassen

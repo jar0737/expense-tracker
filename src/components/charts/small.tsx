@@ -339,6 +339,9 @@ export function FanChart({
   label,
   target,
   targetLabel = "Ziel",
+  dateIndex = null,
+  dateLabel = "Zieldatum",
+  reachIndex = null,
   height = 200,
   animate = true,
   className,
@@ -347,12 +350,19 @@ export function FanChart({
   label: string;
   target?: number | null;
   targetLabel?: string;
+  /** Column of the target date, drawn as a dashed vertical line. */
+  dateIndex?: number | null;
+  dateLabel?: string;
+  /** Column where the expected course reaches the target, drawn as a point on the target line. */
+  reachIndex?: number | null;
   height?: number;
   animate?: boolean;
   className?: string;
 }) {
   const W = 600;
   const fan = fanGeometry(data, { width: W, height }, target);
+  // Share of the width at a column, as in fanGeometry.
+  const xAt = (index: number) => (data.length === 1 ? 0.5 : index / (data.length - 1));
   return (
     <ChartFigure
       className={className}
@@ -363,6 +373,17 @@ export function FanChart({
             Spanne
           </LegendKey>
           {target != null && <LegendKey color="var(--budget)">{targetLabel}</LegendKey>}
+          {dateIndex !== null && (
+            <LegendKey color="var(--text-2)" kind="dashed">
+              {dateLabel}
+            </LegendKey>
+          )}
+          {reachIndex !== null && (
+            <span className="inline-flex items-center gap-2">
+              <span aria-hidden="true" className="size-2.5 rounded-full bg-budget" />
+              Ziel erreicht
+            </span>
+          )}
         </>
       }
       table={{
@@ -376,7 +397,7 @@ export function FanChart({
         ]),
       }}
     >
-      <div role="img" aria-label={label}>
+      <div role="img" aria-label={label} className="relative">
         <motion.svg
           aria-hidden="true"
           viewBox={`0 0 ${W} ${height}`}
@@ -417,7 +438,27 @@ export function FanChart({
               vectorEffect="non-scaling-stroke"
             />
           )}
+          {dateIndex !== null && (
+            <line
+              x1={xAt(dateIndex) * W}
+              x2={xAt(dateIndex) * W}
+              y1="0"
+              y2={height}
+              stroke="var(--text-2)"
+              strokeWidth="1.5"
+              strokeDasharray="5 4"
+              vectorEffect="non-scaling-stroke"
+            />
+          )}
         </motion.svg>
+        {/* HTML, so the point stays round in the stretched drawing. */}
+        {reachIndex !== null && fan.targetY !== null && (
+          <span
+            aria-hidden="true"
+            className="absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-panel bg-budget"
+            style={{ left: `${xAt(reachIndex) * 100}%`, top: fan.targetY }}
+          />
+        )}
         <div aria-hidden="true" className="mt-1 flex justify-between text-[11px] text-muted">
           {data.map((datum, index) =>
             index % Math.ceil(data.length / 6) === 0 || index === data.length - 1 ? (

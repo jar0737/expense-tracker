@@ -132,3 +132,5 @@ Claude Code ergänzt hier jede Entscheidung, die über die Spezifikation hinausg
 | 07.12.2026 | Monatserfassung nur ab 768 px; auf dem Handy Kartenliste statt Tabelle in `/buchungen` | Tabelle auch auf dem Handy | Die Tabelle passt nicht in 390 px. |
 | 07.12.2026 | Löschdialog in zwei Stufen: erst „Löschen“, bei Nutzung (409) dann Zahlen und Zielkategorie | Zahlen sofort zeigen wie im Mockup | Die API liefert die Zahlen nur in der 409-Antwort; ein eigener Zähl-Endpunkt wäre neues Backend. |
 | 07.12.2026 | Mehrere Sparziele: Felder je Ziel mit Knopf „Verteilung speichern“; zwei Ziele: Regler, speichert nach 500 ms | Immer Knopf | Wie die Warnschwelle; bei mehr Zielen muss die Summe erst 100 ergeben. |
+| 07.12.2026 | Sparziel-Status: ON_TRACK „Im Plan“, TIGHT „Knapp“, LATE „Verzögert“ auf Sparziele und Prognose | „Verspätet“ | Wortlaut aus den Mockups; die Zuordnung zu Schritt 10 ist offen (PROGRESS, Schritt 19). |
+| 07.12.2026 | Export aus Übersicht und Buchungen als Dialog, auf der Prognose als Bereich `#export` | Nur Link zur Prognose | Schritt 19 verlangt den Dialog an allen drei Stellen. |
