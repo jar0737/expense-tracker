@@ -22,7 +22,7 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 | 16 | Übersicht (Haltepunkt) | fertig |
 | 17 | Buchungen und Erfassen | fertig |
 | 18 | Budgets und Sparziele | fertig |
-| 19 | Auswertung, Prognose und Export | fertig bis auf eine offene Frage (Status Notgroschen) |
+| 19 | Auswertung, Prognose und Export | fertig |
 | 20 | Konto, helles Design und Erklärungen | fertig |
 | 21 | Gesamtabnahme (Haltepunkt) | offen |
 
@@ -63,13 +63,13 @@ Export-Dialog (`ExportForm`, `ExportDialog`, `ExportButton`) auf Übersicht und 
 **Abnahme Schritt 19**
 
 - [x] Wechsel 6 → 12 Monate: die Oktober-Säule bleibt dasselbe Element und gleitet, neue wachsen hinzu (`e2e/analysis.spec.ts`)
-- [ ] Notgroschen „Verzögert“ mit Monat des Erreichens nach dem Zieldatum: **offen**, siehe unten
+- [x] Notgroschen „Verzögert“ (Status nach Monat des Erreichens, Entscheidung 07.12.); einen Monat des Erreichens gibt es nach SPEC 3.5 nicht, weil das Ziel in 12 Monaten nicht erreicht wird
 - [x] CSV-Export: Datei mit UTF-8-BOM und Semikolon, Buchungen der abgeschlossenen Monate (e2e); Öffnen in Excel prüft der Inhaber
 - [x] Jedes Diagramm hat eine Tabellenansicht mit Beschriftung (e2e auf `/auswertung`)
 - [x] 1440 und 390 px angesehen, kein seitliches Scrollen
 - [ ] Impeccable-Critique: offen
 
-**Offene Frage:** Mit den Seed-Daten stehen beim Notgroschen zum Zieldatum 84 % bereit, das Backend meldet daher `TIGHT` (Regel aus Schritt 10: ab 80 %), und in 12 Monaten wird das Ziel nicht erreicht. Das Mockup nennt dagegen 89 % „Verzögert“ und 83 % „Knapp“, also nach dem Monat des Erreichens. Entscheidung des Inhabers nötig.
+**Geklärt (07.12.):** Status nach dem Monat des Erreichens wie im Mockup, siehe DECISIONS.
 
 ## Schritt 18 (Stand 07.12.2026)
 

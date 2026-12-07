@@ -46,6 +46,9 @@ test("the forecast switches its horizon and always shows the disclaimer", async 
   await page.goto("/prognose");
   await expect(page.getByRole("heading", { name: "Notgroschen bis Oktober 2027" })).toBeVisible();
   await expect(page.getByText("keine Finanzberatung")).toBeVisible();
+  // Not reached within the 12 months (SPEC 3.5), so late as in the mockup.
+  await expect(page.getByText("Verzögert").first()).toBeVisible();
+  await expect(page.getByText("Ende Oktober 2027 voraussichtlich").first()).toBeVisible();
   await page.getByRole("radio", { name: "6 Monate" }).click();
   await expect(page).toHaveURL(/monate=6/);
   await expect(page.getByRole("heading", { name: "Notgroschen bis April 2027" })).toBeVisible();
@@ -90,4 +93,11 @@ test("exports a PDF from the forecast", async ({ page }, testInfo) => {
   expect(download.suggestedFilename()).toMatch(/\.pdf$/);
   const bytes = await readFile((await download.path())!);
   expect(bytes.subarray(0, 5).toString()).toBe("%PDF-");
+});
+
+test("the savings goals call the Notgroschen late", async ({ page }) => {
+  await signInAs(page);
+  await page.goto("/sparziele");
+  const card = page.getByRole("region", { name: "Notgroschen" });
+  await expect(card.getByText("Verzögert")).toBeVisible();
 });

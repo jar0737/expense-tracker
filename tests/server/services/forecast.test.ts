@@ -83,11 +83,12 @@ describe("forecast and recommendations", () => {
       expect(freizeit.differenceCents).toBe(freizeit.expectedCents - 20000);
     });
 
-    it("does not reach the Notgroschen by June 2027 and calls it tight", async () => {
+    it("does not reach the Notgroschen within 12 months and calls it late", async () => {
       const { goals } = await getForecast(userId, 12, NOW);
       const goal = goals.find((candidate) => candidate.name === "Notgroschen")!;
       expect(goal).toMatchObject({
-        status: "TIGHT",
+        // Status by reach month as in the mockups: not reached in the forecast is late.
+        status: "LATE",
         projectedAtTargetDateCents: 420616,
         // Not within the 12 months of SPEC 3.5; the mockup's October 2027 does not follow from
         // its own monthly totals. See DECISIONS.md.

@@ -220,12 +220,14 @@ describe("projectGoals", () => {
 
 describe("goalStatus", () => {
   it.each([
-    [10000, 10000, "ON_TRACK"],
-    [12000, 10000, "ON_TRACK"],
-    [9999, 10000, "TIGHT"],
-    [8000, 10000, "TIGHT"],
-    [7999, 10000, "LATE"],
-  ])("%i of %i is %s", (projected, target, expected) => {
-    expect(goalStatus(projected, target)).toBe(expected);
+    ["2027-04", "2027-06", "ON_TRACK"],
+    ["2027-06", "2027-06", "ON_TRACK"],
+    ["2027-07", "2027-06", "TIGHT"],
+    ["2027-08", "2027-06", "TIGHT"],
+    ["2027-09", "2027-06", "LATE"],
+    ["2027-10", "2027-06", "LATE"],
+    [null, "2027-06", "LATE"],
+  ])("reached in %s with target %s is %s", (reach, target, expected) => {
+    expect(goalStatus(reach, target)).toBe(expected);
   });
 });
