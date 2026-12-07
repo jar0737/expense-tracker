@@ -1,5 +1,6 @@
 "use client";
 
+import { HelpTip } from "@/components/help/HelpTip";
 import { useQuery } from "@tanstack/react-query";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -391,7 +392,11 @@ export function AnalysisPage({ currentMonth }: { currentMonth: string }) {
         <Panel
           id="calendar-title"
           title={`Ausgaben pro Tag im ${monthName(detailMonth)}`}
-          sub="ohne Fixkosten, je heller desto mehr"
+          sub={
+            <span className="inline-flex items-center gap-1.5">
+              ohne Fixkosten, je heller desto mehr <HelpTip term="fixkosten" />
+            </span>
+          }
         >
           <DayCalendar month={detailMonth} />
         </Panel>

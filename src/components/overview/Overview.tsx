@@ -1,5 +1,6 @@
 "use client";
 
+import { categoryColor } from "@/lib/palette";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { motion } from "motion/react";
 import Link from "next/link";
@@ -11,6 +12,7 @@ import { BulletBar, Ring, Sparkline } from "@/components/charts/small";
 import { buttonClasses } from "@/components/ui/Button";
 import { CategorySwatch, Money } from "@/components/ui/display";
 import { ExportButton } from "@/components/export/ExportForm";
+import { HelpTip } from "@/components/help/HelpTip";
 import { Icon } from "@/components/ui/icons";
 import { request, type Dashboard } from "@/lib/api/client";
 import { cn } from "@/lib/cn";
@@ -208,9 +210,7 @@ function Alerts({ alerts, intro }: { alerts: Dashboard["alerts"]; intro: boolean
                 <span className="flex-1">
                   <AlertMessage message={alert.message.replace(/\.$/, "")} />
                 </span>
-                <span className={cn("font-semibold", over ? "text-over" : "text-text")}>
-                  Ansehen
-                </span>
+                <span className="font-semibold text-text">Ansehen</span>
               </Link>
             </li>
           );
@@ -299,6 +299,7 @@ function MonthCourse({ data, intro }: { data: Dashboard; intro: boolean }) {
             <LegendKey color="var(--muted)" kind="dashed">
               Plan-Tempo
             </LegendKey>
+            <HelpTip term="planTempo" className="ml-1.5" />
           </li>
           <li>
             <LegendKey color="var(--budget)">
@@ -647,7 +648,9 @@ function SavingsGoal({ data, intro }: { data: Dashboard; intro: boolean }) {
         </div>
       </div>
       <dl className="m-0 grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 border-t border-line pt-4 text-[14px]">
-        <dt className="text-text-2">Letzter Übertrag</dt>
+        <dt className="flex items-center gap-1.5 whitespace-nowrap text-text-2">
+          Letzter Übertrag <HelpTip term="uebertrag" />
+        </dt>
         <dd className="fig m-0 text-right">+{formatEUR(goal.lastTransferCents)}</dd>
         <dt className="text-text-2">Voraussichtlich erreicht</dt>
         <dd className={cn("m-0 text-right", late ? "font-semibold text-over" : "text-text")}>
@@ -829,7 +832,7 @@ function PhoneOverview({ data, intro }: { data: Dashboard; intro: boolean }) {
             <span
               aria-hidden="true"
               className="my-2.5 w-1 self-stretch rounded-full"
-              style={{ background: booking.category.color }}
+              style={{ background: categoryColor(booking.category.color) }}
             />
             <div className="min-w-0 flex-1">
               <div className="truncate text-[14.5px] font-medium">{booking.description}</div>

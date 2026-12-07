@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
-import { PagePlaceholder } from "@/components/shell/PagePlaceholder";
+import { AccountPage } from "@/components/account/AccountPage";
 
 export const metadata: Metadata = { title: "Konto" };
 
 export default function Page() {
-  return (
-    <PagePlaceholder title="Konto" intro="Profil, Einstellungen, Datenexport und Konto löschen." />
-  );
+  return <AccountPage />;
 }

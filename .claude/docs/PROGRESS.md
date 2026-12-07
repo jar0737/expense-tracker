@@ -23,7 +23,7 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 | 17 | Buchungen und Erfassen | fertig |
 | 18 | Budgets und Sparziele | fertig |
 | 19 | Auswertung, Prognose und Export | fertig bis auf eine offene Frage (Status Notgroschen) |
-| 20 | Konto, helles Design und Erklärungen | offen |
+| 20 | Konto, helles Design und Erklärungen | fertig |
 | 21 | Gesamtabnahme (Haltepunkt) | offen |
 
 ## Offene Fragen
@@ -40,6 +40,19 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 - Der Look der Startseite (Nachtblau, Mint, Glasflächen, runde Ecken, Satoshi) gilt für die ganze App. Seitenaufbau, Texte und Diagrammformen kommen weiter aus den App-Mockups. `docs/DESIGN.md` wird in Schritt 15 entsprechend umgestellt.
 - Die offenen Abweichungen von SPEC 3.4, 3.5 und 3.7 sind bestätigt (siehe `DECISIONS.md`).
 - Noch offen, klein: Kamerablick der Startseite bei Scroll-Position 0; bis zur Rückmeldung gilt dieser.
+
+## Schritt 20 (Stand 07.12.2026)
+
+`/konto` nach `Konto.dc.html`: Profil mit Notizen, Design Dunkel/Hell/Wie das Gerät (wirkt sofort, Cookie plus Einstellung, Server rendert `data-theme`; „System“ über CSS `light-dark()` ohne Skript), Erklärungen an/aus, Warnschwelle, Anomalie-Warnung mit drei Einstellungen, Passwort ändern (Dialog, andere Geräte werden abgemeldet), Link zum Zurücksetzen, Datenexport als JSON, Abmelden, Konto löschen mit „LÖSCHEN“ und Passwort, danach `/anmelden?geloescht` mit „Dein Konto wurde gelöscht.“
+Erklärungen: `src/content/glossar.ts` (7 Begriffe, höchstens zwei Sätze, getestet), `HelpTip` mit Popover (Klick, Enter, Esc, Klick daneben), sichtbar nur bei `showHelp`. Platziert bei Plan-Tempo und Übertrag (Übersicht), Budget, Auslastung, Warnschwelle (Budgets, Konto), Prognose, Fixkosten (Auswertung).
+Helles Design: axe-Kontrastprüfung aller 8 App-Seiten in beiden Themes (`e2e/contrast.spec.ts`). Behoben: Text der Überschreitungszeile, Zahlen in der Heatmap (Farbe je Stufe, dunklere Grünstufe `--heat` im Hellen), beschrifteter Anteilsbalken bei Sparzielen. Kategorienfarben: `categoryColor()` liefert im Hellen eine dunklere Stufe für die vier Farben unter 3:1 (Unit-Test prüft 3:1 in beiden Themes). Screenshots aller Seiten in Hell bei 1440 und 390 px angesehen, kein seitliches Scrollen.
+
+**Abnahme Schritt 20**
+
+- [x] Kein Aufblitzen beim Neuladen in Hell (Server-HTML trägt `data-theme="light"`, e2e) und axe ohne Kontrastfehler in beiden Themes
+- [x] Konto löschen im Browser, danach scheitert der Login (e2e)
+- [x] Erklärungen per Tastatur erreichbar, Esc schließt, mit `showHelp = false` verschwunden (e2e)
+- [ ] Impeccable-Critique: offen
 
 ## Schritt 19 (Stand 07.12.2026)
 

@@ -1,3 +1,4 @@
+import { categoryColor } from "@/lib/palette";
 import type { ComponentPropsWithoutRef, ElementType, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { formatEUR, formatShortEUR } from "@/lib/money";
@@ -118,7 +119,7 @@ export function CategorySwatch({
       style={{
         width: size,
         height: size,
-        backgroundColor: color,
+        backgroundColor: categoryColor(color),
         backgroundImage: patterned
           ? "repeating-linear-gradient(135deg, transparent 0 2px, rgba(0,0,0,.45) 2px 4px)"
           : undefined,

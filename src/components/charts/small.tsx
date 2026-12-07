@@ -1,5 +1,6 @@
 "use client";
 
+import { categoryColor } from "@/lib/palette";
 import { motion } from "motion/react";
 import { useId, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
@@ -161,7 +162,7 @@ export function Ring({
             />
           )}
           {arcs.map((slice) => (
-            <path key={slice.label} d={slice.path} fill={slice.color} />
+            <path key={slice.label} d={slice.path} style={{ fill: categoryColor(slice.color) }} />
           ))}
         </motion.svg>
         <div className="absolute inset-0 grid place-content-center text-center">
@@ -257,10 +258,10 @@ export function HeatGrid({
       className={className}
       legend={
         <>
-          <LegendKey color="color-mix(in srgb, var(--data) 20%, transparent)" kind="block">
+          <LegendKey color="color-mix(in srgb, var(--heat) 20%, transparent)" kind="block">
             wenig
           </LegendKey>
-          <LegendKey color="var(--data)" kind="block">
+          <LegendKey color="var(--heat)" kind="block">
             viel
           </LegendKey>
           {overAt !== undefined && (
@@ -309,13 +310,18 @@ export function HeatGrid({
                     className={cn(
                       "fig flex h-9 items-center justify-center rounded-[8px] text-[11px]",
                       value === null && "border border-dashed border-line",
-                      over || level >= 4 ? "text-primary-ink" : "text-text-2",
+                      // Dark ink on strong fills, the text colour on light ones, so both themes reach 4.5:1.
+                      over || level >= 4
+                        ? "text-[light-dark(#ffffff,var(--primary-ink))]"
+                        : level === 3
+                          ? "text-[light-dark(var(--text),var(--primary-ink))]"
+                          : "text-text",
                     )}
                     style={{
                       background: over
                         ? "var(--over)"
                         : level > 0
-                          ? `color-mix(in srgb, var(--data) ${level * 18 + 8}%, transparent)`
+                          ? `color-mix(in srgb, var(--heat) ${level * 18 + 8}%, transparent)`
                           : undefined,
                     }}
                   >

@@ -221,6 +221,9 @@ export function LoginForm() {
           Deine E-Mail-Adresse ist bestätigt. Du kannst dich jetzt anmelden.
         </Notice>
       )}
+      {params.get("geloescht") !== null && (
+        <Notice tone="success">Dein Konto wurde gelöscht.</Notice>
+      )}
       {params.get("zurueckgesetzt") !== null && (
         <Notice tone="success">
           Dein Passwort ist geändert. Melde dich mit dem neuen Passwort an.
