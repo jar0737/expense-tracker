@@ -134,3 +134,7 @@ Claude Code ergänzt hier jede Entscheidung, die über die Spezifikation hinausg
 | 07.12.2026 | Mehrere Sparziele: Felder je Ziel mit Knopf „Verteilung speichern“; zwei Ziele: Regler, speichert nach 500 ms | Immer Knopf | Wie die Warnschwelle; bei mehr Zielen muss die Summe erst 100 ergeben. |
 | 07.12.2026 | Sparziel-Status: ON_TRACK „Im Plan“, TIGHT „Knapp“, LATE „Verzögert“ auf Sparziele und Prognose | „Verspätet“ | Wortlaut aus den Mockups; die Zuordnung zu Schritt 10 ist offen (PROGRESS, Schritt 19). |
 | 07.12.2026 | Export aus Übersicht und Buchungen als Dialog, auf der Prognose als Bereich `#export` | Nur Link zur Prognose | Schritt 19 verlangt den Dialog an allen drei Stellen. |
+| 07.12.2026 | Hell: Kategorienfarben unter 3:1 werden nur bei der Anzeige durch eine dunklere Stufe derselben Farbe ersetzt (`categoryColor`), gespeichert bleibt der Originalwert | Palette ändern | Schritt 20 erlaubt die dunklere Stufe; Farbpalette bleibt ohne OK unverändert. |
+| 07.12.2026 | Heatmap im Hellen mit dunklerer Grünstufe `--heat`, damit die Zahlen in den Zellen 4,5:1 erreichen | Zahlen weglassen | Die Zahlen stehen im Mockup; Token `--data` bleibt unverändert. |
+| 07.12.2026 | Theme „System“ ohne Inline-Skript: der Server setzt `data-theme="system"`, CSS `light-dark()` folgt dem Gerät | Inline-Skript im `<head>` | Gleiches Ergebnis ohne Aufblitzen, kein Skript nötig (CSP mit Nonce). |
+| 07.12.2026 | Die E-Mail-Adresse ist auf `/konto` nur lesbar | Ändern mit Bestätigung | SPEC sieht kein Ändern der Adresse vor. |

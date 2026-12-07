@@ -231,7 +231,7 @@ function Shares({
             className="flex h-10 overflow-hidden rounded-control text-[13px] font-semibold"
           >
             <div
-              className="flex items-center truncate bg-data px-3 text-bg transition-[width] duration-300"
+              className="flex items-center truncate bg-[light-dark(color-mix(in_srgb,var(--data)_80%,#000),var(--data))] px-3 text-bg transition-[width] duration-300"
               style={{ width: `${values[0]}%` }}
             >
               {goals[0]!.name} {values[0]} %

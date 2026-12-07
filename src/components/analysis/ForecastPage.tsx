@@ -11,6 +11,7 @@ import { Button, buttonClasses } from "@/components/ui/Button";
 import { Segmented } from "@/components/ui/controls";
 import { CategorySwatch } from "@/components/ui/display";
 import { Select } from "@/components/ui/Field";
+import { HelpTip } from "@/components/help/HelpTip";
 import { Icon, type IconName } from "@/components/ui/icons";
 import { useToast } from "@/components/ui/Toast";
 import { messageOf, request, type Forecast, type Recommendations } from "@/lib/api/client";
@@ -289,7 +290,9 @@ export function ForecastPage({ currentMonth }: { currentMonth: string }) {
               ? `Hochgerechnet aus ${data.basedOnMonths === 1 ? "dem letzten Monat" : `den letzten ${data.basedOnMonths} Monaten`} und deinen wiederkehrenden Buchungen`
               : " "}
           </p>
-          <h1 className="mt-1 text-[clamp(2rem,4vw,3.25rem)] leading-none">Prognose</h1>
+          <h1 className="mt-1 flex items-center gap-3 text-[clamp(2rem,4vw,3.25rem)] leading-none">
+            Prognose <HelpTip term="prognose" />
+          </h1>
         </div>
         <Segmented
           label="Prognosezeitraum"

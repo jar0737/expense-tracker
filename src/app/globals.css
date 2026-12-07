@@ -21,6 +21,8 @@
   --primary-hover: #34d38e;
   --primary-ink: #03201a;
   --data: light-dark(#0b8a5f, #5df0a8);
+  /* Heat cells carry text; in light the green is a darker step so labels reach 4.5:1. */
+  --heat: light-dark(color-mix(in srgb, #0b8a5f 65%, #000), #5df0a8);
   --data-2: light-dark(#4f63a3, #8fa3d6);
   --forecast: light-dark(#0e9f6e, #7ff7bf);
   --budget: light-dark(#0b1220, #f2f5ff);

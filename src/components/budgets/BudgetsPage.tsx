@@ -9,6 +9,7 @@ import { Range } from "@/components/ui/controls";
 import { Dialog } from "@/components/ui/Dialog";
 import { CategorySwatch, StatusLabel } from "@/components/ui/display";
 import { Field, Input, Select } from "@/components/ui/Field";
+import { HelpTip } from "@/components/help/HelpTip";
 import { Icon } from "@/components/ui/icons";
 import { centsToInput, inputToCents, MoneyInput } from "@/components/ui/MoneyInput";
 import { useToast } from "@/components/ui/Toast";
@@ -23,7 +24,7 @@ import {
 import { cn } from "@/lib/cn";
 import { addMonths, germanMonth } from "@/lib/dates";
 import { formatEUR, formatShortEUR } from "@/lib/money";
-import { CATEGORY_COLORS } from "@/lib/palette";
+import { CATEGORY_COLORS, categoryColor } from "@/lib/palette";
 import { categoryStatus } from "@/server/domain/budget";
 
 type Row = BudgetMonth["categories"][number];
@@ -58,14 +59,14 @@ function Allocation({ data }: { data: BudgetMonth }) {
             className="relative overflow-hidden rounded-[6px]"
             style={{
               width: `${(row.budgetCents / assigned) * 100}%`,
-              background: `color-mix(in srgb, ${row.color} 22%, transparent)`,
+              background: `color-mix(in srgb, ${categoryColor(row.color)} 22%, transparent)`,
             }}
           >
             <div
               className="absolute inset-x-0 bottom-0 transition-[height] duration-500"
               style={{
                 height: `${Math.min(100, row.utilizationPct)}%`,
-                background: row.color,
+                background: categoryColor(row.color),
               }}
             />
             {row.status === "OVER" && (
@@ -616,7 +617,7 @@ export function BudgetsPage({ month }: { month: string }) {
         <div className="flex flex-wrap items-start justify-between gap-5">
           <div>
             <h2 id="alloc-title" className="text-[15px] font-bold tracking-[-0.01em]">
-              So ist dein Monatsbudget verteilt
+              So ist dein Monatsbudget verteilt <HelpTip term="budget" className="ml-1" />
             </h2>
             <p className="mt-1 text-[14.5px] text-text-2">
               <span className="fig text-[22px] font-semibold text-text">
@@ -676,7 +677,9 @@ export function BudgetsPage({ month }: { month: string }) {
             <h2 id="categories-title" className="text-[15px] font-bold tracking-[-0.01em]">
               Kategorien
             </h2>
-            <span className="text-[13px] text-text-2">Status bei Warnschwelle {thr} %</span>
+            <span className="inline-flex items-center gap-1.5 text-[13px] text-text-2">
+              Status bei Warnschwelle {thr} % <HelpTip term="warnschwelle" />
+            </span>
           </div>
           <div className="relative overflow-x-auto">
             <table className="w-full min-w-[620px] border-collapse text-left text-[14px]">
@@ -692,7 +695,9 @@ export function BudgetsPage({ month }: { month: string }) {
                     Ausgegeben
                   </th>
                   <th scope="col" className="py-2 pr-3 font-medium">
-                    Auslastung
+                    <span className="inline-flex items-center gap-1.5">
+                      Auslastung <HelpTip term="auslastung" />
+                    </span>
                   </th>
                   <th scope="col" className="py-2 pr-3 font-medium">
                     Status

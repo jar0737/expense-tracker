@@ -2,6 +2,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/shell/AppShell";
+import { HelpProvider } from "@/components/help/HelpTip";
 import { ThemeSync } from "@/components/shell/ThemeSync";
 import { auth } from "@/server/auth/auth";
 import { getProfile } from "@/server/services/profile";
@@ -16,7 +17,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   return (
     <AppShell user={{ name: user.firstName || user.name }}>
       <ThemeSync setting={settings?.theme ?? "DARK"} />
-      {children}
+      <HelpProvider show={settings?.showHelp ?? true}>{children}</HelpProvider>
     </AppShell>
   );
 }

@@ -15,7 +15,7 @@ export interface ShellUser {
   name: string;
 }
 
-function SignOut({ className }: { className?: string }) {
+export function SignOut({ className }: { className?: string }) {
   const router = useRouter();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
