@@ -41,17 +41,20 @@ export function MoneyInput({
 }: MoneyInputProps) {
   const field = useField();
   const [text, setText] = useState(() => centsToInput(value));
-  const focused = useRef(false);
+  const input = useRef<HTMLInputElement>(null);
 
   // Values set from outside (a template, a reset) show up unless the user is typing.
   useEffect(() => {
-    if (!focused.current && inputToCents(text) !== value) setText(centsToInput(value));
+    // The focus is read from the document: an autofocus before hydration fires no onFocus.
+    const focused = input.current !== null && document.activeElement === input.current;
+    if (!focused && inputToCents(text) !== value) setText(centsToInput(value));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only outside changes of value matter
   }, [value]);
 
   return (
     <div className="relative">
       <input
+        ref={input}
         id={id ?? field.id}
         type="text"
         inputMode="decimal"
@@ -60,16 +63,12 @@ export function MoneyInput({
         aria-invalid={field.invalid || undefined}
         className={cn(controlClasses, "fig pr-9 text-right", className)}
         value={text}
-        onFocus={(event) => {
-          focused.current = true;
-          onFocus?.(event);
-        }}
+        onFocus={onFocus}
         onChange={(event) => {
           setText(event.target.value);
           onValueChange(inputToCents(event.target.value));
         }}
         onBlur={(event) => {
-          focused.current = false;
           const cents = inputToCents(text);
           if (typeof cents === "number") setText(centsToInput(cents));
           onBlur?.(event);

@@ -19,8 +19,8 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 | 13 | Konto und Datenschutz | fertig |
 | 14 | Härtung und Abnahme (Haltepunkt) | fertig, freigegeben am 27.11.2026 |
 | 15 | Frontend-Grundgerüst | fertig |
-| 16 | Übersicht (Haltepunkt) | fertig, wartet auf Freigabe |
-| 17 | Buchungen und Erfassen | offen |
+| 16 | Übersicht (Haltepunkt) | fertig |
+| 17 | Buchungen und Erfassen | fertig |
 | 18 | Budgets und Sparziele | offen |
 | 19 | Auswertung, Prognose und Export | offen |
 | 20 | Konto, helles Design und Erklärungen | offen |
@@ -40,6 +40,22 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 - Der Look der Startseite (Nachtblau, Mint, Glasflächen, runde Ecken, Satoshi) gilt für die ganze App. Seitenaufbau, Texte und Diagrammformen kommen weiter aus den App-Mockups. `docs/DESIGN.md` wird in Schritt 15 entsprechend umgestellt.
 - Die offenen Abweichungen von SPEC 3.4, 3.5 und 3.7 sind bestätigt (siehe `DECISIONS.md`).
 - Noch offen, klein: Kamerablick der Startseite bei Scroll-Position 0; bis zur Rückmeldung gilt dieser.
+
+## Schritt 17 (Stand 07.12.2026)
+
+`/buchungen` nach `Buchungen.dc.html`: Säulen „Ausgaben pro Tag“ mit gekapptem Fixkosten-Tag, Anomalie-Hinweis mit „Das war ich“ und „Buchungen prüfen“ (filtert auf markierte), Filter in der URL (Suche nach 300 ms), Summenzeile, Tabelle mit Markierungen, Nachladen per Cursor, Bearbeiten im Dialog, Löschen mit Rückgängig (5 s). Auf dem Handy eine Kartenliste statt der Tabelle.
+`/erfassen` nach `Erfassen.dc.html` und `M_Erfassen.dc.html`: Betrag, Kategorie-Chips, Datum, Beschreibung, Wiederholung, Notiz; Panel „Auswirkung auf …“ (lokal, `impactOf`), neue Warnungen aus der Antwort; Beleg per Ziehen oder Klick mit Fortschritt (`capture="environment"`); Vorlagen; Monatserfassung über `/api/transactions/bulk`; auf dem Handy feste Speichern-Leiste.
+
+**Abnahme Schritt 17**
+
+- [x] Ausgabe erfassen, Liste und Übersicht zeigen sie ohne Neuladen (`e2e/transactions.spec.ts`)
+- [x] Suche „rewe“ und Filter „Freizeit“ stehen in der URL und überstehen ein Neuladen (e2e)
+- [x] Monatserfassung: 4 Zeilen auf einmal; eine fehlerhafte Zeile wird markiert, nichts gespeichert (e2e)
+- [x] Beleg-Upload am Handy verknüpft den Beleg mit der Buchung (e2e, mobiles Gerät)
+- [x] Ohne Maus: Erfassen per Tastatur (e2e), Enter springt in der Monatserfassung weiter (e2e)
+- [x] 1440 und 390 px angesehen, kein seitliches Scrollen
+- [x] `pnpm test` (1330), `pnpm e2e` (37), `pnpm lint`, `pnpm typecheck` grün
+- [ ] Impeccable-Critique: offen
 
 ## Schritt 16 (Stand 07.12.2026)
 

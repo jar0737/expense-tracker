@@ -111,7 +111,7 @@ export function ColumnChart({
             if (datum.empty) {
               return (
                 <line
-                  key={datum.label}
+                  key={index}
                   x1={box.x}
                   x2={box.x + box.width}
                   y1={height - 2}
@@ -128,7 +128,7 @@ export function ColumnChart({
                 ? "var(--forecast)"
                 : "var(--data)";
             return (
-              <g key={datum.label}>
+              <g key={index}>
                 <motion.rect
                   x={box.x}
                   width={box.width}
@@ -194,7 +194,7 @@ export function ColumnChart({
         <div className="absolute inset-0 flex">
           {data.map((datum, index) => (
             <div
-              key={datum.label}
+              key={index}
               tabIndex={0}
               aria-label={`${datum.title ?? datum.label}: ${datum.empty ? "keine Daten" : formatEUR(datum.value)}`}
               className="h-full flex-1 rounded-[6px] focus-visible:outline-offset-0"
@@ -234,8 +234,8 @@ export function ColumnChart({
         )}
       </div>
       <div aria-hidden="true" className="-mt-1 flex text-[11px] text-muted">
-        {data.map((datum) => (
-          <span key={datum.label} className="flex-1 truncate text-center">
+        {data.map((datum, index) => (
+          <span key={index} className="flex-1 truncate text-center">
             {datum.label}
           </span>
         ))}

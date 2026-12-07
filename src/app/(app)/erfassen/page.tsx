@@ -1,13 +1,23 @@
 import type { Metadata } from "next";
-import { PagePlaceholder } from "@/components/shell/PagePlaceholder";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { EntryPage } from "@/components/transactions/EntryPage";
+import { currentTime } from "@/lib/clock";
+import { berlinDay } from "@/lib/dates";
+import { auth } from "@/server/auth/auth";
+import { listCategories } from "@/server/services/categories";
 
-export const metadata: Metadata = { title: "Erfassen & Belege" };
+export const metadata: Metadata = { title: "Buchung erfassen" };
 
-export default function Page() {
+/** Entering bookings after Erfassen.dc.html and M_Erfassen.dc.html. */
+export default async function Page() {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) redirect("/anmelden?weiter=/erfassen");
+  const categories = await listCategories(session.user.id);
   return (
-    <PagePlaceholder
-      title="Erfassen & Belege"
-      intro="Neue Buchung erfassen und Belege hinzufügen."
+    <EntryPage
+      categories={JSON.parse(JSON.stringify(categories))}
+      today={berlinDay(currentTime())}
     />
   );
 }
