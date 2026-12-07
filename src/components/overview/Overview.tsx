@@ -435,6 +435,13 @@ function SpendingMix({ data, intro }: { data: Dashboard; intro: boolean }) {
   );
 }
 
+const STATUS_WORD = {
+  OK: "im Rahmen",
+  WARN: "Warnschwelle erreicht",
+  FULL: "ausgeschöpft",
+  OVER: "überschritten",
+} as const;
+
 function BudgetBars({ data, intro }: { data: Dashboard; intro: boolean }) {
   const budgeted = data.categories.filter(
     (category) => category.budgetCents > 0 || category.spentCents > 0,
@@ -473,12 +480,21 @@ function BudgetBars({ data, intro }: { data: Dashboard; intro: boolean }) {
                 <BulletBar
                   spentCents={category.spentCents}
                   budgetCents={category.budgetCents}
-                  label={`${category.name}: ${category.utilizationPct} Prozent des Budgets${over ? ", überschritten" : ""}`}
+                  label={`${category.name}: ${category.utilizationPct} Prozent des Budgets, ${STATUS_WORD[category.status]}`}
                   animate={intro}
                   delay={0.45 + index * 0.07}
                   className="max-sm:order-3 max-sm:col-span-2"
                 />
                 <span className="fig text-right text-[13.5px] whitespace-nowrap">
+                  {category.status === "WARN" && (
+                    <Icon
+                      name="warn"
+                      size={13}
+                      strokeWidth={2.2}
+                      aria-hidden="true"
+                      className="mr-1 inline-block align-[-1px] text-warn"
+                    />
+                  )}
                   <span className={cn(over ? "font-bold text-over" : "text-text")}>
                     {formatEUR(category.spentCents)}
                   </span>

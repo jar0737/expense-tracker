@@ -130,3 +130,5 @@ Claude Code ergänzt hier jede Entscheidung, die über die Spezifikation hinausg
 | 07.12.2026 | „Rückgängig“ nach dem Löschen legt die Buchung neu an (gleiche Werte, neue ID) | Weiches Löschen in der Datenbank | Kein Schemawechsel nötig; ein verknüpfter Beleg und die Wiederholung kommen nicht zurück. |
 | 07.12.2026 | Beleg scannen ohne Texterkennung: Datei wird beim Speichern hochgeladen und verknüpft | „Werte übernehmen“ aus dem Mockup | Texterkennung ist nicht in SPEC/API; der Knopf entfällt. |
 | 07.12.2026 | Monatserfassung nur ab 768 px; auf dem Handy Kartenliste statt Tabelle in `/buchungen` | Tabelle auch auf dem Handy | Die Tabelle passt nicht in 390 px. |
+| 07.12.2026 | Löschdialog in zwei Stufen: erst „Löschen“, bei Nutzung (409) dann Zahlen und Zielkategorie | Zahlen sofort zeigen wie im Mockup | Die API liefert die Zahlen nur in der 409-Antwort; ein eigener Zähl-Endpunkt wäre neues Backend. |
+| 07.12.2026 | Mehrere Sparziele: Felder je Ziel mit Knopf „Verteilung speichern“; zwei Ziele: Regler, speichert nach 500 ms | Immer Knopf | Wie die Warnschwelle; bei mehr Zielen muss die Summe erst 100 ergeben. |

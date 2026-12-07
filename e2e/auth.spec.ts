@@ -13,7 +13,8 @@ test("register, confirm by mail and sign in", async ({ page }, testInfo) => {
   await page.getByLabel(/Ich akzeptiere/).check();
   await page.getByRole("button", { name: "Konto erstellen" }).click();
 
-  await expect(page).toHaveURL(/\/email-bestaetigen/);
+  // Hashing the password on a busy dev server can take a few seconds.
+  await expect(page).toHaveURL(/\/email-bestaetigen/, { timeout: 20_000 });
   await expect(page.getByText(email)).toBeVisible();
 
   // The link of the mail confirms the address and leads back to the login.

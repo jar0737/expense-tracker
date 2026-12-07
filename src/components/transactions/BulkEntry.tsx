@@ -148,7 +148,7 @@ export function BulkEntry({ categories, today }: { categories: Category[]; today
           Mehrere Buchungen auf einmal nachtragen, mit Tab oder Enter von Feld zu Feld
         </p>
       </div>
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table
           ref={table}
           onKeyDown={onKeyDown}
