@@ -238,5 +238,5 @@ Stand 18.12.2026. Jede User Story mit der Seite, auf der sie zu sehen ist, und d
 
 - Datenschutzerklärung und Nutzungsbedingungen liefern; die Registrierung nennt sie ohne Link.
 - CSV-Export einmal von Hand in Excel öffnen.
-- Bestätigen: Warnungen auf der Handy-Übersicht und das Startseiten-Formular nur mit E-Mail (`DECISIONS.md`, 18.12.2026).
+- Bestätigt am 18.12.2026: Warnungen auf der Handy-Übersicht, Startseiten-Formular nur mit E-Mail, Standbild der 3D-Szene.
 
