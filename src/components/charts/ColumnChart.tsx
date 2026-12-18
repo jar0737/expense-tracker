@@ -201,6 +201,7 @@ export function ColumnChart({
             <div
               key={index}
               tabIndex={0}
+              role="img"
               aria-label={`${datum.title ?? datum.label}: ${datum.empty ? "keine Daten" : formatEUR(datum.value)}`}
               className="h-full flex-1 rounded-[6px] focus-visible:outline-offset-0"
               onPointerEnter={() => setActive(index)}

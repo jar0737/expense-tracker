@@ -6,6 +6,7 @@ import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { Field, focusFirstInvalid, Input } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/icons";
+import { useAdoptPrefilled } from "./adoptPrefilled";
 import { authClient, authCode, authMessage } from "@/lib/auth-client";
 import { cn } from "@/lib/cn";
 import { PASSWORD_MIN_LENGTH } from "@/lib/validation";
@@ -174,6 +175,7 @@ export function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
   const form = useRef<HTMLFormElement>(null);
+  useAdoptPrefilled(form);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<{ email?: string; password?: string; form?: string }>({});
@@ -290,10 +292,13 @@ type RegisterKey = "firstName" | "email" | "password" | "repeat" | "accepted";
 
 export function RegisterForm() {
   const router = useRouter();
+  // The start page hands over the address typed there.
+  const params = useSearchParams();
   const form = useRef<HTMLFormElement>(null);
+  useAdoptPrefilled(form);
   const [values, setValues] = useState({
     firstName: "",
-    email: "",
+    email: params.get("email") ?? "",
     password: "",
     repeat: "",
     accepted: false,
@@ -419,6 +424,7 @@ export function RegisterForm() {
 export function VerifyEmailNotice() {
   const params = useSearchParams();
   const form = useRef<HTMLFormElement>(null);
+  useAdoptPrefilled(form);
   const known = params.get("email") ?? "";
   const [email, setEmail] = useState(known);
   const [state, setState] = useState<"idle" | "busy" | "sent" | "error">("idle");
@@ -500,6 +506,7 @@ export function VerifyEmailNotice() {
 
 export function ForgotPasswordForm() {
   const form = useRef<HTMLFormElement>(null);
+  useAdoptPrefilled(form);
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [state, setState] = useState<"idle" | "busy" | "sent">("idle");
@@ -569,6 +576,7 @@ export function ResetPasswordForm() {
   const router = useRouter();
   const params = useSearchParams();
   const form = useRef<HTMLFormElement>(null);
+  useAdoptPrefilled(form);
   const token = params.get("token");
   const [password, setPassword] = useState("");
   const [repeat, setRepeat] = useState("");

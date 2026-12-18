@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
+import { Providers } from "@/components/Providers";
 import { AppShell } from "@/components/shell/AppShell";
 import { HelpProvider } from "@/components/help/HelpTip";
 import { ThemeSync } from "@/components/shell/ThemeSync";
@@ -15,9 +16,11 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 
   const { user, settings } = await getProfile(session.user.id);
   return (
-    <AppShell user={{ name: user.firstName || user.name }}>
-      <ThemeSync setting={settings?.theme ?? "DARK"} />
-      <HelpProvider show={settings?.showHelp ?? true}>{children}</HelpProvider>
-    </AppShell>
+    <Providers>
+      <AppShell user={{ name: user.firstName || user.name }}>
+        <ThemeSync setting={settings?.theme ?? "DARK"} />
+        <HelpProvider show={settings?.showHelp ?? true}>{children}</HelpProvider>
+      </AppShell>
+    </Providers>
   );
 }

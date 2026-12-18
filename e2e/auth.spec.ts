@@ -66,7 +66,11 @@ test("runs no animations when the system asks for reduced motion", async ({ page
   for (const duration of durations) expect(duration).toBeLessThan(1);
 });
 
-test("signs in with the keyboard alone", async ({ page }) => {
+test("signs in with the keyboard alone", async ({ page, browserName }) => {
+  test.skip(
+    browserName === "webkit",
+    "Safari moves Tab only between fields unless full keyboard access is turned on",
+  );
   await page.goto("/anmelden");
   await page.getByLabel("E-Mail").focus();
   await page.keyboard.type("demo@expenses.local");

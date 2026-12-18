@@ -17,12 +17,23 @@ export default defineConfig({
     colorScheme: "dark",
     trace: "retain-on-failure",
   },
+  // Target browsers (step 21). Tests that change the demo data run once, in "chromium"
+  // (isFirstDesktop); the projects below start from the data it leaves behind.
   projects: [
     {
-      name: "desktop",
+      name: "chromium",
       use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
     },
-    { name: "mobile", use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } } },
+    {
+      name: "firefox",
+      use: { ...devices["Desktop Firefox"], viewport: { width: 1440, height: 900 } },
+    },
+    {
+      name: "webkit",
+      use: { ...devices["Desktop Safari"], viewport: { width: 1440, height: 900 } },
+    },
+    { name: "pixel", use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } } },
+    { name: "iphone", use: { ...devices["iPhone 15"], viewport: { width: 390, height: 844 } } },
   ],
   webServer: {
     command: `pnpm exec next dev --port ${E2E_PORT}`,

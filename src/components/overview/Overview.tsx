@@ -178,14 +178,16 @@ function AlertMessage({ message }: { message: string }) {
   );
 }
 
-function Alerts({ alerts, intro }: { alerts: Dashboard["alerts"]; intro: boolean }) {
+function Alerts({ alerts }: { alerts: Dashboard["alerts"] }) {
   if (alerts.length === 0) return null;
   return (
     <motion.section
       aria-label="Hinweise"
-      initial={intro ? { opacity: 0, height: 0 } : false}
+      // Rendered by the server and still when the page loads: it is often the largest text,
+      // and growing it would push the page down (LCP and CLS, step 21).
+      initial={false}
       animate={{ opacity: 1, height: "auto" }}
-      transition={{ duration: 0.3, delay: intro ? 0.12 : 0, ease: EASE }}
+      transition={{ duration: 0.3, ease: EASE }}
       className="overflow-hidden"
     >
       <ul className="m-0 flex list-none flex-col gap-px overflow-hidden rounded-panel border border-line bg-line p-0">
@@ -376,7 +378,7 @@ function KeyFigures({ data, intro }: { data: Dashboard; intro: boolean }) {
           <motion.div
             initial={intro ? { clipPath: "inset(0 100% 0 0)" } : false}
             animate={{ clipPath: "inset(0 0% 0 0)" }}
-            transition={{ duration: 1.3, delay: 0.5 + index * 0.15, ease: [0.45, 0, 0.2, 1] }}
+            transition={{ duration: 1.1, delay: 0.25 + index * 0.1, ease: [0.45, 0, 0.2, 1] }}
           >
             <Sparkline
               values={figure.values}
@@ -482,7 +484,7 @@ function BudgetBars({ data, intro }: { data: Dashboard; intro: boolean }) {
                   budgetCents={category.budgetCents}
                   label={`${category.name}: ${category.utilizationPct} Prozent des Budgets, ${STATUS_WORD[category.status]}`}
                   animate={intro}
-                  delay={0.45 + index * 0.07}
+                  delay={0.45 + Math.min(index, 6) * 0.05}
                   className="max-sm:order-3 max-sm:col-span-2"
                 />
                 <span className="fig text-right text-[13.5px] whitespace-nowrap">
@@ -784,7 +786,7 @@ function PhoneOverview({ data, intro }: { data: Dashboard; intro: boolean }) {
                   budgetCents={category.budgetCents}
                   label={`${category.name}: ${category.utilizationPct} Prozent des Budgets`}
                   animate={intro}
-                  delay={0.45 + index * 0.07}
+                  delay={0.45 + Math.min(index, 6) * 0.05}
                 />
               </div>
             );
@@ -922,9 +924,10 @@ export function Overview({
         <EmptyMonth data={data} />
       ) : (
         <>
+          {/* On every width: the phone mockup has no warnings, but they must not get lost there. */}
+          <Alerts alerts={data.alerts} />
           <PhoneOverview data={data} intro={play} />
           <div className="hidden flex-col gap-5 md:flex">
-            <Alerts alerts={data.alerts} intro={play} />
             <Board>
               <MonthCourse data={data} intro={play} />
               <KeyFigures data={data} intro={play} />

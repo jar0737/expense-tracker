@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { signInAs, signInAsNewUser } from "./helpers";
+import { isFirstDesktop, signInAs, signInAsNewUser } from "./helpers";
 
 test("saves a 60/40 split and shows it for 312,40 €", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "desktop", "Changes the demo data once");
+  test.skip(!isFirstDesktop(testInfo), "Changes the demo data once");
   await signInAs(page);
   await page.goto("/sparziele");
   await expect(page.getByText("3.620,00 € insgesamt gespart")).toBeVisible();

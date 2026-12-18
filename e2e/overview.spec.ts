@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { signInAs, signInAsNewUser } from "./helpers";
+import { isPhone, signInAs, signInAsNewUser } from "./helpers";
 
 // The e2e server runs on 12 October 2026, the seed month of the mockup.
 
 test("shows the figures of the mockup for October", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "desktop", "Desktop layout");
+  test.skip(isPhone(testInfo), "Desktop layout");
   await signInAs(page);
   await page.goto("/uebersicht");
   await expect(page.getByRole("heading", { name: "Oktober 2026", level: 1 })).toBeVisible();
@@ -22,7 +22,7 @@ test("shows the figures of the mockup for October", async ({ page }, testInfo) =
 });
 
 test("shows the day value in the chart with the arrow keys", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "desktop", "Desktop layout");
+  test.skip(isPhone(testInfo), "Desktop layout");
   await signInAs(page);
   await page.goto("/uebersicht");
   await page
@@ -56,7 +56,7 @@ test("invites a new user to the first booking", async ({ page }) => {
 });
 
 test("shows the compact view on the phone", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "mobile", "Phone layout");
+  test.skip(!isPhone(testInfo), "Phone layout");
   await signInAs(page);
   await page.goto("/uebersicht");
   await expect(page.getByRole("heading", { name: "Oktober", level: 1 })).toBeVisible();

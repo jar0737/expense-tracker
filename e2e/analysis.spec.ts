@@ -1,11 +1,11 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
-import { signInAs } from "./helpers";
+import { isFirstDesktop, isPhone, signInAs } from "./helpers";
 
 test("switching from 6 to 12 months keeps the columns and adds new ones", async ({
   page,
 }, testInfo) => {
-  test.skip(testInfo.project.name !== "desktop", "Desktop chart");
+  test.skip(isPhone(testInfo), "Desktop chart");
   await signInAs(page);
   await page.goto("/auswertung");
   await expect(page.getByText("Mai 2026 bis Oktober 2026")).toBeVisible();
@@ -59,7 +59,7 @@ test("the forecast switches its horizon and always shows the disclaimer", async 
 });
 
 test("exports a CSV from the bookings that Excel reads", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "desktop", "One export per run is enough");
+  test.skip(!isFirstDesktop(testInfo), "One export per run is enough");
   await signInAs(page);
   await page.goto("/buchungen");
   await page.getByRole("button", { name: "Exportieren" }).click();
@@ -82,7 +82,7 @@ test("exports a CSV from the bookings that Excel reads", async ({ page }, testIn
 });
 
 test("exports a PDF from the forecast", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "desktop", "One export per run is enough");
+  test.skip(!isFirstDesktop(testInfo), "One export per run is enough");
   await signInAs(page);
   await page.goto("/prognose#export");
   const panel = page.locator("#export");

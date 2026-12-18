@@ -24,7 +24,7 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 | 18 | Budgets und Sparziele | fertig |
 | 19 | Auswertung, Prognose und Export | fertig |
 | 20 | Konto, helles Design und Erklärungen | fertig |
-| 21 | Gesamtabnahme (Haltepunkt) | offen |
+| 21 | Gesamtabnahme (Haltepunkt) | fertig, wartet auf Freigabe |
 
 ## Offene Fragen
 
@@ -33,6 +33,27 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 - Die Erfolgsmeldung von `/request-password-reset` ist noch englisch. Das Frontend zeigt in Schritt 15 einen eigenen deutschen Text.
 - HEIC-Belege behalten ihre Metadaten, auch GPS (siehe `DECISIONS.md`). Bei Bedarf später umwandeln.
 - Vitest brach einmal mit „Failed to start forks worker“ ab (Exit-Code 1, Lauf 170 s statt 45 s); drei Wiederholungen waren grün. Beobachten, falls es wiederkommt.
+
+## Schritt 21 (Stand 18.12.2026)
+
+Branch `feature/step-21-acceptance`.
+
+- **Startseite** `/` nach `mockup/landing-3d.html` (Task 2 des Frontend-Plans fehlte bisher): Texte, Abschnitte und Werte der Vorlage, Look der ganzen App. Die 3D-Szene ist ein Standbild aus der Vorlage (`pnpm landing:scene`, drei Bildausschnitte), ohne Bewegung. „Anmelden“ führt zu `/anmelden`, das Formular gibt die E-Mail an `/registrieren` weiter. Angemeldete landen auf `/uebersicht`.
+- **Browser:** Playwright-Projekte `chromium`, `firefox`, `webkit`, `pixel`, `iphone`. Tests, die Demodaten ändern, laufen nur in Chromium; Tab-Tests nicht in WebKit (Safari-Verhalten).
+- **Neue Tests:** `e2e/acceptance.spec.ts` (axe auf allen Seiten in beiden Themes, Tastatur-Durchlauf Erfassen/Budget/Export, Lade-Sequenz ≤ 1,6 s, reduzierte Bewegung), `e2e/stories.spec.ts` (US-02, US-03, US-22, Warnungen), `e2e/landing.spec.ts`, Unit-Test `adoptPrefilled`.
+- **Behoben:** Säulen-Fokusziele ohne Rolle; Vorlagen-Knöpfe, deren Name nicht mit dem sichtbaren Text beginnt; Hydration-Fehler von `CountUp` bei reduzierter Bewegung; Motion blendete trotz reduzierter Bewegung; Lade-Sequenz der Übersicht 2,1 s → 1,55 s; Anmelde-Formulare verloren in WebKit vor der Hydration Getipptes; Warnungen fehlten auf der Handy-Übersicht; LCP der Übersicht 3,9 s → 0,8 s (`loading.tsx` entfernt); CLS 0,15 → 0; JS der Startseite 205 → 179 kB.
+- **Betrieb:** `Dockerfile`, `.dockerignore`, README-Abschnitte Docker, Anbieter in der EU, Datenschutz.
+- Details: `ABNAHME.md` (Abschnitt Frontend), `PERFORMANCE.md` (Frontend), `DECISIONS.md` (18.12.2026).
+
+**Abnahme Schritt 21**
+
+- [x] `pnpm test` und `pnpm e2e` in allen Browser-Projekten grün
+- [x] Lighthouse-Werte in `PERFORMANCE.md`, QA-01 erreicht (LCP 0,6 bis 0,9 s, Startseite 178,8 kB JS)
+- [x] axe ohne schwere Verstöße auf allen Seiten
+- [x] `ABNAHME.md` abgehakt; offen bleibt nur, was der Inhaber entscheidet
+- [ ] Impeccable-Critique für Schritte 19 bis 21: offen (Skill-Lauf nicht Teil dieser Sitzung)
+
+**Zur Bestätigung:** Warnungen auf der Handy-Übersicht; Startseiten-Formular nur mit E-Mail; Startseite mit Standbild statt three.js (alle in `DECISIONS.md`, 18.12.2026).
 
 ## Vor Schritt 15 geklärt (27.11.2026)
 
