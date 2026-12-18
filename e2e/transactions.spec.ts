@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { E2E_URL } from "./env";
-import { signInAs, signInAsNewUser } from "./helpers";
+import { isPhone, signInAs, signInAsNewUser, waitForHydration } from "./helpers";
 
 // A 1×1 PNG as a stand-in for a photographed receipt.
 const PNG = Buffer.from(
@@ -51,9 +51,10 @@ test("keeps the category for the next entry", async ({ page }) => {
 });
 
 test("searches for rewe and filters on Freizeit through the URL", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "desktop", "Desktop table");
+  test.skip(isPhone(testInfo), "Desktop table");
   await signInAs(page);
   await page.goto("/buchungen");
+  await waitForHydration(page, "input[type='search']");
   await page.getByLabel("Suche").fill("rewe");
   await expect(page).toHaveURL(/q=rewe/);
   const table = page.getByRole("table");
@@ -94,7 +95,7 @@ test("edits a booking and undoes a deletion", async ({ page }) => {
 });
 
 test("saves four rows at once, and nothing when one is wrong", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "desktop", "The table is for larger screens");
+  test.skip(isPhone(testInfo), "The table is for larger screens");
   await signInAsNewUser(page, "bulk");
   await openEntry(page);
   const rows = [
@@ -129,7 +130,7 @@ test("saves the input as a template and applies it", async ({ page }) => {
   await expect(page.getByText("Vorlage gespeichert")).toBeVisible();
 
   await page.reload();
-  await page.getByRole("button", { name: /Vorlage Kaffee und Brötchen/ }).click();
+  await page.getByRole("button", { name: /Vorlage übernehmen: .*Kaffee und Brötchen/ }).click();
   await expect(page.getByLabel("Betrag", { exact: true })).toHaveValue("4,80");
   await expect(page.getByLabel("Beschreibung", { exact: true })).toHaveValue("Kaffee und Brötchen");
   await expect(page.getByRole("radio", { name: "Lebensmittel" })).toHaveAttribute(
@@ -139,7 +140,7 @@ test("saves the input as a template and applies it", async ({ page }) => {
 });
 
 test("links a receipt from the phone with the booking", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "mobile", "Upload from the phone");
+  test.skip(!isPhone(testInfo), "Upload from the phone");
   await signInAsNewUser(page, "receipt");
   await enterExpense(page, "64,30", "Lebensmittel", "REWE");
   await expect(page.getByLabel("Beleg auswählen")).toHaveAttribute("capture", "environment");
@@ -164,7 +165,7 @@ test("rejects a file that is not a receipt", async ({ page }) => {
 });
 
 test("enters an expense with the keyboard alone", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "desktop", "Keyboard");
+  test.skip(isPhone(testInfo), "Keyboard");
   await signInAsNewUser(page, "keys");
   await openEntry(page);
   await expect(page.getByLabel("Betrag", { exact: true })).toBeFocused();

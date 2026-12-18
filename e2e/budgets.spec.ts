@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { E2E_URL } from "./env";
-import { signInAs, signInAsNewUser } from "./helpers";
+import { isFirstDesktop, isPhone, signInAs, signInAsNewUser } from "./helpers";
 
 async function api<T>(page: Page, path: string, init?: { method?: string; data?: unknown }) {
   const response = await page.request.fetch(`${E2E_URL}${path}`, {
@@ -19,7 +19,7 @@ type Budgets = {
 test("a warning threshold of 90 % puts Abos & Verträge back within budget", async ({
   page,
 }, testInfo) => {
-  test.skip(testInfo.project.name !== "desktop", "Desktop table");
+  test.skip(isPhone(testInfo), "Desktop table");
   await signInAs(page);
   try {
     await page.goto("/budgets");
@@ -44,7 +44,7 @@ test("a warning threshold of 90 % puts Abos & Verträge back within budget", asy
 });
 
 test("a budget changes in its row with Enter, and Esc cancels", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "desktop", "Desktop table");
+  test.skip(isPhone(testInfo), "Desktop table");
   await signInAsNewUser(page, "budgetrow");
   await page.goto("/budgets");
   const input = page.getByLabel("Budget Freizeit");
@@ -61,7 +61,7 @@ test("a budget changes in its row with Enter, and Esc cancels", async ({ page },
 test("taking a recommendation changes the budgets from next month on", async ({
   page,
 }, testInfo) => {
-  test.skip(testInfo.project.name !== "desktop", "Changes the demo data once");
+  test.skip(!isFirstDesktop(testInfo), "Changes the demo data once");
   await signInAs(page);
   const before = await api<Budgets>(page, "/api/budgets/2026-10");
   const proposal = await api<{ balance: { items: { categoryId: string; amountCents: number }[] } }>(

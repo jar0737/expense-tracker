@@ -73,3 +73,25 @@ Jetzt springt die Zählung direkt zum ersten Termin, der den Zeitraum erreichen 
 | `SavingsTransfer` | Überträge eines Monatsabschlusses (`monthCloseId`) | `(monthCloseId)` |
 
 Danach kann jede Abfrage einen Index nutzen, auch die Suche `q`: Ihr Textvergleich läuft nur über die Buchungen eines Nutzers, die ein Index auf `userId` vorab eingrenzt. Ein Volltext- oder Trigramm-Index lohnt sich erst bei deutlich mehr Buchungen je Nutzer.
+
+## Frontend (Schritt 21, 18.12.2026)
+
+Ziel QA-01: Largest Contentful Paint unter 2 s (Lighthouse mobil, gedrosselt) für `/` und `/erfassen`, JavaScript der Startseite unter 200 kB (gzip, ohne Schriften).
+
+**Messen:** `pnpm build && pnpm start`, dann Lighthouse 13.8.0 über die Node-API (Formfaktor mobil, `throttlingMethod: simulate`, Standard-Drosselung: 4-fach langsamere CPU, langsames 4G). Für angemeldete Seiten bekommt Chrome das Session-Cookie des Demo-Nutzers vorher über das DevTools-Protokoll (`Storage.setCookies`) und Lighthouse läuft mit `disableStorageReset`; `--extra-headers` mit `Cookie` ignoriert Chrome. Die Startseite ohne Cookie. Je Seite drei Läufe.
+
+| Seite | Score | LCP | FCP | TBT | CLS |
+|---|---:|---:|---:|---:|---:|
+| `/` | 0,98–0,99 | 0,9 s | 0,9 s | 110–160 ms | 0 |
+| `/erfassen` | 0,98 | 0,6–0,8 s | 0,6–0,8 s | 150–160 ms | 0 |
+| `/uebersicht` | 0,95–0,98 | 0,8 s | 0,8 s | 180–250 ms | 0 |
+
+**JavaScript der Startseite:** 8 Dateien, zusammen 178,8 kB gzip (gemessen mit `curl` und `Accept-Encoding: gzip` gegen den Produktions-Build). Das Standbild der 3D-Szene: 49 kB (breit), 34 kB (mittel), 18 kB (Handy).
+
+**Gefunden und behoben:**
+
+- Startseite: `Providers` im Root-Layout luden TanStack Query und Motion auch dort (205,4 kB). Jetzt nur in den Layouts, die sie brauchen.
+- Übersicht: `loading.tsx` streamte zuerst ein Skelett; React zeigt den nachgeladenen Inhalt gebündelt erst nach etwa 300 ms, Lighthouse rechnete daraus LCP 3,9 s. Ohne `loading.tsx`: 0,8 s.
+- Übersicht auf dem Handy: Die Hinweis-Leiste fuhr beim Laden auf und verschob die Seite (CLS 0,15). Jetzt ohne Bewegung.
+- Die Startseite rendert die 3D-Szene nicht im Browser, sondern zeigt ein Standbild (siehe `DECISIONS.md`); three.js hätte allein rund 170 kB gzip gebracht.
+

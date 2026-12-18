@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Page, type TestInfo } from "@playwright/test";
 import { Client } from "pg";
 import { E2E_DATABASE_URL, E2E_URL } from "./env";
 import { linkFromMail } from "./mailpit";
@@ -40,4 +40,29 @@ export async function signInAsNewUser(page: Page, label: string) {
   await page.goto(await linkFromMail(email));
   await signInAs(page, email, password);
   return { email, password };
+}
+
+/** Phone projects (Pixel, iPhone) show the compact layout; all others the desktop one. */
+export function isPhone(testInfo: TestInfo) {
+  return Boolean(testInfo.project.use.isMobile);
+}
+
+/**
+ * Tests that change the demo data, or only need one run, run in the first desktop project.
+ * Every other project starts from the data they leave behind.
+ */
+export function isFirstDesktop(testInfo: TestInfo) {
+  return testInfo.project.name === "chromium";
+}
+
+/** Waits until React has taken over an element; WebKit hydrates later than the other browsers. */
+export async function waitForHydration(page: Page, selector = "main") {
+  await expect
+    .poll(() =>
+      page
+        .locator(selector)
+        .first()
+        .evaluate((element) => Object.keys(element).some((key) => key.startsWith("__react"))),
+    )
+    .toBe(true);
 }

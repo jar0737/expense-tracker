@@ -60,19 +60,22 @@ Bibliothek: Motion (`motion/react`). Jede Animation respektiert `prefers-reduced
 | Wo | Was | Dauer | Verzögerung |
 |---|---|---|---|
 | Übersicht, Laden | Kopfzeile gleitet 10 px hoch und blendet ein | 550 ms | 0 |
-| Übersicht, Laden | Burn-Chart wird von links nach rechts enthüllt (`clip-path: inset(0 100% 0 0 → 0)`) | 1300 ms | 200 ms |
-| Übersicht, Laden | Punkt „heute“ ploppt auf (Skalierung 0,4 → 1,2 → 1) | 450 ms | 750 ms |
-| Übersicht, Laden | Prognose-Endpunkt ploppt auf | 450 ms | 1400 ms |
+| Übersicht, Laden | Burn-Chart wird von links nach rechts enthüllt (`clip-path: inset(0 100% 0 0 → 0)`) | 1100 ms | 200 ms |
+| Übersicht, Laden | Punkt „heute“ ploppt auf (Skalierung 0,4 → 1,2 → 1) | 450 ms | 650 ms |
+| Übersicht, Laden | Prognose-Endpunkt ploppt auf | 450 ms | 1100 ms |
 | Übersicht, Laden | Hauptzahl „Noch … bis zum Budget“ zählt hoch (ease-out cubic) | 1100 ms | 200 ms |
-| Übersicht, Laden | Budgetbalken wachsen von links (`scaleX`), gestaffelt | 800 ms | 450 ms + 70 ms × Index |
+| Übersicht, Laden | Budgetbalken wachsen von links (`scaleX`), gestaffelt (Überschreitung 500 ms ab +300 ms) | 800 ms | 450 ms + 50 ms × Index, höchstens 750 ms |
 | Übersicht, Laden | Ringdiagramm dreht sich ein (−120° → 0°, Skalierung 0,8 → 1) | 900 ms | 300 ms |
+| Übersicht, Laden | Kennzahl-Verläufe werden enthüllt | 1100 ms | 250 ms + 100 ms × Index |
 | Alle Säulendiagramme, Laden | Säulen wachsen von unten (`scaleY`), gestaffelt | 700 ms | 25 bis 60 ms × Index |
 | Zeitraum- oder Monatswechsel | Säulenhöhen gleiten auf die neuen Werte (Layout- oder Höhen-Transition), nicht neu aufbauen | 450 ms | 0 |
 | Warnschwelle verschieben | Markierung gleitet mit | 450 ms | 0 |
 | Buchung erfassen, Betrag tippen | Wirkungsbalken passt Breite an, Farbe wechselt bei Überschreitung | 450 ms | 0 |
 | Buchungsliste filtern | Zeilen blenden ein und aus (`AnimatePresence`, Layout-Animation) | 250 ms | 0 |
-| Neuer Alert | Leiste fährt von oben ein (Höhe und Deckkraft) | 300 ms | 0 |
+| Hinweise auf der Übersicht | Beim Laden ohne Bewegung (sonst verschiebt sich die Seite, CLS); die Zeilen bleiben stehen | – | – |
 | Seitenwechsel | Inhalt blendet über, keine Rutsch-Effekte | 200 ms | 0 |
+
+Die ganze Lade-Sequenz der Übersicht endet nach höchstens 1,6 Sekunden (Schritt 21, geprüft in `e2e/acceptance.spec.ts`).
 
 **Regeln:**
 - Animiert wird nur, was eine Veränderung zeigt oder beim ersten Laden Orientierung gibt. Keine Endlos-Animationen und keine Hover-Effekte auf jedem Element.

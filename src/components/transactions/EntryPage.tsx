@@ -564,7 +564,6 @@ export function EntryPage({ categories, today }: { categories: Category[]; today
               <button
                 key={template.id}
                 type="button"
-                aria-label={`Vorlage ${template.name}, ${formatEUR(template.amountCents)}, übernehmen`}
                 onClick={() => {
                   setKind(template.type);
                   setAmount(template.amountCents);
@@ -575,6 +574,8 @@ export function EntryPage({ categories, today }: { categories: Category[]; today
                 }}
                 className="grid gap-2 rounded-control border border-line p-4 text-left transition-colors hover:border-line-strong hover:bg-raised"
               >
+                {/* The name starts with the visible text (WCAG 2.5.3, label in name). */}
+                <span className="sr-only">Vorlage übernehmen: </span>
                 <span className="inline-flex items-center gap-2 text-[12.5px] text-text-2">
                   <CategorySwatch color={template.category.color} />
                   {template.category.name}

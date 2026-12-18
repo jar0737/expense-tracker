@@ -4,7 +4,6 @@ import localFont from "next/font/local";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
 import type { ReactNode } from "react";
-import { Providers } from "@/components/Providers";
 import { THEME_COOKIE, themeFromSetting } from "@/lib/theme";
 import "./globals.css";
 
@@ -39,7 +38,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang="de" data-theme={theme} className={`${satoshi.variable} ${jetbrains.variable}`}>
       <body>
-        <Providers>{children}</Providers>
+        {/* Providers sit in the layouts that need them, so the start page ships without them. */}
+        {children}
       </body>
     </html>
   );

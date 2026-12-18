@@ -196,3 +196,47 @@ Bankanbindung, mehrere Währungen, Steuerfunktionen, Depot und Benachrichtigungs
 - [x] Fehler 500 ohne Stacktrace: `tests/app/api/errors.test.ts` › „%s answers a failing session lookup with the standard 500“
 - [x] OpenAPI aktuell: `tests/app/api/contract.test.ts` › „keeps docs/openapi.yaml up to date (run pnpm openapi)“
 - [x] `pnpm audit` ohne hohe oder kritische Funde
+
+## Frontend (Schritt 21)
+
+Stand 18.12.2026. Jede User Story mit der Seite, auf der sie zu sehen ist, und den End-to-End-Tests (`pnpm e2e`, Seed-Daten, feste Zeit 12.10.2026). Die Tests laufen in Chromium, Firefox, WebKit, Pixel 7 und iPhone 15; Ausnahmen stehen in `DECISIONS.md` (18.12.2026). Angaben als `Datei` › „Testname“.
+
+| Story | Seite | E2E-Test |
+|---|---|---|
+| [x] US-01 Registrieren und anmelden | `/`, `/registrieren`, `/anmelden` | `auth.spec.ts` › „register, confirm by mail and sign in“, „signs in with the keyboard alone“; `landing.spec.ts` › „the address from the start page arrives in the registration“ |
+| [x] US-02 Konto bearbeiten, Notizen | `/konto` | `stories.spec.ts` › „US-02: notes on the account are saved and come back after a reload“ |
+| [x] US-03 Zwischen Übersichten navigieren | Navigation, Tab-Leiste | `stories.spec.ts` › „US-03: the navigation reaches every page and marks the current one“ |
+| [x] US-04 Übersicht | `/uebersicht` | `overview.spec.ts` › „shows the figures of the mockup for October“, „shows the compact view on the phone“ |
+| [x] US-05 Ausgaben und Einnahmen erfassen | `/erfassen`, `/buchungen` | `transactions.spec.ts` › „enters an expense; the list and the overview show it“, „saves four rows at once, and nothing when one is wrong“, „edits a booking and undoes a deletion“ |
+| [x] US-06 Budget anpassen | `/budgets` | `budgets.spec.ts` › „a budget changes in its row with Enter, and Esc cancels“, „a warning threshold of 90 % puts Abos & Verträge back within budget“ |
+| [x] US-07 Nach Monaten filtern | `/uebersicht`, `/buchungen` | `overview.spec.ts` › „switches to the month before and back“ |
+| [x] US-08 Suchen | `/buchungen` | `transactions.spec.ts` › „searches for rewe and filters on Freizeit through the URL“ |
+| [x] US-22 Abmelden, Passwort per Mail zurücksetzen | `/konto`, `/passwort-vergessen`, `/passwort-zuruecksetzen` | `stories.spec.ts` › „US-22: sign out, reset the password by mail and sign in with the new one“ |
+| [x] US-23 Konto löschen | `/konto` | `account.spec.ts` › „deleting the account signs out and the login no longer works“ |
+| [x] US-24 Kategorien bearbeiten und löschen | `/budgets` | `budgets.spec.ts` › „deleting Gesundheit moves its bookings to Sonstiges and keeps the sums“, „creates a category with a colour chosen by keyboard“ |
+| [x] US-25 Erklärungen zu Begriffen | Übersicht, Budgets, Auswertung, Konto | `account.spec.ts` › „explanations open by keyboard, close with Esc and disappear when turned off“ |
+| [x] US-26 Vorlagen | `/erfassen` | `transactions.spec.ts` › „saves the input as a template and applies it“ |
+| [x] US-27 Sparziele mit Verteilung | `/sparziele` | `goals.spec.ts` › „saves a 60/40 split and shows it for 312,40 €“, „creates, edits and archives a goal; three goals need shares that add up to 100“ |
+| [x] US-28 Helles oder dunkles Design | `/konto` | `account.spec.ts` › „the light theme applies at once and is rendered by the server after a reload“; `contrast.spec.ts` |
+| [x] US-39 Veränderung je Kategorie | `/auswertung` | `analysis.spec.ts` › „every chart of the analysis opens as a table“ |
+| [x] Belege | `/erfassen` | `transactions.spec.ts` › „links a receipt from the phone with the booking“, „rejects a file that is not a receipt“ |
+| [x] Export | Übersicht, Buchungen, Prognose | `analysis.spec.ts` › „exports a CSV from the bookings that Excel reads“, „exports a PDF from the forecast“ |
+| [x] Prognose und Empfehlungen | `/prognose`, `/budgets` | `analysis.spec.ts` › „the forecast switches its horizon and always shows the disclaimer“; `budgets.spec.ts` › „taking a recommendation changes the budgets from next month on“ |
+| [x] Warnungen | `/uebersicht` (auch auf dem Handy) | `stories.spec.ts` › „warnings of the month show on the overview and lead to their page“ |
+| [x] Startseite | `/` | `landing.spec.ts` (drei Tests) |
+
+### Qualität
+
+- [x] **Barrierefreiheit:** `acceptance.spec.ts` › „axe finds no serious problems on any page in the dark/light theme“ prüft WCAG 2.2 A/AA auf Startseite, Anmeldeseiten und allen acht App-Seiten, ohne Verstöße „serious“ oder „critical“. Dazu `contrast.spec.ts`.
+- [x] **Tastatur:** `acceptance.spec.ts` › „enter a booking, change a budget and export with the keyboard alone“ (nur Tab, Pfeiltasten, Leertaste, Enter).
+- [x] **QA-01:** LCP 0,6 bis 0,9 s auf `/`, `/erfassen` und `/uebersicht`, JavaScript der Startseite 178,8 kB gzip; Werte in `PERFORMANCE.md`.
+- [x] **Bewegung:** `acceptance.spec.ts` › „the loading sequence of the overview ends within 1.6 seconds“ und „with reduced motion nothing on the overview moves“.
+- [x] **Abgleich mit dem Mockup:** Screenshots bei 1440 und 390 px angesehen (Schritte 16 bis 20 je Seite, Startseite neben `landing-3d.html` am 18.12.); Abweichungen stehen in `DECISIONS.md`.
+- [x] **Betrieb:** README › „Docker-Image“, „Anbieter in der EU“, „Cron“, „Backup“, „Datenschutz“; `Dockerfile`.
+
+### Offen (nur der Inhaber kann das entscheiden)
+
+- Datenschutzerklärung und Nutzungsbedingungen liefern; die Registrierung nennt sie ohne Link.
+- CSV-Export einmal von Hand in Excel öffnen.
+- Bestätigen: Warnungen auf der Handy-Übersicht und das Startseiten-Formular nur mit E-Mail (`DECISIONS.md`, 18.12.2026).
+

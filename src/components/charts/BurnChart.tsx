@@ -113,7 +113,7 @@ export function BurnChart({
     ? {
         initial: { clipPath: "inset(0 100% 0 0)" },
         animate: { clipPath: "inset(0 0% 0 0)" },
-        transition: { duration: 1.3, delay: 0.2, ease: EASE_REVEAL },
+        transition: { duration: 1.1, delay: 0.2, ease: EASE_REVEAL },
       }
     : {};
   const pop = (delay: number) =>
@@ -326,7 +326,7 @@ export function BurnChart({
                 top: `${(geometry.todayPoint.y / H) * 100}%`,
                 background: spent > budgetCents ? "var(--over)" : "var(--data)",
               }}
-              {...pop(0.75)}
+              {...pop(0.65)}
             />
           )}
           {geometry.endPoint && (
@@ -338,7 +338,7 @@ export function BurnChart({
                 top: `${(geometry.endPoint.y / H) * 100}%`,
                 background: endOver ? "var(--over)" : "var(--forecast)",
               }}
-              {...pop(1.4)}
+              {...pop(1.1)}
             />
           )}
 

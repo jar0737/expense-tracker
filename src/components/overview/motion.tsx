@@ -19,7 +19,9 @@ const EASE_OUT_CUBIC = (t: number) => 1 - (1 - t) ** 3;
 
 /**
  * The main figure: counts up from 0 on the first load (1100 ms, 200 ms delay) and glides to
- * new values afterwards. Without motion it shows the value at once.
+ * new values afterwards. Without motion it shows the value at once. The server cannot know the
+ * motion setting, so the first client render matches the server's and the value follows at
+ * once.
  */
 export function CountUp({ cents, intro }: { cents: number; intro: boolean }) {
   const reduce = useReducedMotion();
@@ -27,14 +29,11 @@ export function CountUp({ cents, intro }: { cents: number; intro: boolean }) {
   const current = useRef(shown);
 
   useEffect(() => {
-    if (reduce) {
-      current.current = cents;
-      return;
-    }
     const first = intro && current.current === 0;
     const controls = animate(current.current, cents, {
-      duration: first ? 1.1 : 0.45,
-      delay: first ? 0.2 : 0,
+      // Without motion the value is there at once.
+      duration: reduce ? 0 : first ? 1.1 : 0.45,
+      delay: reduce || !first ? 0 : 0.2,
       ease: EASE_OUT_CUBIC,
       onUpdate: (value) => {
         current.current = value;
@@ -46,7 +45,7 @@ export function CountUp({ cents, intro }: { cents: number; intro: boolean }) {
 
   return (
     <>
-      <span aria-hidden="true">{formatEUR(reduce ? cents : shown)}</span>
+      <span aria-hidden="true">{formatEUR(shown)}</span>
       <span className="sr-only">{formatEUR(cents)}</span>
     </>
   );

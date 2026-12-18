@@ -57,6 +57,32 @@ pnpm start            # Port über PORT, Standard 3000
 
 Gebraucht werden PostgreSQL, ein S3-kompatibler Speicher mit einem privaten Bucket und ein SMTP-Zugang.
 
+### Docker-Image
+
+```
+docker build -t expenses-tracker .
+docker run --rm --env-file prod.env expenses-tracker node_modules/.bin/prisma migrate deploy   # vor jedem Update
+docker run -d --name expenses --env-file prod.env -p 127.0.0.1:3000:3000 expenses-tracker
+```
+
+- `prod.env` enthält die Variablen aus der Tabelle unten und liegt nur auf dem Server, nie im Repository.
+- Das Image läuft als Nutzer `node` und meldet seinen Zustand über `/api/health` (Docker `HEALTHCHECK`).
+- Beim Bauen lädt `pnpm build` die Schrift Satoshi von Fontshare; der Build braucht dafür Internet.
+- Der Port bleibt an `127.0.0.1` gebunden; nach außen spricht nur der Proxy (siehe unten).
+
+### Anbieter in der EU
+
+Ein Beispiel, das ohne Datenübermittlung in Drittländer auskommt:
+
+| Teil                           | Beispiel                                                                                 | Hinweis                           |
+| ------------------------------ | ---------------------------------------------------------------------------------------- | --------------------------------- |
+| Server für Container und Proxy | eine VM bei Hetzner (Deutschland) oder Scaleway (Frankreich)                             | 2 vCPU, 4 GB RAM genügen          |
+| PostgreSQL                     | verwaltete Datenbank in derselben Region, oder ein Postgres-Container mit eigenem Volume | Version 18; Backups siehe unten   |
+| S3 für Belege                  | Hetzner Object Storage, Scaleway Object Storage oder IONOS S3                            | privater Bucket, Versionierung an |
+| SMTP                           | Mailanbieter mit Sitz in der EU                                                          | nur Bestätigungs- und Reset-Mails |
+
+Mit jedem Anbieter einen Vertrag zur Auftragsverarbeitung (Art. 28 DSGVO) schließen.
+
 ### Umgebungsvariablen
 
 Alle werden beim Start geprüft (`src/lib/env.ts`). Fehlt eine Pflicht-Variable, bricht die App mit Exit-Code 1 ab und nennt sie, ohne Werte auszugeben. Vorlage: `.env.example`.
@@ -116,3 +142,11 @@ Datenbank und Bucket gehören zusammen: Belege liegen im Bucket, ihre Zuordnung 
 - **`BETTER_AUTH_SECRET`** sicher aufbewahren. Ohne ihn sind alle Sessions ungültig, und die Einträge im Protokoll lassen sich keinem Nutzer mehr zuordnen.
 - Dumps enthalten Finanzdaten: nie ins Repository (`*.dump` steht in `.gitignore`) und nicht unverschlüsselt weitergeben.
 - Gelöschte Konten bleiben in älteren Backups erhalten, bis diese ablaufen, und kommen mit einem Restore zurück. Die Aufbewahrungsdauer der Backups gehört deshalb in die Datenschutzerklärung.
+
+### Datenschutz
+
+- Die App speichert Finanzdaten, Belege (Fotos, auch mit Ortsdaten bei HEIC) und Notizen. Datenbank, Bucket und Backups liegen deshalb verschlüsselt und nur in der EU.
+- Logs enthalten keine Beträge, Beschreibungen, Adressen oder Passwörter (siehe „Logs“). Logs des Proxys enthalten IP-Adressen: kurz aufbewahren, etwa 7 Tage.
+- Mails gehen nur zur Bestätigung des Kontos und zum Zurücksetzen des Passworts.
+- Nutzer exportieren ihre Daten selbst (Konto › „Meine Daten exportieren“) und löschen ihr Konto selbst; `cleanup` entfernt danach die Belege im Bucket.
+- Vor dem Start fehlen noch Datenschutzerklärung und Nutzungsbedingungen (siehe `.claude/docs/PROGRESS.md`). Sie nennen Anbieter, Zwecke, Speicherdauer der Backups und Logs.

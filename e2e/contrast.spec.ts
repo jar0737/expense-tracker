@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { E2E_URL } from "./env";
-import { signInAs } from "./helpers";
+import { isFirstDesktop, signInAs } from "./helpers";
 
 const PAGES = [
   "/uebersicht",
@@ -25,7 +25,7 @@ async function setTheme(page: Page, theme: "DARK" | "LIGHT") {
 /** Contrast of every page in both themes, checked by axe after the data has loaded. */
 for (const theme of ["LIGHT", "DARK"] as const) {
   test(`all pages are readable in the ${theme.toLowerCase()} theme`, async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== "desktop", "Colours are the same on the phone");
+    test.skip(!isFirstDesktop(testInfo), "Colours are the same in every browser");
     test.setTimeout(120_000);
     await signInAs(page);
     await setTheme(page, theme);

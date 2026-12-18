@@ -49,10 +49,10 @@ export function BulletBar({
 }) {
   const bar = bulletLayout(spentCents, budgetCents, thresholdPct ?? 0);
   // Grows from the left on the first load; later changes of the width glide.
-  const grow = (extraDelay = 0) => ({
+  const grow = (extraDelay = 0, duration = 0.8) => ({
     initial: animate ? { scaleX: 0 } : false,
     animate: { scaleX: 1 },
-    transition: { duration: 0.8, delay: delay + extraDelay, ease: EASE },
+    transition: { duration, delay: delay + extraDelay, ease: EASE },
   });
   const glide = "transition-[width,left] duration-[450ms] ease-app";
   return (
@@ -79,7 +79,7 @@ export function BulletBar({
         <motion.span
           aria-hidden="true"
           className={cn("absolute inset-y-0 rounded-r-control", glide)}
-          {...grow(0.35)}
+          {...grow(0.3, 0.5)}
           style={{
             width: `${bar.beyondPct}%`,
             left: `${bar.budgetPct}%`,
