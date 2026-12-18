@@ -24,7 +24,7 @@ Hinweis: `docs/…` in den Unterlagen meint `.claude/docs/…` (siehe `DECISIONS
 | 18 | Budgets und Sparziele | fertig |
 | 19 | Auswertung, Prognose und Export | fertig |
 | 20 | Konto, helles Design und Erklärungen | fertig |
-| 21 | Gesamtabnahme (Haltepunkt) | fertig, wartet auf Freigabe |
+| 21 | Gesamtabnahme (Haltepunkt) | fertig, Entscheidungen bestätigt am 18.12.2026 |
 
 ## Offene Fragen
 
@@ -53,7 +53,7 @@ Branch `feature/step-21-acceptance`.
 - [x] `ABNAHME.md` abgehakt; offen bleibt nur, was der Inhaber entscheidet
 - [ ] Impeccable-Critique für Schritte 19 bis 21: offen (Skill-Lauf nicht Teil dieser Sitzung)
 
-**Zur Bestätigung:** Warnungen auf der Handy-Übersicht; Startseiten-Formular nur mit E-Mail; Startseite mit Standbild statt three.js (alle in `DECISIONS.md`, 18.12.2026).
+**Bestätigt (18.12.2026):** Warnungen auf der Handy-Übersicht, Startseiten-Formular nur mit E-Mail, Startseite mit Standbild statt three.js.
 
 ## Vor Schritt 15 geklärt (27.11.2026)
 
